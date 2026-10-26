@@ -61,6 +61,13 @@ class SpotlightController extends Controller
             . ' WHERE (i.name LIKE ? OR i.code LIKE ?)';
         $argsI = [$like, $like];
 
+        // Hanya item periode buku berjalan.
+        $spotPeriod = (int) (\App\Models\Item::currentPeriodId() ?? 0);
+        if ($spotPeriod > 0) {
+            $sqlI .= ' AND i.audit_period_id = ?';
+            $argsI[] = $spotPeriod;
+        }
+
         if ($whId !== null) {
             $sqlI .= ' AND g.warehouse_id = ?';
             $argsI[] = $whId;

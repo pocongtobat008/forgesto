@@ -23,6 +23,12 @@ trait ItemMemoActions
         $this->authorize('count_data');
 
         [$where, $bind] = Auth::groupScope('i.group_id');
+        // Memo hanya untuk item periode buku yang sedang dibuka.
+        $memoPeriod = (int) (Item::currentPeriodId() ?? 0);
+        if ($memoPeriod > 0) {
+            $where = $where === '' ? 'i.audit_period_id = ?' : $where . ' AND i.audit_period_id = ?';
+            $bind[] = $memoPeriod;
+        }
         $w = $where !== '' ? ' WHERE ' . $where : '';
 
         $total   = $this->countScalar('SELECT COUNT(*) FROM items i' . $w, $bind);
@@ -165,6 +171,11 @@ trait ItemMemoActions
     protected function scopeIds(int $limit = 0): array
     {
         [$where, $bind] = Auth::groupScope('i.group_id');
+        $memoPeriod = (int) (Item::currentPeriodId() ?? 0);
+        if ($memoPeriod > 0) {
+            $where = $where === '' ? 'i.audit_period_id = ?' : $where . ' AND i.audit_period_id = ?';
+            $bind[] = $memoPeriod;
+        }
         $sql = 'SELECT i.id FROM items i' . ($where !== '' ? ' WHERE ' . $where : '') . ' ORDER BY i.code';
         if ($limit > 0) {
             $sql .= ' LIMIT ' . $limit;

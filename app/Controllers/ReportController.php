@@ -123,9 +123,9 @@ class ReportController extends Controller
                         i.count_status, i.audit_status
                  FROM items i
                  LEFT JOIN `groups` g ON g.id = i.group_id
-                 WHERE i.counted_qty IS NOT NULL
+                 WHERE i.counted_qty IS NOT NULL AND i.audit_period_id = ?
                  ORDER BY ABS((COALESCE(i.counted_qty, 0) - i.expected_qty) * i.unit_price) DESC, i.code ASC',
-                []
+                [$id]
             );
 
         $label = $this->label((string) $period['audit_month']);
@@ -242,8 +242,9 @@ class ReportController extends Controller
                         COUNT(DISTINCT CASE WHEN i.counted_qty IS NOT NULL AND i.counted_qty <> i.expected_qty THEN i.group_id END) AS groups_diff,
                         COALESCE(SUM(CASE WHEN i.count_status IN ('posted','submitted','audited','reconciled') THEN 1 ELSE 0 END), 0) AS posted,
                         COALESCE(SUM(CASE WHEN i.audit_status IN ('audited','resolved') THEN 1 ELSE 0 END), 0) AS audited
-                 FROM items i",
-                []
+                 FROM items i
+                 WHERE i.audit_period_id = ?",
+                [$periodId]
             )[0] ?? [];
 
             $source = $status === 'open' ? 'live' : 'empty';
@@ -309,9 +310,10 @@ class ReportController extends Controller
                     COALESCE(SUM(CASE WHEN i.counted_qty IS NOT NULL AND i.counted_qty <> i.expected_qty THEN 1 ELSE 0 END), 0) AS diff_items
              FROM items i
              LEFT JOIN `groups` g ON g.id = i.group_id
+             WHERE i.audit_period_id = ?
              GROUP BY i.group_id, g.name, g.code
              ORDER BY ABS(COALESCE(SUM((COALESCE(i.counted_qty, 0) - i.expected_qty) * i.unit_price), 0)) DESC, group_name ASC",
-            []
+            [$periodId]
         );
     }
 
@@ -341,10 +343,11 @@ class ReportController extends Controller
              FROM items i
              LEFT JOIN `groups` g ON g.id = i.group_id
              WHERE i.counted_qty IS NOT NULL AND i.counted_qty <> i.expected_qty
+               AND i.audit_period_id = ?
              ORDER BY ABS((COALESCE(i.counted_qty, 0) - i.expected_qty) * i.unit_price) DESC,
                       ABS(COALESCE(i.counted_qty, 0) - i.expected_qty) DESC
              LIMIT " . $limit,
-            []
+            [$periodId]
         );
     }
 
@@ -352,8 +355,8 @@ class ReportController extends Controller
     private function statusBreakdown(int $periodId, bool $snapshot): array
     {
         $t = $snapshot ? 'period_snapshots' : 'items';
-        $where = $snapshot ? 'period_id = ?' : '1 = 1';
-        $bind = $snapshot ? [$periodId] : [];
+        $where = $snapshot ? 'period_id = ?' : 'audit_period_id = ?';
+        $bind = [$periodId];
 
         return [
             'hitung' => $this->query(

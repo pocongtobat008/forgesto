@@ -658,15 +658,26 @@
         var label = ((btn && (btn.getAttribute('data-loading-label') || btn.textContent)) || 'Memproses').trim();
         if (label.length > 22) label = 'Memproses';
 
-        // Block the whole form from being submitted again (disable other submit controls)
-        $$('[type="submit"]', form).forEach(function (b) { b.disabled = true; });
+        // Anti double-submit TANPA men-disable tombol submit secara sinkron.
+        // PENTING: tombol submit yang di-disable di dalam event submit tidak ikut
+        // terkirim (name/value-nya hilang), sehingga POST kehilangan parameter
+        // seperti mode=commit (import master) atau action=posting. Tombol hanya
+        // "dikunci" lewat pointer-events, lalu di-disable setelah browser selesai
+        // mengumpulkan data form (setTimeout 0).
+        $$('[type="submit"]', form).forEach(function (b) {
+            b.setAttribute('aria-disabled', 'true');
+            b.style.pointerEvents = 'none';
+        });
 
         if (btn && btn.tagName === 'BUTTON') {
             if (!btn.getAttribute('data-loading-label')) btn.setAttribute('data-loading-label', label);
             btn.classList.add('is-loading');
             btn.setAttribute('aria-busy', 'true');
-            btn.disabled = true;
         }
+
+        setTimeout(function () {
+            $$('[type="submit"]', form).forEach(function (b) { b.disabled = true; });
+        }, 0);
 
         // Global latch: block Enter-key re-submits + double clicks during navigation
         form.classList.add('is-submitting');
@@ -689,6 +700,10 @@
         });
         $$('button[disabled][data-loading-label], [type="submit"][disabled][data-loading-label]').forEach(function (b) {
             b.disabled = false;
+        });
+        $$('form [aria-disabled="true"]').forEach(function (b) {
+            b.removeAttribute('aria-disabled');
+            b.style.pointerEvents = '';
         });
     });
 

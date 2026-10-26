@@ -10,7 +10,10 @@
     
     // Progress tracking via SSE
     masterForm.addEventListener('submit', function(e) {
-        const mode = document.querySelector('input[name="mode"]:checked')?.value;
+        // mode diambil dari tombol submit yang diklik (name="mode" value="dry|commit").
+        // Fallback ke radio/checked bila ada varian UI lama.
+        const mode = (e.submitter && e.submitter.value)
+            || document.querySelector('input[name="mode"]:checked')?.value;
         if (mode !== 'commit') return; // Dry-run tidak perlu progress
         
         progressContainer.style.display = 'block';

@@ -199,7 +199,7 @@ class ItemImportService
      * @param list<array<string,string>> $rows
      * @return array{created:int,updated:int,failed:int,errors:list<string>}
      */
-    public function importRows(array $rows, ?int $groupId, int $userId): array
+    public function importRows(array $rows, ?int $groupId, int $userId, ?int $defaultPeriodId = null): array
     {
         $groupCache = $this->groupCache();
         $created = 0;
@@ -239,8 +239,13 @@ class ItemImportService
                 $errors[] = "item baris {$line}: kolom code dan name wajib diisi.";
                 continue;
             }
+            $rowPeriod = (int) ($row['audit_period_id'] ?? 0);
+            if ($rowPeriod <= 0) {
+                $rowPeriod = (int) ($defaultPeriodId ?? 0);
+            }
+
             try {
-                $this->upsertRow($rowGroupId, $mapped, $userId) === 'created' ? $created++ : $updated++;
+                $this->upsertRow($rowGroupId, $mapped, $userId, $rowPeriod > 0 ? $rowPeriod : null) === 'created' ? $created++ : $updated++;
             } catch (RuntimeException $e) {
                 $failed++;
                 $errors[] = "item baris {$line}: " . $e->getMessage();
@@ -259,13 +264,22 @@ class ItemImportService
      * @param array<string, string> $mapped
      * @return 'created'|'updated'
      */
-    private function upsertRow(int $groupId, array $mapped, int $userId): string
+    private function upsertRow(int $groupId, array $mapped, int $userId, ?int $periodId = null): string
     {
         $items = new Item();
-        $existing = $items->first(
-            'SELECT * FROM items WHERE group_id = ? AND code = ? LIMIT 1',
-            [$groupId, $mapped['code']]
-        );
+        $periodId = $periodId ?? Item::currentPeriodId();
+
+        // Cari item pada periode yang sama dulu supaya kode yang sama di periode
+        // berbeda tidak saling menimpa.
+        $existing = $periodId !== null
+            ? $items->first(
+                'SELECT * FROM items WHERE group_id = ? AND code = ? AND audit_period_id = ? LIMIT 1',
+                [$groupId, $mapped['code'], $periodId]
+            )
+            : $items->first(
+                'SELECT * FROM items WHERE group_id = ? AND code = ? LIMIT 1',
+                [$groupId, $mapped['code']]
+            );
 
         $locationId = $this->resolveLocation($groupId, $mapped['location_code']);
         $deviceId = $this->resolveDevice($mapped['device_code']);
@@ -275,7 +289,8 @@ class ItemImportService
 
         if ($existing === null) {
             $data = [
-                'group_id'       => $groupId,
+                'group_id'        => $groupId,
+                'audit_period_id' => $periodId,
                 'location_id'    => $locationId,
                 'device_id'      => $deviceId,
                 'code'           => $mapped['code'],
@@ -323,6 +338,10 @@ class ItemImportService
             'device_id'      => $deviceId ?? $existing['device_id'],
             'condition_note' => $mapped['condition_note'] !== '' ? $mapped['condition_note'] : $existing['condition_note'],
         ];
+
+        if ($periodId !== null && empty($existing['audit_period_id'])) {
+            $update['audit_period_id'] = $periodId;
+        }
 
         if ($counted !== null) {
             $update['counted_qty'] = $counted;

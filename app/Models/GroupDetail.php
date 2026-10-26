@@ -15,15 +15,28 @@ class GroupDetail extends Model
 
     public function stats(int $groupId): array
     {
+        // Statistik item mengikuti periode buku yang sedang dibuka.
+        $periodId = (int) (Item::currentPeriodId() ?? 0);
+        $p = $periodId > 0 ? ' AND i.audit_period_id = ?' : '';
+        $bind = [];
+        for ($i = 0; $i < 4; $i++) {
+            $bind[] = $groupId;
+            if ($periodId > 0) {
+                $bind[] = $periodId;
+            }
+        }
+        $bind[] = $groupId;
+        $bind[] = $groupId;
+
         $row = $this->first(
             'SELECT
-                (SELECT COUNT(*) FROM items i WHERE i.group_id = ?) AS items,
-                (SELECT COUNT(*) FROM items i WHERE i.group_id = ? AND i.count_status IN (\'counted\',\'posted\')) AS counted,
-                (SELECT COUNT(*) FROM items i WHERE i.group_id = ? AND (i.count_status = \'pending\' OR i.count_status IS NULL)) AS pending,
-                (SELECT COALESCE(SUM(i.expected_qty),0) FROM items i WHERE i.group_id = ?) AS stock,
+                (SELECT COUNT(*) FROM items i WHERE i.group_id = ?' . $p . ') AS items,
+                (SELECT COUNT(*) FROM items i WHERE i.group_id = ?' . $p . ' AND i.count_status IN (\'counted\',\'posted\')) AS counted,
+                (SELECT COUNT(*) FROM items i WHERE i.group_id = ?' . $p . ' AND (i.count_status = \'pending\' OR i.count_status IS NULL)) AS pending,
+                (SELECT COALESCE(SUM(i.expected_qty),0) FROM items i WHERE i.group_id = ?' . $p . ') AS stock,
                 (SELECT COUNT(*) FROM locations l WHERE l.group_id = ?) AS locations,
                 (SELECT COUNT(*) FROM notifications n WHERE n.group_id = ? AND n.title = \'Permintaan Cek Ulang Hitung Fisik\') AS recheck',
-            [$groupId, $groupId, $groupId, $groupId, $groupId, $groupId]
+            $bind
         );
 
         return array_map('intval', $row ?? []);
@@ -59,8 +72,9 @@ class GroupDetail extends Model
         return $this->query(
             'SELECT i.code, i.name, l.name AS location_name
                FROM items i LEFT JOIN locations l ON l.id = i.location_id
-              WHERE i.group_id = ? AND (i.count_status = \'pending\' OR i.count_status IS NULL)
-              ORDER BY i.code LIMIT ' . (int) $limit,
+              WHERE i.group_id = ? AND (i.count_status = \'pending\' OR i.count_status IS NULL)'
+            . ((int) (Item::currentPeriodId() ?? 0) > 0 ? ' AND i.audit_period_id = ' . (int) Item::currentPeriodId() : '')
+            . ' ORDER BY i.code LIMIT ' . (int) $limit,
             [$groupId]
         );
     }

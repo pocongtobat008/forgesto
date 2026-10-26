@@ -866,7 +866,9 @@ class Reconciliation extends Model
             "SELECT i.id, i.group_id, i.expected_qty, i.counted_qty, i.unit_price
              FROM items i
              WHERE i.count_status IN ('audited','reconciled')
-               AND i.audit_status IN ('audited','resolved')"
+               AND i.audit_status IN ('audited','resolved')
+               AND i.audit_period_id = ?",
+            [(int) (Item::currentPeriodId() ?? 0)]
         );
 
         $count = 0;

@@ -38,6 +38,26 @@ class ItemPostingController extends Controller
         $this->items = new Item();
     }
 
+    /** Klausa periode buku aktif untuk tabel items ('' bila tidak ada periode). */
+    private function periodSql(): string
+    {
+        $periodId = (int) (Item::currentPeriodId() ?? 0);
+
+        return $periodId > 0 ? ' AND audit_period_id = ' . $periodId : '';
+    }
+
+    /** Bindings + id periode aktif (urut setelah binding asli). */
+    private function withPeriod(array $bindings): array
+    {
+        $periodId = (int) (Item::currentPeriodId() ?? 0);
+        if ($periodId > 0) {
+            $bindings[] = $periodId;
+        }
+
+        return $bindings;
+    }
+
+
     /**
      * Kirim satu atau beberapa batch group ke auditor.
      */
@@ -226,7 +246,7 @@ class ItemPostingController extends Controller
             } elseif ($isAdmin) {
                 // Admin: seluruh group yang ada item sesuai tabStatus
                 $statusSql = $tabStatus === 'counted' ? "count_status = 'counted'" : ($tabStatus === 'pending' ? "count_status = 'pending'" : "count_status IN ('pending', 'counted')");
-                $allG = $this->items->query("SELECT DISTINCT group_id FROM items WHERE group_id IS NOT NULL AND {$statusSql}");
+                $allG = $this->items->query("SELECT DISTINCT group_id FROM items WHERE group_id IS NOT NULL AND {$statusSql}{$this->periodSql()}");
                 $groupIds = array_values(array_filter(array_map(fn($r) => (int) $r['group_id'], $allG), fn($v) => $v > 0));
             } else {
                 // Observer: HANYA group tugas observer
@@ -261,8 +281,8 @@ class ItemPostingController extends Controller
                             : "count_status IN ('pending', 'counted')");
 
                     $itemsToPost = $this->items->query(
-                        "SELECT id, counted_qty FROM items WHERE group_id = ? AND {$statusCondition}",
-                        [$groupId]
+                        "SELECT id, counted_qty FROM items WHERE group_id = ? AND {$statusCondition}{$this->periodSql()}",
+                        $this->withPeriod([$groupId])
                     );
 
                     if ($itemsToPost === []) {
@@ -385,8 +405,8 @@ class ItemPostingController extends Controller
                 $groupsWithCounted = $this->items->query(
                     "SELECT DISTINCT group_id FROM items
                      WHERE group_id IS NOT NULL
-                       AND (count_status = ? OR (count_status = 'posted' AND batch_id IS NULL))",
-                    [Item::COUNT_COUNTED]
+                       AND (count_status = ? OR (count_status = 'posted' AND batch_id IS NULL)){$this->periodSql()}",
+                    $this->withPeriod([Item::COUNT_COUNTED])
                 );
                 $groupIds = array_values(array_filter(
                     array_map(static fn ($r) => (int) $r['group_id'], $groupsWithCounted),
@@ -440,8 +460,8 @@ class ItemPostingController extends Controller
                 $totalCountedValue = (int) ($this->items->scalar(
                     "SELECT COALESCE(SUM(counted_qty),0) FROM items
                      WHERE group_id = ?
-                       AND (count_status = ? OR (count_status = 'posted' AND batch_id IS NULL))",
-                    [$groupId, Item::COUNT_COUNTED]
+                       AND (count_status = ? OR (count_status = 'posted' AND batch_id IS NULL)){$this->periodSql()}",
+                    $this->withPeriod([$groupId, Item::COUNT_COUNTED])
                 ) ?? 0);
 
                 $batchId = $batchModel->insert([
@@ -462,8 +482,8 @@ class ItemPostingController extends Controller
                         "SELECT id FROM items
                          WHERE group_id = ?
                            AND (count_status = 'counted'
-                                OR (count_status = 'posted' AND batch_id IS NULL))",
-                        [$groupId]
+                                OR (count_status = 'posted' AND batch_id IS NULL)){$this->periodSql()}",
+                        $this->withPeriod([$groupId])
                     )
                 );
 

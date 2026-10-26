@@ -30,6 +30,12 @@ class MasterWorkbookImportService
     /** @var array<string, array{created:int,updated:int,failed:int,errors:list<string>}> */
     private array $report = [];
     
+    /** @var array<string,string> peringatan tambahan (mis. kolom tahun buku tidak dikenali) */
+    private array $extraWarnings = [];
+
+    /** @var array<string,bool> bulan (YYYY-MM) yang berhasil disentuh saat import */
+    private array $periodsSeen = [];
+
     private int $progressSeq = 0;
     private ?string $progressFile = null;
 
@@ -99,7 +105,12 @@ class MasterWorkbookImportService
     {
         $sheets = (new MasterImportService())->readSheets($path);
         $present = array_values(array_intersect(self::SHEETS, array_keys($sheets)));
+        // Simpan jumlah baris per sheet sebelum diproses: dipakai untuk peringatan
+        // "sheet master kosong" setelah semua baris di-unset.
+        $sheetCounts = array_map(static fn ($rows): int => count((array) $rows), $sheets);
         $this->report = [];
+        $this->periodsSeen = [];
+        $this->extraWarnings = [];
         foreach ($present as $s) {
             $this->report[$s] = ['created' => 0, 'updated' => 0, 'failed' => 0, 'errors' => []];
         }
@@ -201,7 +212,36 @@ class MasterWorkbookImportService
             return true;
         }));
 
-        return ['dry_run' => $dryRun, 'sheets' => $present, 'report' => $this->report];
+        return ['dry_run' => $dryRun, 'sheets' => $present, 'report' => $this->report, 'warnings' => $this->warnings($sheetCounts), 'periods' => array_keys($this->periodsSeen)];
+    }
+
+    /**
+     * Peringatan yang menjelaskan kenapa hasil import bisa kosong meski file terunggah.
+     *
+     * @param array<string,int> $sheetCounts jumlah baris per sheet pada file
+     * @return list<string>
+     */
+    private function warnings(array $sheetCounts): array
+    {
+        $w = [];
+
+        if (! array_key_exists('master', $sheetCounts)) {
+            $dibaca = $sheetCounts === [] ? '(tidak ada)' : implode(', ', array_keys($sheetCounts));
+            $w[] = 'File tidak punya sheet "master". Sheet yang terbaca: ' . $dibaca
+                . '. Tanpa sheet master, periode dan item tidak dibuat.';
+        } elseif (($sheetCounts['master'] ?? 0) === 0) {
+            $w[] = 'Sheet "master" hanya berisi header (0 baris data), jadi tidak ada periode/item yang dibuat. '
+                . 'Isi minimal satu baris: period_month + group_code + item_code.';
+        } elseif (($this->report['periode']['created'] ?? 0) + ($this->report['periode']['updated'] ?? 0) === 0) {
+            $w[] = 'Tidak ada periode yang dibuat/diperbarui: kolom "period_month" kosong atau tidak ada '
+                . 'di sheet master. Format yang benar: YYYY-MM (contoh 2025-10).';
+        }
+
+        foreach ($this->extraWarnings as $msg) {
+            $w[] = $msg;
+        }
+
+        return $w;
     }
 
     /**
@@ -221,10 +261,30 @@ class MasterWorkbookImportService
         foreach ($rows as $i => $r) {
             $line = $i + 2;
             
-            // Handle periode first (before any other entities)
-            $periodMonth = trim((string) ($r['period_month'] ?? ''));
-            $periodStart = trim((string) ($r['period_start'] ?? ''));
-            $periodEnd = trim((string) ($r['period_end'] ?? ''));
+            // Tahun buku: kolom boleh bernama apa pun yang lazim dipakai uploader
+            // ("period_month", "Tahun Buku", "periode", ...) dan nilainya boleh
+            // "2025-09", "September 2025", "09/2025", tanggal Excel, atau tahun saja.
+            $periodRaw = $this->firstOf($r, [
+                'period_month', 'tahun buku', 'tahun_buku', 'tahunbuku',
+                'tahun buku (yyyy-mm)', 'periode', 'period', 'bulan',
+                'audit_month', 'book_month', 'book year', 'fiscal month',
+            ]);
+            $periodStart = $this->firstOf($r, [
+                'period_start', 'tahun buku mulai', 'periode mulai',
+                'audit_start', 'tanggal mulai', 'start',
+            ]);
+            $periodEnd = $this->firstOf($r, [
+                'period_end', 'tahun buku selesai', 'periode selesai',
+                'audit_end', 'tanggal selesai', 'end',
+            ]);
+            $periodMonth = $this->normaliseMonth($periodRaw, $periodStart);
+            if ($periodMonth === '' && $periodStart !== '') {
+                $periodMonth = substr($this->normaliseDate($periodStart), 0, 7);
+            }
+            if ($periodRaw !== '' && $periodMonth === '') {
+                $this->extraWarnings['tahun_buku'] = 'Nilai kolom tahun buku tidak dikenali (baris ' . $line
+                    . ': "' . mb_substr($periodRaw, 0, 30) . '"). Pakai format YYYY-MM atau "September 2025".';
+            }
             
             if ($periodMonth !== '' && !isset($processedPeriods[$periodMonth])) {
                 $this->rowPeriode([
@@ -371,6 +431,7 @@ class MasterWorkbookImportService
             }
             if (! $groupMissing && ($g('item_kode') !== '' || $g('item_nama') !== '')) {
                 $itemRows[] = [
+                    'audit_period_id' => $this->periodIdFor($periodMonth),
                     'group_code' => $groupCode, 
                     'code' => $g('item_kode'), 
                     'id_barang' => $g('item_id_barang'),
@@ -589,17 +650,25 @@ class MasterWorkbookImportService
     /* ---------- periode ---------- */
     private function rowPeriode(array $row, int $line, int $userId): void
     {
-        $month = trim((string) ($row['audit_month'] ?? ''));
-        $start = $this->normaliseDate((string) ($row['audit_start'] ?? ''));
-        $end   = $this->normaliseDate((string) ($row['audit_end'] ?? ''));
+        $startRaw = $this->firstOf($row, ['audit_start', 'periode mulai', 'tahun buku mulai', 'mulai', 'start']);
+        $endRaw   = $this->firstOf($row, ['audit_end', 'periode selesai', 'tahun buku selesai', 'selesai', 'end']);
+
+        // Kolom boleh bernama "audit_month" atau "Tahun Buku"/"periode" (lihat normaliseMonth).
+        $month = $this->normaliseMonth($this->firstOf($row, [
+            'audit_month', 'tahun buku', 'tahun_buku', 'tahunbuku', 'periode', 'period', 'bulan', 'book_month',
+        ]), $startRaw);
+        $start = $this->normaliseDate($startRaw);
+        $end   = $this->normaliseDate($endRaw);
 
         if ($month === '' && $start !== '') {
             $month = substr($start, 0, 7);
         }
         if ($month === '' || ! preg_match('/^\d{4}-\d{2}$/', $month)) {
-            $this->fail('periode', $line, 'audit_month wajib diisi dengan format YYYY-MM (misal: 2025-09).');
+            $this->fail('periode', $line, 'Kolom tahun buku/periode wajib diisi. Format diterima: 2025-09, September 2025, atau 09/2025.');
             return;
         }
+
+        $this->periodsSeen[$month] = true;
 
         [$defStart, $defEnd] = $this->monthBounds($month);
 
@@ -640,6 +709,22 @@ class MasterWorkbookImportService
             );
             $stmt->execute([$month, $start, $end, $userId]);
         }
+    }
+
+    /**
+     * ID periode buku (audit_periods.id) untuk bulan "YYYY-MM".
+     * Dipakai supaya item hasil import langsung menempel ke periode yang benar.
+     */
+    private function periodIdFor(string $month): ?int
+    {
+        if ($month === "") {
+            return null;
+        }
+        $stmt = Database::connection()->prepare("SELECT id FROM audit_periods WHERE audit_month = ? LIMIT 1");
+        $stmt->execute([$month]);
+        $id = $stmt->fetchColumn();
+
+        return $id === false ? null : (int) $id;
     }
 
     /* ---------- gudang ---------- */
@@ -825,6 +910,109 @@ class MasterWorkbookImportService
     /* ---------- helpers ---------- */
 
     /** Normalisasi tanggal dari Excel: DateTime, serial number, atau teks. */
+    /** Ambil nilai pertama yang tidak kosong dari daftar alias kolom. */
+    private function firstOf(array $row, array $keys): string
+    {
+        foreach ($keys as $k) {
+            if (isset($row[$k]) && trim((string) $row[$k]) !== '') {
+                return trim((string) $row[$k]);
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Normalisasi berbagai penulisan tahun buku menjadi YYYY-MM.
+     * Diterima: 2025-09, 2025/9, 09/2025, September 2025, Sep 2025, 45931
+     * (serial Excel), atau tahun saja (bulan diambil dari tanggal mulai).
+     */
+    private function normaliseMonth(string $raw, string $startHint = ''): string
+    {
+        $s = trim($raw);
+        if ($s === '') {
+            return '';
+        }
+
+        // Serial tanggal Excel (mis. 45931) -> tanggal.
+        if (preg_match('/^\d{5}(\.\d+)?$/', $s)) {
+            $serial = (float) $s;
+            if ($serial > 20000 && $serial < 80000) {
+                $s = gmdate('Y-m-d', (int) round(($serial - 25569) * 86400));
+            }
+        }
+
+        $low = strtolower(preg_replace('/\s+/', ' ', $s));
+
+        // YYYY-MM / YYYY/M / YYYY.MM (boleh diikuti tanggal).
+        if (preg_match('/(\d{4})[-\/.](\d{1,2})(?:[-\/.]\d{1,2})?/', $low, $m)) {
+            $y = (int) $m[1];
+            $mo = (int) $m[2];
+            if ($y >= 1990 && $y <= 2100 && $mo >= 1 && $mo <= 12) {
+                return sprintf('%04d-%02d', $y, $mo);
+            }
+        }
+
+        // MM/YYYY atau MM-YYYY.
+        if (preg_match('/^(\d{1,2})[-\/.](\d{4})$/', $low, $m)) {
+            $mo = (int) $m[1];
+            $y = (int) $m[2];
+            if ($y >= 1990 && $y <= 2100 && $mo >= 1 && $mo <= 12) {
+                return sprintf('%04d-%02d', $y, $mo);
+            }
+        }
+
+        // Nama bulan (Indonesia + Inggris) dengan tahun.
+        $months = [
+            'januari' => 1, 'january' => 1, 'jan' => 1,
+            'februari' => 2, 'pebruari' => 2, 'february' => 2, 'feb' => 2,
+            'maret' => 3, 'march' => 3, 'mar' => 3,
+            'april' => 4, 'apr' => 4,
+            'mei' => 5, 'may' => 5,
+            'juni' => 6, 'june' => 6, 'jun' => 6,
+            'juli' => 7, 'july' => 7, 'jul' => 7,
+            'agustus' => 8, 'august' => 8, 'agu' => 8, 'agt' => 8, 'aug' => 8,
+            'september' => 9, 'sept' => 9, 'sep' => 9,
+            'oktober' => 10, 'october' => 10, 'okt' => 10, 'oct' => 10,
+            'november' => 11, 'nopember' => 11, 'nov' => 11,
+            'desember' => 12, 'december' => 12, 'des' => 12, 'dec' => 12,
+        ];
+        if (preg_match('/^([a-z]+)\.?\s*[-,\/]?\s*(\d{4})$/', $low, $m) && isset($months[$m[1]])) {
+            return sprintf('%04d-%02d', (int) $m[2], $months[$m[1]]);
+        }
+        if (preg_match('/^(\d{4})\s*[-,\/]?\s*([a-z]+)\.?$/', $low, $m) && isset($months[$m[2]])) {
+            return sprintf('%04d-%02d', (int) $m[1], $months[$m[2]]);
+        }
+
+        // Tahun saja (2025 / TB 2025 / FY2025): bulan dari tanggal mulai bila ada.
+        if (preg_match('/^(?:tb|ta|tahun|thn|fy|f\.?y\.?)?\s*[-:\/]?\s*(\d{4})$/', $low, $m)) {
+            $y = (int) $m[1];
+            if ($y >= 1990 && $y <= 2100) {
+                $hint = $this->normaliseMonth($startHint);
+                if ($hint !== '' && substr($hint, 0, 4) === (string) $y) {
+                    return $hint;
+                }
+
+                return sprintf('%04d-01', $y);
+            }
+        }
+
+        // Terakhir: ambil 4 digit tahun mana pun (mis. "2025/2026").
+        if (preg_match('/(\d{4})/', $low, $m)) {
+            $y = (int) $m[1];
+            if ($y >= 1990 && $y <= 2100) {
+                $hint = $this->normaliseMonth($startHint);
+                if ($hint !== '' && substr($hint, 0, 4) === (string) $y) {
+                    return $hint;
+                }
+
+                return sprintf('%04d-01', $y);
+            }
+        }
+
+        return '';
+    }
+
     private function normaliseDate(string $raw): string
     {
         $raw = trim($raw);

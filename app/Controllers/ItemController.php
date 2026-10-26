@@ -298,12 +298,18 @@ class ItemController extends Controller
 
         $item = new Item();
         $code = Request::string('code');
-        if ($item->first('SELECT id FROM items WHERE group_id = ? AND code = ?', [$groupId, $code]) !== null) {
+        $dupPeriod = (int) (Item::currentPeriodId() ?? 0);
+        $dupSql = $dupPeriod > 0
+            ? 'SELECT id FROM items WHERE group_id = ? AND code = ? AND audit_period_id = ?'
+            : 'SELECT id FROM items WHERE group_id = ? AND code = ?';
+        $dupBind = $dupPeriod > 0 ? [$groupId, $code, $dupPeriod] : [$groupId, $code];
+        if ($item->first($dupSql, $dupBind) !== null) {
             return $this->back('/items/create', Request::all(), ['code' => 'Kode sudah dipakai pada group tersebut.']);
         }
 
         $id = $item->insert([
             'group_id'     => $groupId,
+            'audit_period_id' => Item::currentPeriodId(),
             'location_id'  => Request::int('location_id') ?: null,
             'device_id'    => Request::int('device_id') ?: null,
             'code'         => $code,

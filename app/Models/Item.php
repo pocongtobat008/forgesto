@@ -44,7 +44,7 @@ class Item extends Model
     protected string $table = 'items';
 
     protected array $fillable = [
-        'group_id', 'location_id', 'device_id', 'code', 'name', 'category', 'unit',
+        'group_id', 'audit_period_id', 'location_id', 'device_id', 'code', 'name', 'category', 'unit',
         'id_barang', 'serial', 'business_unit', 'sub_inventory', 'unit_price', 'amount_note',
         'expected_qty', 'counted_qty', 'count_status', 'audit_status', 'is_locked', 'needs_recount',
         'condition_note', 'counted_by', 'counted_at', 'posted_by', 'posted_at',
@@ -208,6 +208,46 @@ class Item extends Model
 
         return $col . ' IN (' . implode(',', array_fill(0, count($vals), '?')) . ')';
     }
+
+    /**
+     * Periode buku yang sedang dilihat (session "view_period_id" atau periode aktif).
+     */
+    public static function currentPeriodId(): ?int
+    {
+        $period = \App\Models\BookPeriod::current();
+
+        return $period === null ? null : (int) $period['id'];
+    }
+
+    /**
+     * Klausa filter periode untuk tabel items.
+     *
+     * Setiap item sekarang milik satu periode buku (items.audit_period_id), jadi
+     * halaman operasional hanya menampilkan data periode yang sedang dibuka.
+     * Matikan dengan $filters['all_periods'] = true, atau paksa dengan
+     * $filters['period_id'] = <id>.
+     *
+     * @param array<string, mixed> $filters
+     * @param list<mixed> $bindings
+     */
+    public function periodClause(array $filters, string $alias, array &$bindings): ?string
+    {
+        if (! empty($filters['all_periods'])) {
+            return null;
+        }
+
+        $periodId = isset($filters['period_id'])
+            ? (int) $filters['period_id']
+            : (int) (self::currentPeriodId() ?? 0);
+
+        if ($periodId <= 0) {
+            return null;
+        }
+
+        $bindings[] = $periodId;
+
+        return "{$alias}.audit_period_id = ?";
+    }
     /**
      * Build the WHERE clause respecting the active user's group scope.
      *
@@ -223,6 +263,10 @@ class Item extends Model
         if ($scope !== '') {
             $clauses[] = $scope;
             $bindings = array_merge($bindings, $scopeBindings);
+        }
+
+        if (($periodSql = $this->periodClause($filters, $alias, $bindings)) !== null) {
+            $clauses[] = $periodSql;
         }
 
         if (! empty($filters['group_id'])) {
@@ -597,6 +641,17 @@ class Item extends Model
 
         $where = $clauses === [] ? '' : ' WHERE ' . implode(' AND ', $clauses);
 
+        // Hanya group yang punya item di periode berjalan yang ditampilkan.
+        $periodId = isset($filters['period_id'])
+            ? (int) $filters['period_id']
+            : (int) (self::currentPeriodId() ?? 0);
+        if ($periodId > 0 && empty($filters['all_periods'])) {
+            $joinSql = 'JOIN items i ON i.group_id = g.id AND i.audit_period_id = ?';
+            array_unshift($bindings, $periodId);
+        } else {
+            $joinSql = 'LEFT JOIN items i ON i.group_id = g.id';
+        }
+
         $rows = $this->query(
             "SELECT g.id, g.code, g.name,
                     COUNT(i.id)                                        AS total,
@@ -611,7 +666,7 @@ class Item extends Model
                     (COALESCE(SUM(CASE WHEN i.audit_status = 'recount' OR i.needs_recount = 1 THEN 1 ELSE 0 END), 0) + 
                      (SELECT COUNT(*) FROM posting_batches pb WHERE pb.group_id = g.id AND pb.status = 'recount')) AS recount_count
              FROM `groups` g
-             LEFT JOIN items i ON i.group_id = g.id
+             {$joinSql}
              {$where}
              GROUP BY g.id, g.code, g.name
              ORDER BY g.name",
@@ -683,6 +738,9 @@ class Item extends Model
             $clauses[] = $scope;
             $bindings = array_merge($bindings, $scopeBindings);
         }
+        if (($periodSql = $this->periodClause($filters, 'i', $bindings)) !== null) {
+            $clauses[] = $periodSql;
+        }
         if (! empty($filters['group_id'])) {
             $clauses[] = $this->inClause('i.group_id', (array) $filters['group_id'], $bindings);
         }
@@ -747,6 +805,9 @@ class Item extends Model
     {
         [$scope, $scopeBindings] = Auth::groupScope('i.group_id');
         $scopeSql = $scope === '' ? '' : ' AND ' . $scope;
+        $recPeriodId = (int) (self::currentPeriodId() ?? 0);
+        $recPeriodSql = $recPeriodId > 0 ? ' AND i.audit_period_id = ?' : '';
+        $recPeriodBindings = $recPeriodId > 0 ? [$recPeriodId] : [];
 
         $rows = $this->query(
             "SELECT g.id AS group_id, g.code AS group_code, g.name AS group_name,
@@ -757,9 +818,9 @@ class Item extends Model
              LEFT JOIN audits a ON a.item_id = i.id
              WHERE i.count_status IN ('posted', 'submitted', 'audited')
                AND i.needs_recount = 0
-               AND i.audit_status <> 'recount'{$scopeSql}
+               AND i.audit_status <> 'recount'{$scopeSql}{$recPeriodSql}
              GROUP BY g.id, g.code, g.name",
-            $scopeBindings
+            array_merge($scopeBindings, $recPeriodBindings)
         );
 
         $out = [];
@@ -826,6 +887,13 @@ class Item extends Model
      */
     public function auditBaseForGroup(int $groupId): array
     {
+        $periodId = (int) (self::currentPeriodId() ?? 0);
+        $periodSql = $periodId > 0 ? ' AND i.audit_period_id = ?' : '';
+        $bindings = [$groupId, $groupId];
+        if ($periodId > 0) {
+            $bindings[] = $periodId;
+        }
+
         $row = $this->first(
             "SELECT COUNT(*) AS total,
                     (SELECT COUNT(DISTINCT a.item_id) FROM audits a WHERE a.group_id = ?) AS audited
@@ -833,8 +901,8 @@ class Item extends Model
              WHERE i.group_id = ?
                AND i.count_status IN ('posted', 'submitted', 'audited')
                AND i.needs_recount = 0
-               AND i.audit_status <> 'recount'",
-            [$groupId, $groupId]
+               AND i.audit_status <> 'recount'{$periodSql}",
+            $bindings
         );
 
         return ['total' => (int) ($row['total'] ?? 0), 'audited' => (int) ($row['audited'] ?? 0)];
@@ -852,6 +920,9 @@ class Item extends Model
         $clauses = ['r.recheck_requested = 1'];
         if ($scope !== '') {
             $clauses[] = $scope;
+        }
+        if (($periodSql = $this->periodClause($filters, 'i', $bindings)) !== null) {
+            $clauses[] = $periodSql;
         }
         if (! empty($filters['group_id'])) {
             $clauses[] = $this->inClause('i.group_id', (array) $filters['group_id'], $bindings);
@@ -906,14 +977,21 @@ class Item extends Model
 
             $needed = max(1, (int) ceil($total * $percent / 100));
 
+            $samplePeriod = (int) (self::currentPeriodId() ?? 0);
+            $samplePeriodSql = $samplePeriod > 0 ? ' AND i.audit_period_id = ?' : '';
+            $sampleBindings = [$group['id']];
+            if ($samplePeriod > 0) {
+                $sampleBindings[] = $samplePeriod;
+            }
+
             $rows = $this->query(
                 "SELECT i.*, g.code AS group_code, g.name AS group_name
                  FROM items i
                  JOIN `groups` g ON g.id = i.group_id
-                 WHERE i.group_id = ? AND i.count_status = 'posted' AND i.audit_status = 'pending'
+                 WHERE i.group_id = ? AND i.count_status = 'posted' AND i.audit_status = 'pending'{$samplePeriodSql}
                  ORDER BY i.is_locked DESC, i.code
                  LIMIT {$needed}",
-                [$group['id']]
+                $sampleBindings
             );
 
             $sample = array_merge($sample, $rows);
@@ -1284,6 +1362,9 @@ class Item extends Model
         $where = "i.count_status IN ('audited','reconciled')";
         if ($scope !== '') {
             $where .= ' AND ' . $scope;
+        }
+        if (($periodSql = $this->periodClause([], 'i', $bindings)) !== null) {
+            $where .= ' AND ' . $periodSql;
         }
 
         $sql = "SELECT i.id, i.code, i.name, i.unit, i.expected_qty, i.counted_qty,

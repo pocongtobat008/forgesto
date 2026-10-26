@@ -206,4 +206,4 @@
     </div>
 </div>
 
-<script src="<?= url('assets/js/master-import-ui.js') ?>"></script>
+<script src="<?= asset_v('js/master-import-ui.js') ?>"></script>

@@ -99,8 +99,9 @@ class BookPeriod extends Model
                     (SELECT a.audited_qty FROM audits a WHERE a.item_id = i.id ORDER BY a.id DESC LIMIT 1),
                     CASE WHEN i.counted_qty IS NULL THEN NULL ELSE i.counted_qty - i.expected_qty END,
                     i.count_status, i.audit_status
-               FROM items i',
-            [$periodId]
+               FROM items i
+              WHERE i.audit_period_id = ?',
+            [$periodId, $periodId]
         );
         $this->run(
             "UPDATE audit_periods SET status = 'closed', closed_at = NOW(), closed_by = ? WHERE id = ?",
@@ -116,6 +117,9 @@ class BookPeriod extends Model
      */
     public function openNew(string $month, string $start, string $end, int $userId): int
     {
+        // Periode terakhir sebelum periode baru: sumber master item untuk di-clone.
+        $prev = $this->first('SELECT id FROM audit_periods ORDER BY audit_month DESC, id DESC LIMIT 1');
+
         $this->run('UPDATE audit_periods SET is_active = 0 WHERE is_active = 1');
         $id = (int) $this->insert([
             'audit_month' => $month,
@@ -126,10 +130,26 @@ class BookPeriod extends Model
             'is_active'   => 1,
             'created_by'  => $userId,
         ]);
-        $this->run(
-            "UPDATE items SET counted_qty = NULL, count_status = 'pending', audit_status = 'pending',
-                    counted_by = NULL, counted_at = NULL, posted_by = NULL, posted_at = NULL, is_locked = 0"
-        );
+
+        // Item TIDAK lagi direset massal (itu akan menghapus riwayat periode lain).
+        // Master item periode sebelumnya di-clone ke periode baru dengan hitungan kosong,
+        // jadi periode baru langsung punya daftar item sendiri (audit_period_id = periode baru).
+        if ($prev !== null) {
+            $this->run(
+                "INSERT INTO items
+                    (group_id, audit_period_id, location_id, device_id, code, name, category, unit,
+                     id_barang, serial, business_unit, sub_inventory, unit_price,
+                     expected_qty, count_status, audit_status, is_locked, needs_recount,
+                     created_by, created_at, updated_at)
+                 SELECT i.group_id, ?, i.location_id, i.device_id, i.code, i.name, i.category, i.unit,
+                        i.id_barang, i.serial, i.business_unit, i.sub_inventory, i.unit_price,
+                        i.expected_qty, 'pending', 'pending', 0, 0,
+                        ?, NOW(), NOW()
+                   FROM items i
+                  WHERE i.audit_period_id = ?",
+                [$id, $userId, (int) $prev['id']]
+            );
+        }
 
         return $id;
     }

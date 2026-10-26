@@ -136,7 +136,8 @@ class Warehouse extends Model
                       WHERE g2.warehouse_id = w.id) AS location_count,
                     (SELECT COUNT(*) FROM items i
                        JOIN `groups` g3 ON g3.id = i.group_id
-                      WHERE g3.warehouse_id = w.id) AS item_count
+                      WHERE g3.warehouse_id = w.id'
+                    . ((int) (Item::currentPeriodId() ?? 0) > 0 ? ' AND i.audit_period_id = ' . (int) Item::currentPeriodId() : '') . ') AS item_count
                FROM warehouses w
               ORDER BY w.is_active DESC, w.name ASC'
         );

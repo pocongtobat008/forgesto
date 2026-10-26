@@ -116,9 +116,13 @@ class Location extends Model
 
         $where = $clauses === [] ? '' : ' WHERE ' . implode(' AND ', $clauses);
 
+        $itemPeriodSql = (int) (Item::currentPeriodId() ?? 0) > 0
+            ? ' AND i.audit_period_id = ' . (int) Item::currentPeriodId()
+            : '';
+
         $sql = 'SELECT l.id, l.group_id, l.code, l.name, l.address, l.is_active, l.created_at, l.updated_at, g.code AS group_code, g.name AS group_name,
                        (SELECT COUNT(*) FROM devices d WHERE d.location_id = l.id) AS device_count,
-                       (SELECT COUNT(*) FROM items i WHERE i.location_id = l.id) AS item_count
+                       (SELECT COUNT(*) FROM items i WHERE i.location_id = l.id' . $itemPeriodSql . ') AS item_count
                 FROM locations l
                 JOIN `groups` g ON g.id = l.group_id' . $where;
 

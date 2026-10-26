@@ -190,12 +190,15 @@ class Group extends Model
     public function listDetailed(): array
     {
         [$scope, $bindings] = Auth::groupScope('g.id');
+        $itemPeriodSql = (int) (Item::currentPeriodId() ?? 0) > 0
+            ? ' AND i.audit_period_id = ' . (int) Item::currentPeriodId()
+            : '';
 
         $sql = <<<SQL
             SELECT g.*,
                    w.code AS warehouse_code, w.name AS warehouse_name, w.city AS warehouse_city,
                    s.code AS sto_code, s.name AS sto_name, s.address AS sto_address,
-                   (SELECT COUNT(*) FROM items i WHERE i.group_id = g.id) AS item_count,
+                   (SELECT COUNT(*) FROM items i WHERE i.group_id = g.id{$itemPeriodSql}) AS item_count,
                    (SELECT COUNT(*) FROM locations l WHERE l.group_id = g.id) AS location_count,
                    (SELECT COUNT(*) FROM user_groups ug WHERE ug.group_id = g.id) AS member_count,
                    (SELECT GROUP_CONCAT(u.name ORDER BY u.name SEPARATOR ' | ')

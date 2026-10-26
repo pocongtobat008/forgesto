@@ -61,6 +61,27 @@ foreach ($rows as $r) {
     <a class="btn" href="<?= url('import') ?>">Kembali ke Import</a>
 </div>
 
+<?php $warnings = is_array($out['warnings'] ?? null) ? $out['warnings'] : []; ?>
+<?php if ($warnings !== []): ?>
+<div class="alert alert-warning" style="margin-bottom:1rem;">
+    <div>
+        <strong>Perhatian — data tidak masuk ke sistem:</strong>
+        <ul style="margin:.4rem 0 0;padding-left:1.1rem;font-size:.88rem;">
+            <?php foreach ($warnings as $w): ?><li><?= e($w) ?></li><?php endforeach; ?>
+        </ul>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if (! $dryRun && $tot['created'] + $tot['updated'] === 0): ?>
+<div class="alert alert-error" style="margin-bottom:1rem;">
+    <div>
+        <strong>Mode SIMPAN dijalankan, tetapi 0 baris tersimpan.</strong>
+        Tidak ada data baru di database — periksa pesan kesalahan di bawah.
+    </div>
+</div>
+<?php endif; ?>
+
 <div class="card">
     <div class="card-header"><h2><?= __('Ringkasan per sheet') ?></h2></div>
     <?php if ($rows === []): ?>

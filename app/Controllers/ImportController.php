@@ -108,9 +108,32 @@ class ImportController extends Controller
         $this->authorize('import_data');
         $this->verifyCsrf();
 
+        // Deteksi POST yang dipotong PHP (file > post_max_size): $_POST & $_FILES
+        // kosong total, sehingga pesan lama menyesatkan ("pilih file").
+        $contentLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+        if ($_POST === [] && $_FILES === [] && $contentLength > 0) {
+            $maxPost = ini_get('post_max_size');
+            $this->logFailedUpload('(terlalu besar)', "upload ditolak: body {$contentLength} byte melebihi post_max_size {$maxPost}");
+
+            return $this->redirectWith('/import', 'error', "File terlalu besar untuk server (batas {$maxPost}). Kompres atau pecah file master, lalu import ulang.");
+        }
+
         $file = Request::file('file');
         if ($file === null || (int) $file['error'] !== UPLOAD_ERR_OK) {
-            return $this->redirectWith('/import', 'error', 'Pilih file master .xlsx terlebih dahulu.');
+            $code = $file === null ? UPLOAD_ERR_NO_FILE : (int) $file['error'];
+            $message = match ($code) {
+                UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'File melebihi batas upload server (' . ini_get('upload_max_filesize') . '). Kecilkan file lalu coba lagi.',
+                UPLOAD_ERR_PARTIAL     => 'Upload terputus di tengah jalan. Ulangi upload dengan koneksi stabil.',
+                UPLOAD_ERR_NO_TMP_DIR,
+                UPLOAD_ERR_CANT_WRITE  => 'Server tidak bisa menulis file sementara (folder tmp bermasalah). Hubungi admin.',
+                UPLOAD_ERR_NO_FILE     => 'Pilih file master .xlsx terlebih dahulu.',
+                default                => 'Upload gagal (kode ' . $code . '). Coba lagi atau hubungi admin.',
+            };
+            // Jejak audit: kegagalan upload dulu tidak tercatat sama sekali, jadi user
+            // merasa "sudah upload" padahal server tidak menerima file.
+            $this->logFailedUpload((string) ($file['name'] ?? '(unknown)'), 'upload gagal: kode ' . $code);
+
+            return $this->redirectWith('/import', 'error', $message);
         }
         if (strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION)) !== 'xlsx') {
             return $this->redirectWith('/import', 'error', 'File master harus .xlsx.');
@@ -141,11 +164,83 @@ class ImportController extends Controller
         $type = $errs === 0 ? 'success' : ($ok > 0 ? 'warning' : 'error');
         flash($type, "Master {$label}: {$ok} baris valid, {$errs} gagal.");
 
+        // Jejak audit: setiap percobaan import master dicatat, termasuk dry-run,
+        // supaya bisa dilacak dari tabel "Riwayat Import".
+        try {
+            $warn = (array) ($out['warnings'] ?? []);
+            $status = $errs === 0 ? 'success' : ($ok > 0 ? 'partial' : 'failed');
+            $msg = ($dryRun ? 'dry-run' : 'commit')
+                . ' · ' . $ok . ' valid / ' . $errs . ' gagal'
+                . ($warn !== [] ? ' · ' . implode(' | ', $warn) : '');
+            (new ImportLog())->insert([
+                'user_id'      => (int) Auth::id(),
+                'type'         => 'master',
+                'filename'     => (string) $file['name'],
+                'total_rows'   => $ok + $errs,
+                'success_rows' => $ok,
+                'failed_rows'  => $errs,
+                'progress'     => 100,
+                'status'       => $status,
+                'message'      => mb_substr($msg, 0, 500),
+                'finished_at'  => date('Y-m-d H:i:s'),
+            ]);
+        } catch (\Throwable $e) {
+            // pencatatan log tidak boleh menggagalkan import
+        }
+
+        // Tahun buku hasil import langsung diaktifkan bila file hanya memuat satu
+        // periode. Tanpa ini periode dibuat dengan is_active=0, sehingga user melihat
+        // "data tidak masuk" padahal import sukses (periode aktif masih yang lama).
+        if (! $dryRun) {
+            $months = array_values(array_filter(
+                (array) ($out['periods'] ?? []),
+                static fn ($m): bool => (bool) preg_match('/^\d{4}-\d{2}$/', (string) $m)
+            ));
+            if (count($months) === 1) {
+                try {
+                    $pdo = \App\Core\Database::connection();
+                    $pdo->exec('UPDATE audit_periods SET is_active = 0 WHERE is_active = 1');
+                    $st = $pdo->prepare('UPDATE audit_periods SET is_active = 1, updated_at = NOW() WHERE audit_month = ?');
+                    $st->execute([$months[0]]);
+                    if ($st->rowCount() > 0) {
+                        $out['activated_period'] = $months[0];
+                        flash('success', 'Tahun buku ' . $months[0] . ' diaktifkan otomatis — data hasil import langsung tampil di menu Data STO.');
+                    }
+                } catch (\Throwable $e) {
+                    // aktivasi gagal tidak boleh membatalkan import yang sudah commit
+                }
+            }
+        }
+
         return $this->view('import/master', [
             'title'  => __('Hasil Import Master'),
             'out'    => $out,
             'dryRun' => $dryRun,
         ]);
+    }
+
+    /**
+     * Catat percobaan upload yang gagal ke Riwayat Import supaya ada jejak audit.
+     * Kegagalan tidak boleh melempar exception ke user.
+     */
+    private function logFailedUpload(string $filename, string $message): void
+    {
+        try {
+            (new ImportLog())->insert([
+                'user_id'      => (int) Auth::id(),
+                'type'         => 'master',
+                'filename'     => mb_substr($filename, 0, 200),
+                'total_rows'   => 0,
+                'success_rows' => 0,
+                'failed_rows'  => 0,
+                'progress'     => 0,
+                'status'       => 'failed',
+                'message'      => mb_substr($message, 0, 500),
+                'finished_at'  => date('Y-m-d H:i:s'),
+            ]);
+        } catch (\Throwable $e) {
+            // logging tidak boleh mengganggu alur
+        }
     }
 
     /** Unduh template master 1 file. */
@@ -340,7 +435,12 @@ class ImportController extends Controller
             $placeholders = implode(',', array_fill(0, count($groupIds), '?'));
             
             $counts = [];
-            $stmtItems = $pdo->prepare("DELETE FROM items WHERE group_id IN ($placeholders)");
+            // Hanya item periode buku berjalan yang dihapus; riwayat periode lain aman.
+            $resetPeriod = (int) (\App\Models\Item::currentPeriodId() ?? 0);
+            $stmtItems = $pdo->prepare(
+                "DELETE FROM items WHERE group_id IN ($placeholders)"
+                . ($resetPeriod > 0 ? ' AND audit_period_id = ' . $resetPeriod : '')
+            );
             $stmtItems->execute($groupIds);
             $counts['items'] = $stmtItems->rowCount();
             

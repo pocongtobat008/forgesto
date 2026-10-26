@@ -78,6 +78,8 @@ class ProgressController extends Controller
             return $this->json(['ok' => false, 'message' => __('Group tidak ditemukan.')], 404);
         }
 
+        $periodId = (int) (Item::currentPeriodId() ?? 0);
+
         $item = new Item();
 
         // Batasi sesuai scope group milik user.
@@ -108,8 +110,8 @@ class ProgressController extends Controller
                 MIN(i.counted_at)                                                 AS first_count,
                 MAX(i.counted_at)                                                 AS last_count
              FROM items i
-             WHERE i.group_id = ?",
-            [$id]
+             WHERE i.group_id = ? AND i.audit_period_id = ?",
+            [$id, $periodId]
         ) ?? [];
 
         $total    = (int) ($agg['total'] ?? 0);
@@ -121,11 +123,11 @@ class ProgressController extends Controller
                     COUNT(i.id)                                            AS total,
                     COALESCE(SUM(i.count_status IN ('counted','posted','submitted')), 0) AS counted
              FROM locations l
-             LEFT JOIN items i ON i.location_id = l.id
+             LEFT JOIN items i ON i.location_id = l.id AND i.audit_period_id = ?
              WHERE l.group_id = ?
              GROUP BY l.id, l.code, l.name
              ORDER BY l.name",
-            [$id]
+            [$periodId, $id]
         );
 
         $locations = array_map(static function (array $l): array {
@@ -144,11 +146,12 @@ class ProgressController extends Controller
                     (i.counted_qty - i.expected_qty) AS diff_qty
              FROM items i
              WHERE i.group_id = ?
+               AND i.audit_period_id = ?
                AND i.counted_qty IS NOT NULL
                AND i.counted_qty <> i.expected_qty
              ORDER BY ABS(i.counted_qty - i.expected_qty) DESC, i.name ASC
              LIMIT 6",
-            [$id]
+            [$id, $periodId]
         );
 
         $top = array_map(static function (array $t) use ($showMoney): array {
@@ -266,6 +269,15 @@ class ProgressController extends Controller
         [$scope, $bindings] = Auth::groupScope('g.id');
         $where = $scope !== '' ? ' WHERE ' . $scope : '';
 
+        // Data operasional mengikuti periode buku yang sedang dibuka.
+        $periodId = (int) (Item::currentPeriodId() ?? 0);
+        if ($periodId > 0) {
+            $joinSql = 'JOIN items i ON i.group_id = g.id AND i.audit_period_id = ?';
+            array_unshift($bindings, $periodId);
+        } else {
+            $joinSql = 'LEFT JOIN items i ON i.group_id = g.id';
+        }
+
         $rows = $item->query(
             "SELECT g.id, g.code, g.name,
                     (SELECT GROUP_CONCAT(u.name ORDER BY u.name SEPARATOR ' | ')
@@ -286,7 +298,7 @@ class ProgressController extends Controller
                     COALESCE(SUM(CASE WHEN i.counted_qty IS NOT NULL THEN (i.counted_qty - i.expected_qty) ELSE 0 END), 0) AS diff_qty,
                     COALESCE(SUM(CASE WHEN i.counted_qty IS NOT NULL THEN (i.counted_qty - i.expected_qty) * COALESCE(i.unit_price, 0) ELSE 0 END), 0) AS diff_amount
              FROM `groups` g
-             LEFT JOIN items i ON i.group_id = g.id
+             {$joinSql}
              {$where}
              GROUP BY g.id, g.code, g.name
              ORDER BY g.name",
