@@ -1,0 +1,8 @@
+backup_*/
+graphify-out/
+storage/
+vendor/
+node_modules/
+*.min.js
+*.bak*
+*.log
