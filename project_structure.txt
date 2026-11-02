@@ -4,7 +4,7 @@
 #   python3 ~/workspace/bin/project-map.py <root> [kedalaman]
 
 Deskripsi: **StockForge** adalah aplikasi manajemen *inventory counting* & *audit* untuk STO,
-Total: 2071 file (.json×284, .php×186, .svg×67)
+Total: 2125 file (.json×290, .php×186, .svg×67)
 
 ├── .git/  [dilewati: dependensi/build]
 ├── .hallmark/  — 1 file, .json×1
@@ -262,15 +262,21 @@ Total: 2071 file (.json×284, .php×186, .svg×67)
 │   ├── PASS24-HAPUS-PERIODE-FIX.md
 │   ├── PASS25-IMPORT-HASIL-WARNING.md
 │   └── UI-A11Y-AUDIT-2026-10-17.md
-├── graphify-out/  — 306 file, .json×277, .md×23, .html×2
+├── graphify-out/  — 313 file, .json×283, .md×24, .html×2
 │   ├── 2026-10-22/  — 5 file, .json×4, .md×1
 │   │   ├── .graphify_analysis.json
 │   │   ├── .graphify_labels.json
 │   │   ├── graph.json
 │   │   ├── GRAPH_REPORT.md
 │   │   └── manifest.json
-│   ├── cache/  — 269 file, .json×268
-│   │   ├── ast/  — 267 file, .json×267
+│   ├── 2026-10-27/  — 5 file, .json×4, .md×1
+│   │   ├── .graphify_analysis.json
+│   │   ├── .graphify_labels.json
+│   │   ├── graph.json
+│   │   ├── GRAPH_REPORT.md
+│   │   └── manifest.json
+│   ├── cache/  — 271 file, .json×270
+│   │   ├── ast/  — 269 file, .json×269
 │   │   ├── last_query_stamp
 │   │   └── stat-index.json
 │   ├── converted/  — 21 file, .md×21
@@ -306,11 +312,11 @@ Total: 2071 file (.json×284, .php×186, .svg×67)
 │   ├── GRAPH_REPORT.md
 │   ├── manifest.json
 │   └── sto.izal.my.id-callflow.html
-├── public/  — 200 file, .js×24, .svg×23, .css×21
-│   ├── assets/  — 184 file, .js×24, .svg×23, .css×21
-│   │   ├── css/  — 106 file, .css×21, .bak_sync_20261016_123231×3, .bak_p0badge_20261015_161913×3
+├── public/  — 203 file, .js×26, .svg×23, .css×22
+│   ├── assets/  — 187 file, .js×26, .svg×23, .css×22
+│   │   ├── css/  — 108 file, .css×22, .bak_sync_20261016_123231×3, .bak_p0badge_20261015_161913×3
 │   │   ├── img/  — 28 file, .svg×23, .bak_staff_20261017_163052×3, .bak_staff_20261017_162815×2
-│   │   ├── js/  — 48 file, .js×24, .bak_pocong×3, .bak_lock_20261018_094644×2
+│   │   ├── js/  — 49 file, .js×25, .bak_pocong×3, .bak_lock_20261018_094644×2
 │   │   └── templates/  — 2 file, .xlsx×2
 │   ├── templates/  — 5 file, .xlsx×5
 │   │   ├── stockforge-employees-template.xlsx

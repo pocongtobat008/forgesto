@@ -1,0 +1,385 @@
+/* ==========================================================================
+   StockForge · SF-MOTION-X — Motion Pack (6 efek)
+   --------------------------------------------------------------------------
+   1. Number ticker (count-up)        -> diatur JS, CSS hanya siapkan tabular-nums
+   2. SVG path drawing & bar morph    -> .sf-draw / .sf-bar-grow
+   3. Sliding pill tab indicator      -> .sf-pill-ind
+   4. Interactive crosshair + tooltip -> .sf-xh-line / .sf-xh-tip
+   5. Theme crossfade (light/dark)    -> ::view-transition-* + .sf-theme-fade
+   6. Staggered fade & slide page     -> .sf-stagger-in
+   --------------------------------------------------------------------------
+   Semua efek dimatikan otomatis oleh prefers-reduced-motion.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 1. ticker */
+.sf-ticking {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    /* cegah lebar melompat saat digit bertambah (mis. 999 -> 1.000) */
+    display: inline-block;
+    min-width: 1ch;
+}
+
+/* -------------------------------------------------- 2. draw & morph (svg) */
+/* Garis: panjang dash dipasang JS lalu dianimasikan ke 0 */
+.sf-line.sf-draw {
+    will-change: stroke-dashoffset;
+}
+
+/* Batang chart: tumbuh dari garis dasar */
+.sf-chart rect.sf-bar-grow {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(0);
+    transition: transform .62s cubic-bezier(.22, .61, .36, 1);
+}
+
+.sf-chart rect.sf-bar-grow.is-grown {
+    transform: scaleY(1);
+}
+
+/* Donut: segmen digambar dari 0 */
+.sf-donut .sf-donut-seg.sf-draw {
+    will-change: stroke-dasharray;
+}
+
+/* ------------------------------------------------------- 3. sliding pill */
+/* Satu sumber kebenaran: pil = SATU-SATUNYA latar tab aktif.
+   Tab aktif dibuat transparan supaya tidak ada dobel latar.
+
+   Pil ini sengaja TIDAK mengasumsikan bentuk layout apa pun:
+   - satu baris, banyak baris (flex-wrap), atau kolom (audit/memo di mobile)
+   - lebar tab mengikuti isi maupun flex:1 1 auto saat breakpoint berubah
+   - tinggi 44/48px, radius 8px / 999px / 28px mengikuti tab aktif
+   Semua nilai (x, y, w, h, radius) dibaca ulang dari tab aktif oleh JS. */
+
+.sf-tabs,
+.items-tabs,
+.audit-tabs,
+.memo-tabs {
+    position: relative;
+    isolation: isolate;
+}
+
+.sf-pill-ind {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--brand-500, #2563eb);
+    box-shadow:
+        0 1px 3px rgba(37, 99, 235, .30),
+        inset 0 1px 0 rgba(255, 255, 255, .14);
+    transform: translate3d(0, 0, 0);
+    transition:
+        transform .34s cubic-bezier(.22, .61, .36, 1),
+        width .34s cubic-bezier(.22, .61, .36, 1),
+        height .28s cubic-bezier(.22, .61, .36, 1),
+        border-radius .2s ease,
+        opacity .18s ease;
+    will-change: transform, width, height;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+}
+
+.sf-pill-ind.is-ready {
+    opacity: 1;
+}
+
+/* Teks & ikon tab duduk di atas pil */
+.sf-tabs .tab-pill,
+.items-tabs .tab-pill,
+.audit-tabs .tab-pill,
+.memo-tabs .tab-pill {
+    position: relative;
+    z-index: 1;
+}
+
+.sf-tabs .tab-pill {
+    transition: color .22s ease, background-color .22s ease, border-color .22s ease;
+}
+
+/* Tab aktif menyerahkan latar/border/ring ke pil.
+   Spesifisitas 0,6,3 (html body main.content :is(...).sf-has-pill .tab-pill.tab-pill.is-active)
+   agar menang atas aturan a11y 0,5,3 (flat-material.css:1026) dan
+   :root:not([data-theme]) (sf-glass.css:518) tanpa bergantung urutan file. */
+html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.is-active,
+html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.is-active:hover,
+html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.is-active:focus,
+html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.is-active:focus-visible,
+html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill[aria-selected="true"],
+html body :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.is-active,
+html body :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill[aria-selected="true"] {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    color: #ffffff !important;
+}
+
+html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.is-active *,
+html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill[aria-selected="true"] *,
+html body :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.is-active * {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+/* badge angka di atas pil biru */
+html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.is-active .tab-count,
+html body :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.is-active .tab-count {
+    background: rgba(255, 255, 255, .22) !important;
+    color: #ffffff !important;
+}
+
+/* dark mode: tetap biru brand solid (bukan gradient transparan) */
+html[data-theme="dark"] .sf-pill-ind {
+    background: var(--brand-500, #2563eb);
+    box-shadow:
+        0 1px 3px rgba(0, 0, 0, .45),
+        inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+
+/* hemat gerak: pengguna yang minta minim animasi tidak perlu pil meluncur */
+@media (prefers-reduced-motion: reduce) {
+    .sf-pill-ind {
+        transition: opacity .01s linear !important;
+    }
+}
+
+/* ------------------------------------------- 4. crosshair + floating tip */
+.sf-xh-wrap {
+    position: relative;
+}
+
+.sf-xh-line {
+    stroke: currentColor;
+    stroke-opacity: .45;
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s ease;
+}
+
+.sf-xh-line.is-on {
+    opacity: 1;
+}
+
+.sf-xh-tip {
+    position: absolute;
+    z-index: 5;
+    min-width: 92px;
+    padding: .45rem .6rem;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, .94);
+    color: #f8fafc;
+    font-size: .74rem;
+    line-height: 1.35;
+    box-shadow: 0 10px 26px rgba(2, 6, 23, .32);
+    border: 1px solid rgba(148, 163, 184, .28);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+    transition: opacity .14s ease, transform .14s ease;
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+}
+
+.sf-xh-tip.is-on {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+.sf-xh-tip b {
+    display: block;
+    font-size: .7rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 2px;
+    font-weight: 700;
+}
+
+.sf-xh-tip .sf-xh-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.sf-xh-tip .sf-xh-sub {
+    display: block;
+    color: #cbd5e1;
+    font-size: .7rem;
+    margin-top: 1px;
+}
+
+/* ------------------------------------------------ 5. theme crossfade */
+@supports (view-transition-name: none) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: .26s;
+        animation-timing-function: cubic-bezier(.22, .61, .36, 1);
+        mix-blend-mode: normal;
+    }
+
+    ::view-transition-old(root) {
+        animation-name: sf-vt-out;
+    }
+
+    ::view-transition-new(root) {
+        animation-name: sf-vt-in;
+    }
+
+    /* Transisi antar halaman (cross-document) */
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+@keyframes sf-vt-out {
+    to { opacity: 0; }
+}
+
+@keyframes sf-vt-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Crossfade palet: saat data-theme berubah, warna diinterpolasi halus.
+   Dipasang hanya ~380ms oleh JS (MutationObserver), lalu dilepas lagi. */
+html.sf-theme-fade,
+html.sf-theme-fade body,
+html.sf-theme-fade .topbar,
+html.sf-theme-fade .sidebar,
+html.sf-theme-fade .card,
+html.sf-theme-fade .sf-hero,
+html.sf-theme-fade .page-head,
+html.sf-theme-fade .btn,
+html.sf-theme-fade .icon-btn,
+html.sf-theme-fade .tab-pill,
+html.sf-theme-fade .sf-pill-wrap,
+html.sf-theme-fade .table-wrap,
+html.sf-theme-fade table,
+html.sf-theme-fade thead th,
+html.sf-theme-fade tbody td,
+html.sf-theme-fade input,
+html.sf-theme-fade select,
+html.sf-theme-fade textarea,
+html.sf-theme-fade .badge,
+html.sf-theme-fade .sf-chart text,
+html.sf-theme-fade .sf-chart rect,
+html.sf-theme-fade .sf-chart path {
+    transition: background-color .34s ease, color .34s ease,
+                border-color .34s ease, fill .34s ease, stroke .34s ease !important;
+}
+
+/* Veil sangat tipis: meredam "pop" saat palet berganti */
+html.sf-theme-fade::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    background: var(--surface, #fff);
+    animation: sf-theme-veil .38s ease forwards;
+}
+
+@keyframes sf-theme-veil {
+    0% { opacity: .30; }
+    100% { opacity: 0; }
+}
+
+/* ------------------------------------------------- 6. stagger in (page) */
+.sf-stagger-in {
+    will-change: opacity, transform;
+}
+
+/* Hormati reduced motion di semua efek di atas */
+@media (prefers-reduced-motion: reduce) {
+    .sf-pill-ind,
+    .sf-chart rect.sf-bar-grow,
+    .sf-xh-tip,
+    .sf-xh-line {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .sf-chart rect.sf-bar-grow {
+        transform: none !important;
+    }
+
+    html.sf-theme-fade::after {
+        display: none !important;
+    }
+}
+
+
+/* ================================================================
+   9. LABEL GRAFIK — transisi warna saat morph antar metrik
+   ================================================================ */
+.sf-chart text { transition: fill .3s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+    .sf-chart text { transition: none !important; }
+}
+/* ---------------------------------------- 7. print & forced-colors
+   Pil adalah lapisan warna di belakang teks putih. Saat dicetak (background
+   graphics mati) atau di mode kontras paksa, lapisan itu hilang dan teks
+   putih jadi tidak terbaca. Di dua mode ini pil dimatikan dan tab aktif
+   dikembalikan menjadi chip bergaris dengan teks gelap.
+   Spesifisitas disamakan (main.content + tab-pill x3) agar menang atas
+   aturan layar tanpa bergantung urutan berkas. */
+@media print {
+    .sf-pill-ind {
+        display: none !important;
+    }
+
+    html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.is-active,
+    html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill[aria-selected="true"],
+    html body :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.tab-pill.is-active {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        border: 1px solid #94a3b8 !important;
+        box-shadow: none !important;
+        color: #0f172a !important;
+    }
+
+    html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.is-active *,
+    html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill[aria-selected="true"] *,
+    html body :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.tab-pill.is-active * {
+        color: #0f172a !important;
+        stroke: #0f172a !important;
+    }
+
+    html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.is-active .tab-count,
+    html body :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.tab-pill.is-active .tab-count {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .sf-pill-ind {
+        display: none !important;
+    }
+
+    html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.is-active,
+    html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill[aria-selected="true"],
+    html body :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.tab-pill.is-active {
+        background: Canvas !important;
+        border: 2px solid ButtonText !important;
+        box-shadow: none !important;
+        color: ButtonText !important;
+        forced-color-adjust: none;
+    }
+
+    html body main.content :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.is-active *,
+    html body :is(.sf-tabs, .items-tabs, .audit-tabs, .memo-tabs).sf-has-pill .tab-pill.tab-pill.tab-pill.tab-pill.is-active * {
+        color: ButtonText !important;
+        stroke: ButtonText !important;
+    }
+}

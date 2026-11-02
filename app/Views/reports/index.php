@@ -55,6 +55,38 @@ $plotH = 140;
 $top   = 26;
 $vw    = max(360, $n * ($barW + $gap) + $gap);
 $baseY = $top + $plotH;
+
+/* deret untuk morph grafik (Nilai <-> Qty) */
+$maxQty = 1.0;
+foreach ($cQty as $q) {
+    $maxQty = max($maxQty, abs((float) $q));
+}
+$barH = static function (float $v, float $m) use ($plotH): int {
+    $h = (int) round(abs($v) / $m * $plotH);
+    return max($h, $v == 0.0 ? 2 : 4);
+};
+$chartSeries = ['nilai' => [], 'qty' => []];
+foreach ($cValues as $i => $v) {
+    $v = (float) $v;
+    $q = (float) ($cQty[$i] ?? 0);
+    $lbl = $labelBulan((string) ($cLabels[$i] ?? ''));
+    $chartSeries['nilai'][] = [
+        'h'     => $barH($v, (float) $max),
+        'top'   => format_rupiah_compact($v),
+        'sub'   => $signed($q) . ' unit',
+        'ink'   => $tone($v),
+        'fill'  => $v < 0 ? 'var(--danger)' : 'var(--success)',
+        'title' => $lbl . ': ' . $rp($v) . ' · ' . $signed($q) . ' unit',
+    ];
+    $chartSeries['qty'][] = [
+        'h'     => $barH($q, (float) $maxQty),
+        'top'   => $signed($q),
+        'sub'   => 'unit',
+        'ink'   => $tone($q),
+        'fill'  => $q < 0 ? 'var(--danger)' : 'var(--success)',
+        'title' => $lbl . ': ' . $signed($q) . ' unit',
+    ];
+}
 ?>
 <?= page_hero() ?>
 
@@ -132,6 +164,12 @@ $baseY = $top + $plotH;
     <div class="card-header">
         <h2><?= icon('chart') ?> <?= __('Tren nilai selisih per tahun buku') ?></h2>
         <div class="spacer"></div>
+        <?php if ($n > 0): ?>
+            <div class="sf-seg" id="sf-chart-metric" role="group" aria-label="<?= __('Metrik grafik') ?>">
+                <button type="button" data-metric="nilai" class="is-active" aria-pressed="true"><?= __('Nilai') ?></button>
+                <button type="button" data-metric="qty" aria-pressed="false"><?= __('Qty') ?></button>
+            </div>
+        <?php endif; ?>
         <span class="badge badge-muted"><?= count($cValues) ?> <?= __('periode') ?></span>
     </div>
     <div class="card-body">
@@ -142,6 +180,8 @@ $baseY = $top + $plotH;
                 <svg class="sf-chart" viewBox="0 0 <?= $vw ?> <?= $baseY + 42 ?>"
                      width="<?= $vw ?>" height="<?= $baseY + 42 ?>"
                      role="img" aria-label="<?= __('Grafik nilai selisih per tahun buku') ?>"
+                     data-sf-base="<?= (int) $baseY ?>"
+                     data-sf-series="<?= e(json_encode($chartSeries, JSON_UNESCAPED_UNICODE)) ?>"
                      style="width:<?= $vw ?>px;max-width:100%;height:auto;display:block;margin-inline:auto;">
                     <?php for ($g = 0; $g <= 3; $g++): ?>
                         <?php $gy = $top + ($plotH / 3) * $g; ?>
@@ -160,7 +200,7 @@ $baseY = $top + $plotH;
                         $y = $baseY - $h;
                         $fill = $v < 0 ? 'var(--danger)' : 'var(--success)';
                         ?>
-                        <g>
+                        <g class="sf-bar-g">
                             <title><?= e($labelBulan((string) ($cLabels[$i] ?? ''))) ?>: <?= $rp($v) ?></title>
                             <rect x="<?= round($x, 1) ?>" y="<?= $y ?>" width="<?= $barW ?>" height="<?= $h ?>"
                                   rx="6" style="fill:<?= $fill ?>;fill-opacity:.85;"></rect>

@@ -58,6 +58,7 @@ $pageTitle = $title ?? 'Dashboard';
     <link rel="stylesheet" href="<?= asset_v('css/sf-usermenu.css') ?>">
     <link rel="stylesheet" href="<?= asset_v('css/sf-rowdetail.css') ?>">
     <link rel="stylesheet" href="<?= asset_v('css/sf-tables.css') ?>">
+    <link rel="stylesheet" href="<?= asset_v('css/sf-motion-x.css') ?>">
     <!-- A11y & Polish Layer - WAJIB paling akhir (menang atas semua lapisan) -->
     <link rel="stylesheet" href="<?= asset_v('css/a11y-fixes.css') ?>">
     <link rel="stylesheet" href="<?= asset_v('css/a11y-pass2.css') ?>">
@@ -203,6 +204,7 @@ $pageTitle = $title ?? 'Dashboard';
     <script src="<?= asset_v('js/wh-modal.js') ?>"></script>
     <script src="<?= asset_v('js/sf-mat.js') ?>"></script>
     <script src="<?= asset_v('js/sf-motion.js') ?>" defer></script>
+    <script src="<?= asset_v('js/sf-motion-x.js') ?>" defer></script>
     <script src="<?= asset_v('js/money-fit.js') ?>" defer></script>
     <script src="<?= asset_v('js/table-colmgr.js') ?>"></script>
     <script src="<?= asset_v('js/sf-viewmode.js') ?>" defer></script>
