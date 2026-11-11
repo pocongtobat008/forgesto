@@ -1,23 +1,10 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Controllers;
 
-use App\Core\Auth;
-use App\Core\Controller;
-use App\Models\BookPeriod;
-use App\Models\Group;
-use App\Models\Item;
+use App\Core\{Auth, Controller};
+use App\Models\{BookPeriod, Group, Item};
 
-/**
- * Menu "Progress" — progres penghitungan & audit per group.
- *
- * Halaman index menampilkan ringkasan periode + kartu per group (ringkas,
- * supaya tetap enak dibaca walau group berjumlah puluhan). Detail mendalam
- * tiap group diambil lewat endpoint JSON /progress/group/{id} dan ditampilkan
- * pada drawer yang meluncur dari kanan.
- */
 class ProgressController extends Controller
 {
     public function index(): string
@@ -27,6 +14,12 @@ class ProgressController extends Controller
         $rows   = $this->groupRows();
         $period = BookPeriod::current();
 
+        // PASS24: Server-side filter berdasarkan $_GET['state']
+        $filterState = (string) ($_GET['state'] ?? 'all');
+        if (!in_array($filterState, ['all', 'idle', 'running', 'done', 'empty'], true)) {
+            $filterState = 'all';
+        }
+
         $totals = [
             'groups'   => count($rows),
             'items'    => 0,
@@ -35,32 +28,45 @@ class ProgressController extends Controller
             'done'     => 0,
             'running'  => 0,
             'empty'    => 0,
+            'idle'     => 0,
         ];
 
+        // PASS24: Hitung totals SEBELUM filter (untuk badge tab)
         foreach ($rows as $r) {
             $totals['items']   += (int) $r['total'];
             $totals['counted'] += (int) $r['counted'];
             $totals['audited'] += (int) $r['audited'];
-            if ((int) $r['total'] === 0) {
+            
+            $state = (string) $r['state'];
+            if ($state === 'empty') {
                 $totals['empty']++;
-            } elseif ((int) $r['count_pct'] >= 100) {
+            } elseif ($state === 'done') {
                 $totals['done']++;
-            } elseif ((int) $r['counted'] > 0) {
+            } elseif ($state === 'running') {
                 $totals['running']++;
+            } elseif ($state === 'idle') {
+                $totals['idle']++;
             }
+        }
+
+        // PASS24: Filter rows berdasarkan state
+        if ($filterState !== 'all') {
+            $rows = array_filter($rows, static function (array $r) use ($filterState): bool {
+                return $r['state'] === $filterState;
+            });
         }
 
         $totals['count_pct'] = percent($totals['counted'], $totals['items']);
         $totals['audit_pct'] = percent($totals['audited'], $totals['items']);
 
         return $this->view('progress/index', [
-            'title'  => __('Progress'),
-            'rows'   => $rows,
-            'totals' => $totals,
-            'period' => $period,
+            'title'       => __('Progress'),
+            'rows'        => $rows,
+            'totals'      => $totals,
+            'period'      => $period,
+            'filterState' => $filterState,  // PASS24: kirim ke view
         ]);
     }
-
     /**
      * Detail satu group (JSON) untuk drawer.
      */

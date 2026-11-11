@@ -4,7 +4,7 @@
 #   python3 ~/workspace/bin/project-map.py <root> [kedalaman]
 
 Deskripsi: **StockForge** adalah aplikasi manajemen *inventory counting* & *audit* untuk STO,
-Total: 2125 file (.json×290, .php×186, .svg×67)
+Total: 2166 file (.json×307, .php×187, .svg×67)
 
 ├── .git/  [dilewati: dependensi/build]
 ├── .hallmark/  — 1 file, .json×1
@@ -19,13 +19,14 @@ Total: 2125 file (.json×290, .php×186, .svg×67)
 │       ├── logo.svg
 │       ├── sidebar.php
 │       └── topbar.php
-├── app/  — 342 file, .php×147, .bak_p5×7, .bak_pocong×7
-│   ├── Controllers/  — 58 file, .php×30, .bak_rule2×3, .bak_pocong×2
+├── app/  — 347 file, .php×147, .bak_p5×7, .bak_pocong×7
+│   ├── Controllers/  — 59 file, .php×30, .bak_rule2×3, .bak_pocong×2
 │   │   ├── ActivityController.php
 │   │   ├── AuditController.php
 │   │   ├── AuditController.php.bak_p2a_20261015_161523
 │   │   ├── AuditPeriodActions.php
 │   │   ├── AuthController.php
+│   │   ├── AuthController.php.bak_idfast_20261108
 │   │   ├── AuthController.php.bak_idonly_20261018_042240
 │   │   ├── AuthController.php.bak_ill
 │   │   ├── AuthController.php.bak_rule2
@@ -166,10 +167,10 @@ Total: 2125 file (.json×290, .php×186, .svg×67)
 │   │   └── SpreadsheetReader.php
 │   ├── Support/  — 1 file, .php×1
 │   │   └── AdvancedSearch.php
-│   ├── Views/  — 202 file, .php×67, .bak_p5×6, .bak_w1_20261016_034117×5
+│   ├── Views/  — 206 file, .php×67, .bak_p5×6, .bak_w1_20261016_034117×5
 │   │   ├── activity/  — 2 file, .php×1, .bak_selisih×1
 │   │   ├── audit/  — 8 file, .php×3, .bak_p5×1, .bak_issue×1
-│   │   ├── auth/  — 6 file, .php×1, .bak_wave_20261018_042240×1, .bak_tablet_20261018_074329×1
+│   │   ├── auth/  — 7 file, .php×1, .bak_wave_20261018_042240×1, .bak_tablet_20261018_074329×1
 │   │   ├── book/  — 12 file, .php×7, .bak_pocong×3, .bak_qtyrule_20261017_132025×1
 │   │   ├── dashboard/  — 15 file, .bak_info_080033×1, .bak_summary×1, .bak_analytics_20261017_094251×1
 │   │   ├── devices/  — 4 file, .php×2, .bak_tablet_074519×2
@@ -187,7 +188,7 @@ Total: 2125 file (.json×290, .php×186, .svg×67)
 │   │   ├── notifications/  — 1 file, .php×1
 │   │   ├── partials/  — 49 file, .php×11, .bak_20261015_094026×2, .bak_period_workspace_20261016×2
 │   │   ├── profile/  — 3 file, .php×1, .bak_w1_20261016_034117×1, .bak_rule2×1
-│   │   ├── progress/  — 1 file, .php×1
+│   │   ├── progress/  — 4 file, .bak_tabfilter_20261102_083952×1, .php×1, .backup-before-serverside×1
 │   │   ├── reconciliation/  — 17 file, .php×3, .bak_p2a3_20261015_161557×2, .bak_p2f_20261015_164149×1
 │   │   ├── reports/  — 4 file, .php×2, .bak_qtyrule_20261017_132025×2
 │   │   ├── user_rules/  — 4 file, .bak_sync_20261016_123231×1, .bak_flat_audit_20261016×1, .php×1
@@ -262,7 +263,7 @@ Total: 2125 file (.json×290, .php×186, .svg×67)
 │   ├── PASS24-HAPUS-PERIODE-FIX.md
 │   ├── PASS25-IMPORT-HASIL-WARNING.md
 │   └── UI-A11Y-AUDIT-2026-10-17.md
-├── graphify-out/  — 313 file, .json×283, .md×24, .html×2
+├── graphify-out/  — 332 file, .json×300, .md×26, .html×2
 │   ├── 2026-10-22/  — 5 file, .json×4, .md×1
 │   │   ├── .graphify_analysis.json
 │   │   ├── .graphify_labels.json
@@ -275,8 +276,20 @@ Total: 2125 file (.json×290, .php×186, .svg×67)
 │   │   ├── graph.json
 │   │   ├── GRAPH_REPORT.md
 │   │   └── manifest.json
-│   ├── cache/  — 271 file, .json×270
-│   │   ├── ast/  — 269 file, .json×269
+│   ├── 2026-11-03/  — 5 file, .json×4, .md×1
+│   │   ├── .graphify_analysis.json
+│   │   ├── .graphify_labels.json
+│   │   ├── graph.json
+│   │   ├── GRAPH_REPORT.md
+│   │   └── manifest.json
+│   ├── 2026-11-09/  — 5 file, .json×4, .md×1
+│   │   ├── .graphify_analysis.json
+│   │   ├── .graphify_labels.json
+│   │   ├── graph.json
+│   │   ├── GRAPH_REPORT.md
+│   │   └── manifest.json
+│   ├── cache/  — 280 file, .json×279
+│   │   ├── ast/  — 278 file, .json×278
 │   │   ├── last_query_stamp
 │   │   └── stat-index.json
 │   ├── converted/  — 21 file, .md×21
@@ -312,7 +325,7 @@ Total: 2125 file (.json×290, .php×186, .svg×67)
 │   ├── GRAPH_REPORT.md
 │   ├── manifest.json
 │   └── sto.izal.my.id-callflow.html
-├── public/  — 203 file, .js×26, .svg×23, .css×22
+├── public/  — 198 file, .js×26, .svg×23, .css×22
 │   ├── assets/  — 187 file, .js×26, .svg×23, .css×22
 │   │   ├── css/  — 108 file, .css×22, .bak_sync_20261016_123231×3, .bak_p0badge_20261015_161913×3
 │   │   ├── img/  — 28 file, .svg×23, .bak_staff_20261017_163052×3, .bak_staff_20261017_162815×2
@@ -325,21 +338,16 @@ Total: 2125 file (.json×290, .php×186, .svg×67)
 │   │   ├── stockforge-master-v5.xlsx
 │   │   └── stockforge-master-v6.xlsx
 │   ├── .htaccess
-│   ├── __subtest.html
-│   ├── __subtest.php
 │   ├── audit.jpg
-│   ├── debug_items.php
 │   ├── index.php  — entry point
 │   ├── items.jpg
-│   ├── memo_test_6.php
 │   ├── router.php
-│   ├── web.config
-│   └── zz-marker.txt
+│   └── web.config
 ├── scripts/  — 3 file, .py×2, .pyc×1
 │   ├── __pycache__/  [dilewati: dependensi/build]
 │   ├── export_items_xlsx.py
 │   └── export_recon_xlsx.py
-├── storage/  — 83 file, .svg×43, .xlsx×16, .php×9
+├── storage/  — 89 file, .svg×43, .xlsx×16, .php×13
 │   ├── backups/  — 22 file, .php×9, .json×6, .gz×2
 │   │   ├── auditfix_20261017_170511/  — 0 file
 │   │   ├── badge_20261017_152536/  — 5 file, .php×3, .pre×2
@@ -418,6 +426,8 @@ Total: 2125 file (.json×290, .php×186, .svg×67)
 │   │   ├── f911ee82e3175cd1d847a5d600b75df3136cb041.svg
 │   │   ├── f9c1c3f64e7b3c6cf2027dada64093f32ccae5d3.svg
 │   │   └── fea9cd4645198ab9a3f9d87bb103c360054c5754.svg
+│   ├── quarantine/  — 6 file, .php×4, .txt×1, .html×1
+│   │   └── public-debug-20261108_164406/  — 6 file, .php×4, .txt×1, .html×1
 │   └── tmp/  — 0 file
 ├── .gitignore
 ├── .graphifyignore

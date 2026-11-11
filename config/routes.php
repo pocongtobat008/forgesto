@@ -259,7 +259,6 @@ $router->post('/reconciliation/{id}/recalculate', 'ReconciliationController@reca
 |--------------------------------------------------------------------------
 */
 $router->get('/login', 'AuthController@showLogin');
-$router->get('/login/device', 'AuthController@deviceLookup');
 $router->post('/login', 'AuthController@login');
 $router->get('/logout', 'AuthController@logout');
 

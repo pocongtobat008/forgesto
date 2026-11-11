@@ -1,6 +1,6 @@
 <?php
 /**
- * Halaman login — ID Karyawan saja (tanpa password).
+ * Halaman login — Nomor Karyawan dan kata sandi.
  * Desain: panel ilustrasi ungu + panel form putih, responsif semua ukuran.
  *
  * @var string $title
@@ -9,7 +9,8 @@
  */
 
 $errors = $errors ?? [];
-$errId  = (string) ($errors['employee_id'] ?? '');
+$errId       = (string) ($errors['employee_id'] ?? '');
+$errPassword = (string) ($errors['password'] ?? '');
 ?>
 <div class="pp-page">
     <main class="pp-shell">
@@ -144,7 +145,7 @@ $errId  = (string) ($errors['employee_id'] ?? '');
                             name="employee_id"
                             value=""
                             placeholder="<?= e(__('Masukkan nomor karyawan')) ?>"
-                            autocomplete="off"
+                            autocomplete="username"
                             inputmode="text"
                             autocapitalize="characters"
                             spellcheck="false"
@@ -167,19 +168,29 @@ $errId  = (string) ($errors['employee_id'] ?? '');
                         </p>
                     </div>
 
-                    <div class="pp-field" id="ppDeviceField">
-                        <label for="device_display"><?= e(__('Tablet')) ?></label>
-                        <input
-                            type="text"
-                            id="device_display"
-                            value=""
-                            placeholder="<?= e(__('Terisi otomatis dari Nomor Karyawan')) ?>"
-                            readonly
-                            aria-describedby="device_help"
-                            style="background:#f5f3fb;cursor:default;text-overflow:ellipsis;">
-                        <p class="pp-hint" id="device_help">
-                            <?= e(__('Tablet yang didaftarkan untuk ID Anda. Status tablet berubah menjadi "dipakai" saat Anda masuk.')) ?>
-                        </p>
+                    <div class="pp-field<?= $errPassword !== '' ? ' is-error' : '' ?>">
+                        <label for="password"><?= e(__('Kata sandi (admin)')) ?></label>
+                        <div style="position:relative;">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                value=""
+                                placeholder="<?= e(__('Masukkan kata sandi')) ?>"
+                                autocomplete="current-password"
+                                aria-describedby="password_help<?= $errPassword !== '' ? ' password_err' : '' ?>"
+                                <?= $errPassword !== '' ? 'aria-invalid="true"' : '' ?>
+                                style="padding-right:3rem;">
+                            <button type="button" id="togglePassword"
+                                aria-label="<?= e(__('Tampilkan kata sandi')) ?>"
+                                style="position:absolute;right:.45rem;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#6a43b8;padding:.5rem;cursor:pointer;font:inherit;">
+                                Lihat
+                            </button>
+                        </div>
+                        <?php if ($errPassword !== ''): ?>
+                            <p class="pp-error" id="password_err"><span><?= e($errPassword) ?></span></p>
+                        <?php endif; ?>
+                        <p class="pp-hint" id="password_help"><?= e(__('Cukup isi Nomor Karyawan untuk login cepat. Khusus admin, wajib isi kata sandi.')) ?></p>
                     </div>
 
                     <div class="pp-row">
@@ -227,53 +238,19 @@ $errId  = (string) ($errors['employee_id'] ?? '');
         toastTimer = setTimeout(function () { toast.classList.remove('is-on'); }, 3200);
     }
 
-    var deviceInput = document.getElementById('device_display');
-    var lookupUrl   = <?= json_encode(url('login/device'), JSON_UNESCAPED_SLASHES) ?>;
-    var lookupTimer = null;
-    var lookupSeq   = 0;
-
-    var helpEl   = document.getElementById('device_help');
-    var baseHelp = helpEl ? helpEl.textContent.trim() : '';
-
-    function setDevice(text, help) {
-        if (!deviceInput) return;
-        deviceInput.value = text;
-        deviceInput.title = text;
-        if (helpEl) { helpEl.textContent = help || baseHelp; }
-    }
-
-    function lookupDevice() {
-        if (!input || !deviceInput) return;
-        var id = (input.value || '').trim().toUpperCase();
-        if (id.length < 3) { setDevice(''); return; }
-
-        var seq = ++lookupSeq;
-        fetch(lookupUrl + '?employee_id=' + encodeURIComponent(id), {
-            headers: { 'Accept': 'application/json' },
-            credentials: 'same-origin'
-        })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (data) {
-            if (seq !== lookupSeq) return;
-            if (!data || !data.found) { setDevice(''); return; }
-            if (!data.device) { setDevice(<?= json_encode(__('Belum ada tablet terdaftar'), JSON_UNESCAPED_UNICODE) ?>); return; }
-            var d = data.device;
-            var label = d.code + ' \u00b7 ' + d.name;
-            var help = <?= json_encode(__('Lokasi'), JSON_UNESCAPED_UNICODE) ?> + ': ' + (d.location || '\u2014')
-                     + ' \u00b7 ' + <?= json_encode(__('Status'), JSON_UNESCAPED_UNICODE) ?> + ': '
-                     + (d.status === 'in_use' ? <?= json_encode(__('dipakai'), JSON_UNESCAPED_UNICODE) ?> : <?= json_encode(__('free'), JSON_UNESCAPED_UNICODE) ?>);
-            setDevice(label, help);
-        })
-        .catch(function () { /* diamkan */ });
+    var togglePassword = document.getElementById('togglePassword');
+    var passwordInput = document.getElementById('password');
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function () {
+            var reveal = passwordInput.type === 'password';
+            passwordInput.type = reveal ? 'text' : 'password';
+            togglePassword.textContent = reveal ? 'Tutup' : 'Lihat';
+            togglePassword.setAttribute('aria-label', reveal ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            passwordInput.focus();
+        });
     }
 
     if (input) {
-        input.addEventListener('input', function () {
-            clearTimeout(lookupTimer);
-            lookupTimer = setTimeout(lookupDevice, 320);
-        });
-        input.addEventListener('blur', lookupDevice);
-        if ((input.value || '').trim().length >= 3) { lookupDevice(); }
 
         // ID karyawan selalu kapital
         input.addEventListener('input', function () {

@@ -844,3 +844,27 @@ button.prg-card, .prg-card {
 .prg-role { max-width: 100%; }                     /* nama panjang -> ellipsis, bukan meluber */
 .prg-card-foot { min-width: 0; }
 
+
+/* PASS24: Progress tabs konsisten dengan Observer (Data STO) */
+.progress-tabs { margin: 0; }
+.progress-toolbar-right { 
+    margin: 0 0 0 auto; 
+    display: flex; 
+    align-items: center; 
+    gap: .55rem; 
+    position: relative;
+    z-index: 10;
+}
+.progress-toolbar-right select {
+    position: relative;
+    z-index: 11;
+}
+
+/* Mobile: stack toolbar */
+@media (max-width: 700px) {
+    .sf-tabtoolbar .progress-toolbar-right {
+        margin: 0;
+        width: 100%;
+        justify-content: space-between;
+    }
+}

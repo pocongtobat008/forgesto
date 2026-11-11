@@ -20,7 +20,7 @@ return [
     'locale'   => 'id',
 
     // Debug controls detailed error rendering. NEVER enable on production.
-    'debug'    => true,
+    'debug'    => false,
 
     // ---------------------------------------------------------------------
     // Session / security

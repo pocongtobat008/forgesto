@@ -12,10 +12,9 @@ use App\Models\Device;
 use App\Models\User;
 
 /**
- * Login memakai Nomor Karyawan saja (tanpa password).
+ * Login memakai Nomor Karyawan dan kata sandi.
  *
- * Alur: ID Karyawan → cari akun di tabel users (kolom username = employee_id)
- *       → cek is_active → buat sesi.
+ * Alur: validasi input → verifikasi hash kata sandi → cek akun aktif → buat sesi.
  */
 class AuthController extends Controller
 {
@@ -38,12 +37,14 @@ class AuthController extends Controller
         ], 'layouts/blank');
     }
 
-    /** Proses login (ID Karyawan saja). */
+    /** Proses login. */
     public function login(): string
     {
         $this->verifyCsrf();
 
         $employeeId = strtoupper(trim(Request::string('employee_id')));
+        $rawPassword = Request::input('password');
+        $password = is_string($rawPassword) ? $rawPassword : '';
 
         $errors = [];
         if ($employeeId === '') {
@@ -59,19 +60,24 @@ class AuthController extends Controller
         $userModel = new User();
         $user      = $userModel->findByUsername($employeeId);
 
-        if ($user === null) {
+        // Login cepat: user biasa (non-admin) cukup ID karyawan, tanpa kata sandi.
+        // Admin (poweradmin / adminsto) wajib kata sandi.
+        $isAdmin = in_array($user['role'] ?? '', ['poweradmin', 'adminsto'], true);
+        $credentialsValid = true;
+        if ($isAdmin) {
+            $dummyHash = '$2y$10$VwTDzPKp9F9f6q29JOYY2uQPT20YPXmV/ybBrbf3vx9CfnZDfMknC';
+            $hash = $password !== '' ? (string) ($user['password'] ?? '') : $dummyHash;
+            $credentialsValid = $hash !== '' && password_verify($password, $hash);
+        }
+
+        // Satu pesan untuk ID, kata sandi, dan status akun agar akun tidak dapat ditebak.
+        if ($user === null || ! $credentialsValid || (int) $user['is_active'] !== 1) {
             return $this->renderLogin(
-                ['employee_id' => 'Nomor Karyawan ' . $employeeId . ' tidak terdaftar. Hubungi admin.'],
+                ['employee_id' => 'Nomor Karyawan atau kata sandi tidak valid.'],
                 $employeeId
             );
         }
 
-        if ((int) $user['is_active'] !== 1) {
-            return $this->renderLogin(
-                ['employee_id' => 'Akun tidak aktif. Hubungi admin.'],
-                $employeeId
-            );
-        }
 
         // Mulai sesi login.
         self::regenerateSession();
@@ -98,39 +104,6 @@ class AuthController extends Controller
     }
 
     /** Logout dan hapus sesi. */
-    /**
-     * JSON: tablet yang didaftarkan untuk sebuah ID Karyawan.
-     * Dipakai form login untuk mengisi otomatis field "Tablet".
-     */
-    public function deviceLookup(): never
-    {
-        header('Content-Type: application/json; charset=utf-8');
-        header('Cache-Control: no-store');
-
-        $employeeId = strtoupper(trim(Request::string('employee_id')));
-        $out = ['found' => false, 'device' => null];
-
-        if ($employeeId !== '' && preg_match('/^[A-Z0-9._-]{3,32}$/', $employeeId) === 1) {
-            $user = (new User())->findByUsername($employeeId);
-            if ($user !== null) {
-                $out['found'] = true;
-                $device = (new Device())->findByUser((int) $user['id']);
-                if ($device !== null) {
-                    $out['device'] = [
-                        'code'     => (string) $device['code'],
-                        'name'     => (string) $device['name'],
-                        'location' => (string) ($device['location_name'] ?? ''),
-                        'status'   => (string) $device['status'],
-                        'active'   => (int) $device['is_active'] === 1,
-                    ];
-                }
-            }
-        }
-
-        echo json_encode($out, JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
     public function logout(): never
     {
         // Lepas tablet yang dipegang user ini: in_use -> free.

@@ -608,6 +608,8 @@ html[data-theme="dark"] .sf-vm { background: color-mix(in srgb, var(--surface) 9
 }
 .sf-vm-handle:hover { color: var(--text, #0f172a); transform: translateY(-1px); }
 .sf-vm-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sf-vm-handle svg { display: block; width: 20px; height: 20px; }
+.sf-vm-handle svg svg { display: none !important; }
 
 @media (max-width: 767px) {
   .sf-vm-handle {
@@ -639,7 +641,11 @@ body:has(.sf-modal.is-open) .sf-vm { display: none !important; }
    2. Disembunyikan total selama ada dialog/panel/drawer terbuka, supaya tidak
       pernah menutupi tombol Simpan / footer pop up.
    ========================================================================== */
-.sf-vm-handle { z-index: 30 !important; }
+.sf-vm-handle {
+  z-index: 1100 !important;
+  right: 14px !important;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+}
 
 body.sf-overlay-open .sf-vm,
 body.sf-overlay-open .sf-vm-handle,

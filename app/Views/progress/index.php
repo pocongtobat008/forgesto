@@ -132,20 +132,40 @@ $tone = static function (int $pct, int $total): string {
         <?= icon('search') ?>
         <input type="search" id="prg-search" placeholder="<?= __('Cari nama atau kode group...') ?>" autocomplete="off" aria-label="<?= __('Cari group') ?>">
     </div>
-    <div class="prg-chips" role="group" aria-label="<?= __('Filter status group') ?>">
-        <button type="button" class="prg-chip is-active" data-state="all"><?= __('Semua') ?> <span><?= (int) $totals['groups'] ?></span></button>
-        <button type="button" class="prg-chip" data-state="running"><?= __('Berjalan') ?> <span><?= (int) $totals['running'] ?></span></button>
-        <button type="button" class="prg-chip" data-state="done"><?= __('Tuntas') ?> <span><?= (int) $totals['done'] ?></span></button>
-        <button type="button" class="prg-chip" data-state="idle"><?= __('Belum mulai') ?> <span><?= (int) ($totals['groups'] - $totals['done'] - $totals['running']) ?></span></button>
-    </div>
-    <div class="prg-sort">
+    <div class="prg-sort" style="position:relative;z-index:100">
         <label for="prg-sort" class="text-xs muted"><?= __('Urutkan') ?></label>
-        <select id="prg-sort" class="form-select form-select-xs">
+        <select id="prg-sort" class="form-select form-select-xs" style="position:relative;z-index:101">
             <option value="name"><?= __('Nama (A-Z)') ?></option>
             <option value="progress_desc"><?= __('Progres tertinggi') ?></option>
             <option value="progress_asc"><?= __('Progres terendah') ?></option>
         </select>
     </div>
+</div>
+
+<?php
+// PASS24: Server-side tabs seperti di Data STO
+$filterState = $filterState ?? 'all';
+$tabUrl = function($state) {
+    $q = $_GET;
+    unset($q['page']);
+    if ($state === 'all') { unset($q['state']); }
+    else { $q['state'] = $state; }
+    return url('progress') . ($q ? '?' . http_build_query($q) : '');
+};
+?>
+<div class="sf-tabs progress-tabs" role="tablist" aria-label="<?= __('Filter status group') ?>" style="padding:0.35rem 1.1rem;margin-bottom:0.75rem">
+    <a class="tab-pill<?= $filterState === 'all' ? ' is-active' : '' ?>" role="tab"
+       aria-selected="<?= $filterState === 'all' ? 'true' : 'false' ?>"
+       href="<?= e($tabUrl('all')) ?>"><?= __('Semua') ?> <span class="tab-count"><?= (int) $totals['groups'] ?></span></a>
+    <a class="tab-pill<?= $filterState === 'running' ? ' is-active' : '' ?>" role="tab"
+       aria-selected="<?= $filterState === 'running' ? 'true' : 'false' ?>"
+       href="<?= e($tabUrl('running')) ?>"><?= __('Berjalan') ?> <span class="tab-count"><?= (int) $totals['running'] ?></span></a>
+    <a class="tab-pill<?= $filterState === 'done' ? ' is-active' : '' ?>" role="tab"
+       aria-selected="<?= $filterState === 'done' ? 'true' : 'false' ?>"
+       href="<?= e($tabUrl('done')) ?>"><?= __('Tuntas') ?> <span class="tab-count"><?= (int) $totals['done'] ?></span></a>
+    <a class="tab-pill<?= $filterState === 'idle' ? ' is-active' : '' ?>" role="tab"
+       aria-selected="<?= $filterState === 'idle' ? 'true' : 'false' ?>"
+       href="<?= e($tabUrl('idle')) ?>"><?= __('Belum mulai') ?> <span class="tab-count"><?= (int) $totals['idle'] ?></span></a>
 </div>
 
 <?php if ($rows === []): ?>
@@ -304,10 +324,12 @@ require __DIR__ . '/../partials/progress_overview.php'; ?>
         var shown = 0;
 
         cards.forEach(function (c) {
-            var okState = state === 'all' || c.getAttribute('data-state') === state;
-            var hay = c.getAttribute('data-name') + ' ' + c.getAttribute('data-code');
+            var cardState = c.getAttribute('data-state') || '';
+            var okState = state === 'all' || cardState === state;
+            var hay = (c.getAttribute('data-name') || '') + ' ' + (c.getAttribute('data-code') || '');
             var okTerm = term === '' || hay.indexOf(term) !== -1;
             var show = okState && okTerm;
+            c.style.display = show ? '' : 'none';
             c.hidden = !show;
             if (show) shown++;
         });
@@ -340,6 +362,15 @@ require __DIR__ . '/../partials/progress_overview.php'; ?>
         });
     });
     if (sortEl) sortEl.addEventListener('change', applySort);
+
+    /* PASS24: Inisialisasi state dari tab aktif saat load */
+    var activeChip = document.querySelector(".prg-chip.is-active");
+    if (activeChip) {
+        state = activeChip.getAttribute("data-state");
+        console.log("[PASS24] Init state:", state);
+        applyFilter();
+    }
+    console.log("[PASS24] Filter initialized. Chips:", chips.length, "Cards:", grid ? grid.querySelectorAll(".prg-card").length : 0);
 
     /* ---------------- drawer ---------------- */
     function openDrawer(card) {
