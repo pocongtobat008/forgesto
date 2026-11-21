@@ -91,12 +91,12 @@ $tone = static function (int $pct, int $total): string {
             <div class="prg-hero-bars">
                 <div class="prg-hero-bar">
                     <span class="prg-hero-bar-label"><?= __('Hitung') ?></span>
-                    <span class="prg-hero-track"><span class="prg-hero-fill" style="width:<?= max(0, min(100, (int) round((float) $totals['count_pct']))) ?>%"></span></span>
+                    <span class="prg-hero-track"><span class="prg-hero-fill"></span></span>
                     <b><?= (int) round((float) $totals['count_pct']) ?>%</b>
                 </div>
                 <div class="prg-hero-bar is-audit">
                     <span class="prg-hero-bar-label"><?= __('Audit') ?></span>
-                    <span class="prg-hero-track"><span class="prg-hero-fill" style="width:<?= max(0, min(100, (int) round((float) $totals['audit_pct']))) ?>%"></span></span>
+                    <span class="prg-hero-track"><span class="prg-hero-fill"></span></span>
                     <b><?= (int) round((float) $totals['audit_pct']) ?>%</b>
                 </div>
             </div>
@@ -132,9 +132,9 @@ $tone = static function (int $pct, int $total): string {
         <?= icon('search') ?>
         <input type="search" id="prg-search" placeholder="<?= __('Cari nama atau kode group...') ?>" autocomplete="off" aria-label="<?= __('Cari group') ?>">
     </div>
-    <div class="prg-sort" style="position:relative;z-index:100">
+    <div class="prg-sort">
         <label for="prg-sort" class="text-xs muted"><?= __('Urutkan') ?></label>
-        <select id="prg-sort" class="form-select form-select-xs" style="position:relative;z-index:101">
+        <select id="prg-sort" class="form-select form-select-xs">
             <option value="name"><?= __('Nama (A-Z)') ?></option>
             <option value="progress_desc"><?= __('Progres tertinggi') ?></option>
             <option value="progress_asc"><?= __('Progres terendah') ?></option>
@@ -153,7 +153,7 @@ $tabUrl = function($state) {
     return url('progress') . ($q ? '?' . http_build_query($q) : '');
 };
 ?>
-<div class="sf-tabs progress-tabs" role="tablist" aria-label="<?= __('Filter status group') ?>" style="padding:0.35rem 1.1rem;margin-bottom:0.75rem">
+<div class="sf-tabs progress-tabs" role="tablist" aria-label="<?= __('Filter status group') ?>">
     <a class="tab-pill<?= $filterState === 'all' ? ' is-active' : '' ?>" role="tab"
        aria-selected="<?= $filterState === 'all' ? 'true' : 'false' ?>"
        href="<?= e($tabUrl('all')) ?>"><?= __('Semua') ?> <span class="tab-count"><?= (int) $totals['groups'] ?></span></a>
@@ -219,8 +219,8 @@ $tabUrl = function($state) {
             </span>
 
             <span class="sfp-track prg-track<?= $total === 0 ? ' is-empty' : '' ?>">
-                <span class="sfp-fill <?= $toneCls ?>" style="width:<?= max(0, min(100, $pct)) ?>%"></span>
-                <?php if ($apct > 0): ?><span class="sfp-mark" style="left:<?= max(2, min(98, $apct)) ?>%"></span><?php endif; ?>
+                <span class="sfp-fill <?= $toneCls ?>"></span>
+                <?php if ($apct > 0): ?><span class="sfp-mark"></span><?php endif; ?>
             </span>
 
             <span class="prg-card-officers">
@@ -435,10 +435,10 @@ require __DIR__ . '/../partials/progress_overview.php'; ?>
 
         html += '<div class="prg-d-bars">';
         html += '  <div class="prg-d-bar"><span class="prg-d-bar-label">' + esc(L.hitung) + '</span>';
-        html += '    <span class="prg-d-track"><span class="prg-d-fill ' + toneOf(cp) + '" style="width:' + cp + '%"></span></span>';
+        html += '    <span class="prg-d-track"><span class="prg-d-fill ' + toneOf(cp) + '"></span></span>';
         html += '    <b>' + cp + '%</b></div>';
         html += '  <div class="prg-d-bar"><span class="prg-d-bar-label">' + esc(L.audit) + '</span>';
-        html += '    <span class="prg-d-track"><span class="prg-d-fill is-audit" style="width:' + ap + '%"></span></span>';
+        html += '    <span class="prg-d-track"><span class="prg-d-fill is-audit"></span></span>';
         html += '    <b>' + ap + '%</b></div>';
         html += '</div>';
 
@@ -503,7 +503,7 @@ require __DIR__ . '/../partials/progress_overview.php'; ?>
                 var p = Math.round(clamp(l.pct));
                 html += '<li><span class="prg-d-loc-name">' + esc(l.name) +
                         '<i>' + esc(l.code || '') + '</i></span>' +
-                        '<span class="prg-d-loc-track"><span class="prg-d-loc-fill ' + toneOf(p) + '" style="width:' + p + '%"></span></span>' +
+                        '<span class="prg-d-loc-track"><span class="prg-d-loc-fill ' + toneOf(p) + '"></span></span>' +
                         '<span class="prg-d-loc-val">' + num(l.counted) + '/' + num(l.total) + '</span></li>';
             });
             html += '</ul>';
@@ -553,7 +553,7 @@ require __DIR__ . '/../partials/progress_overview.php'; ?>
     function breakRow(label, value, total, cls) {
         var pct = total > 0 ? Math.round((Number(value) / Number(total)) * 100) : 0;
         return '<div class="prg-d-break"><span class="prg-d-break-label">' + esc(label) + '</span>' +
-               '<span class="prg-d-break-track"><span class="prg-d-break-fill ' + cls + '" style="width:' + clamp(pct) + '%"></span></span>' +
+               '<span class="prg-d-break-track"><span class="prg-d-break-fill ' + cls + '"></span></span>' +
                '<b>' + num(value) + '</b></div>';
     }
 

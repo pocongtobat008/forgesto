@@ -420,21 +420,54 @@
     });
     $$('[data-auto-submit]').forEach(function (el) {
         if (el.tagName === 'FORM') return;
-        el.addEventListener('change', function () { var f = el.closest('form'); if (f) f.submit(); });
+        el.addEventListener('change', function () { 
+    var form = el.closest('form');
+    if (form && form.getAttribute('data-auto-submit') === 'true') { 
+        form.requestSubmit ? form.requestSubmit() : form.submit();
+    }
+});
     });
     /* live (debounced) server-side search so typing filters across all pages */
     $$('[data-filter-live]').forEach(function (input) {
         var form = input.closest('form');
         if (!form) return;
         var t;
+        var submitted = false;
+        function submitOnce() {
+            if (submitted) return;
+            submitted = true;
+            form.requestSubmit ? form.requestSubmit() : form.submit();
+        }
         input.addEventListener('input', function () {
             clearTimeout(t);
-            t = setTimeout(function () { form.submit(); }, 550);
+            submitted = false;
+            t = setTimeout(submitOnce, 320);
         });
         input.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') { clearTimeout(t); form.submit(); }
+            if (e.key === 'Enter') { clearTimeout(t); submitOnce(); }
         });
     });
+
+    /* Prefetch halaman/tab saat pointer mendekat agar klik terasa instan. */
+    (function () {
+        if (!('prefetch' in document.createElement('link'))) return;
+        var seen = Object.create(null);
+        document.addEventListener('pointerover', function (e) {
+            var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (!link || link.target || link.hasAttribute('download')) return;
+            var url;
+            try { url = new URL(link.href, location.href); } catch (err) { return; }
+            if (url.origin !== location.origin || url.protocol !== location.protocol) return;
+            if (url.pathname === location.pathname && url.search === location.search) return;
+            if (seen[url.href]) return;
+            seen[url.href] = true;
+            var prefetch = document.createElement('link');
+            prefetch.rel = 'prefetch';
+            prefetch.href = url.href;
+            prefetch.as = 'document';
+            document.head.appendChild(prefetch);
+        }, { passive: true });
+    }());
     $$('[data-copy]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var value = btn.getAttribute('data-copy');

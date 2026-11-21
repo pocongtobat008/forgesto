@@ -4,7 +4,7 @@
 #   python3 ~/workspace/bin/project-map.py <root> [kedalaman]
 
 Deskripsi: **StockForge** adalah aplikasi manajemen *inventory counting* & *audit* untuk STO,
-Total: 2166 file (.json×307, .php×187, .svg×67)
+Total: 2411 file (.json×374, .php×187, .bak×152)
 
 ├── .git/  [dilewati: dependensi/build]
 ├── .hallmark/  — 1 file, .json×1
@@ -19,55 +19,80 @@ Total: 2166 file (.json×307, .php×187, .svg×67)
 │       ├── logo.svg
 │       ├── sidebar.php
 │       └── topbar.php
-├── app/  — 347 file, .php×147, .bak_p5×7, .bak_pocong×7
-│   ├── Controllers/  — 59 file, .php×30, .bak_rule2×3, .bak_pocong×2
+├── app/  — 495 file, .bak×148, .php×147, .bak_p5×7
+│   ├── Controllers/  — 89 file, .bak×30, .php×30, .bak_rule2×3
 │   │   ├── ActivityController.php
+│   │   ├── ActivityController.php.20261114_215157.bak
 │   │   ├── AuditController.php
+│   │   ├── AuditController.php.20261114_215201.bak
 │   │   ├── AuditController.php.bak_p2a_20261015_161523
 │   │   ├── AuditPeriodActions.php
+│   │   ├── AuditPeriodActions.php.20261114_215217.bak
 │   │   ├── AuthController.php
+│   │   ├── AuthController.php.20261114_215205.bak
 │   │   ├── AuthController.php.bak_idfast_20261108
 │   │   ├── AuthController.php.bak_idonly_20261018_042240
 │   │   ├── AuthController.php.bak_ill
 │   │   ├── AuthController.php.bak_rule2
 │   │   ├── AuthController.php.bak_tablet_20261018_074319
 │   │   ├── BookPeriodActions.php
+│   │   ├── BookPeriodActions.php.20261114_215216.bak
 │   │   ├── BookYearController.php
+│   │   ├── BookYearController.php.20261114_215151.bak
 │   │   ├── BookYearController.php.bak_period_workspace_20261016
 │   │   ├── BookYearController.php.bak_workspace_gate_reset_20261016
 │   │   ├── DashboardController.php
+│   │   ├── DashboardController.php.20261114_215202.bak
 │   │   ├── DashboardController.php.bak_analytics_20261017_094251
 │   │   ├── DashboardController.php.bak_info_080033
 │   │   ├── DashboardController.php.bak_rolefinish_20261016
 │   │   ├── DashboardController.php.bak_rolehome_20261016
 │   │   ├── DeviceController.php
+│   │   ├── DeviceController.php.20261114_215215.bak
 │   │   ├── DeviceController.php.bak_rule2
 │   │   ├── DeviceController.php.bak_tablet_20261018_074443
 │   │   ├── DiscrepancyController.php
+│   │   ├── DiscrepancyController.php.20261114_215153.bak
 │   │   ├── DiscrepancyController.php.bak_p5
 │   │   ├── DiscrepancyController.php.bak_selisih
 │   │   ├── EmployeeIdController.php
+│   │   ├── EmployeeIdController.php.20261114_215213.bak
 │   │   ├── ExportController.php
+│   │   ├── ExportController.php.20261114_215151.bak
 │   │   ├── GroupController.php
+│   │   ├── GroupController.php.20261114_215204.bak
 │   │   ├── HomeController.php.bak_period_workspace_20261016
 │   │   ├── HomeController.php.bak_workspace_gate_20261016
 │   │   ├── ImportController.php
+│   │   ├── ImportController.php.20261114_215203.bak
 │   │   ├── ImportController.php.bak_v4_20261020_162045
 │   │   ├── InfoController.php
+│   │   ├── InfoController.php.20261114_215212.bak
 │   │   ├── ItemController.php
+│   │   ├── ItemController.php.20261114_215212.bak
 │   │   ├── ItemController.php.bak_pocong
 │   │   ├── ItemController.php.bak_xdetail_20261017_140915
 │   │   ├── ItemMemoActions.php
+│   │   ├── ItemMemoActions.php.20261114_215158.bak
 │   │   ├── ItemMemoPdfActions.php
+│   │   ├── ItemMemoPdfActions.php.20261114_215210.bak
 │   │   ├── ItemPostingController.php
+│   │   ├── ItemPostingController.php.20261114_215152.bak
 │   │   ├── LocationController.php
+│   │   ├── LocationController.php.20261114_215206.bak
 │   │   ├── MasterDataController.php
+│   │   ├── MasterDataController.php.20261114_215155.bak
 │   │   ├── NotificationController.php
+│   │   ├── NotificationController.php.20261114_215211.bak
 │   │   ├── NotificationFeedController.php
+│   │   ├── NotificationFeedController.php.20261114_215207.bak
 │   │   ├── ProfileController.php
+│   │   ├── ProfileController.php.20261114_215159.bak
 │   │   ├── ProfileController.php.bak_rule2
 │   │   ├── ProgressController.php
+│   │   ├── ProgressController.php.20261114_215218.bak
 │   │   ├── ReconciliationController.php
+│   │   ├── ReconciliationController.php.20261114_215214.bak
 │   │   ├── ReconciliationController.php.bak_issue
 │   │   ├── ReconciliationController.php.bak_log_20261018_093305
 │   │   ├── ReconciliationController.php.bak_pocong
@@ -75,65 +100,101 @@ Total: 2166 file (.json×307, .php×187, .svg×67)
 │   │   ├── ReconciliationController.php.bak_quick_20261018_093002
 │   │   ├── ReconciliationController.php.bak_selisih
 │   │   ├── ReportController.php
+│   │   ├── ReportController.php.20261114_215156.bak
 │   │   ├── SpotlightController.php
+│   │   ├── SpotlightController.php.20261114_215200.bak
 │   │   ├── UserController.php
+│   │   ├── UserController.php.20261114_215209.bak
 │   │   ├── UserRuleController.php
+│   │   ├── UserRuleController.php.20261114_215208.bak
 │   │   ├── WarehouseController.php
+│   │   ├── WarehouseController.php.20261114_215154.bak
 │   │   └── WarehouseController.php.bak_whclean
-│   ├── Core/  — 16 file, .php×12, .bak_workspace_role_gate_20261016_074723×1, .bak_rule2×1
+│   ├── Core/  — 28 file, .php×12, .bak×12, .bak_workspace_role_gate_20261016_074723×1
 │   │   ├── Application.php
+│   │   ├── Application.php.20261114_215008.bak
 │   │   ├── Application.php.bak_loginpub_074721
 │   │   ├── Auth.php
+│   │   ├── Auth.php.20261114_214959.bak
 │   │   ├── Controller.php
+│   │   ├── Controller.php.20261114_215002.bak
 │   │   ├── Controller.php.bak_rule2
 │   │   ├── Database.php
+│   │   ├── Database.php.20261114_215009.bak
 │   │   ├── HttpException.php
+│   │   ├── HttpException.php.20261114_215010.bak
 │   │   ├── IdempotencyGuard.php
+│   │   ├── IdempotencyGuard.php.20261114_215003.bak
 │   │   ├── Model.php
+│   │   ├── Model.php.20261114_215000.bak
 │   │   ├── Request.php
+│   │   ├── Request.php.20261114_215006.bak
 │   │   ├── Router.php
+│   │   ├── Router.php.20261114_215004.bak
 │   │   ├── Router.php.bak_workspace_role_gate_20261016_074723
 │   │   ├── Router.php.bak_workspace_route_rules_20261016_074853
 │   │   ├── Session.php
+│   │   ├── Session.php.20261114_215007.bak
 │   │   ├── Validator.php
-│   │   └── View.php
-│   ├── Helpers/  — 6 file, .php×2, .bak_report_20261017_122641×1, .bak_quick_20261018_092950×1
+│   │   ├── Validator.php.20261114_215005.bak
+│   │   ├── View.php
+│   │   └── View.php.20261114_215001.bak
+│   ├── Helpers/  — 8 file, .php×2, .bak×2, .bak_report_20261017_122641×1
 │   │   ├── functions.php
+│   │   ├── functions.php.20261114_215022.bak
 │   │   ├── functions.php.bak_hero_20261017_105330
 │   │   ├── functions.php.bak_report_20261017_122641
 │   │   ├── icons.php
+│   │   ├── icons.php.20261114_215023.bak
 │   │   ├── icons.php.bak_quick_20261018_092950
 │   │   └── icons.php.bak_uiuxmax
-│   ├── Lang/  — 8 file, .bak_p2a_20261015_161523×2, .php×2, .bak_report_20261017_122641×2
+│   ├── Lang/  — 10 file, .bak_p2a_20261015_161523×2, .bak×2, .php×2
 │   │   ├── en.php
+│   │   ├── en.php.20261114_215013.bak
 │   │   ├── en.php.bak_p2a2_20261015_161541
 │   │   ├── en.php.bak_p2a_20261015_161523
 │   │   ├── en.php.bak_report_20261017_122641
 │   │   ├── id.php
+│   │   ├── id.php.20261114_215012.bak
 │   │   ├── id.php.bak_p2a2_20261015_161541
 │   │   ├── id.php.bak_p2a_20261015_161523
 │   │   └── id.php.bak_report_20261017_122641
-│   ├── Models/  — 40 file, .php×24, .bak_issue×2, .bak_p2a_20261015_161523×1
+│   ├── Models/  — 64 file, .php×24, .bak×24, .bak_issue×2
 │   │   ├── ActivityLog.php
+│   │   ├── ActivityLog.php.20261114_215137.bak
 │   │   ├── Audit.php
+│   │   ├── Audit.php.20261114_215145.bak
 │   │   ├── AuditPeriod.php
+│   │   ├── AuditPeriod.php.20261114_215130.bak
 │   │   ├── AuditSubmission.php
+│   │   ├── AuditSubmission.php.20261114_215142.bak
 │   │   ├── BookPeriod.php
+│   │   ├── BookPeriod.php.20261114_215127.bak
 │   │   ├── BookPeriod.php.bak_workspace_gate_20261016
 │   │   ├── CountHistory.php
+│   │   ├── CountHistory.php.20261114_215150.bak
 │   │   ├── Device.php
+│   │   ├── Device.php.20261114_215138.bak
 │   │   ├── Device.php.bak_rule2
 │   │   ├── Device.php.bak_tablet_20261018_074302
 │   │   ├── Discrepancy.php
+│   │   ├── Discrepancy.php.20261114_215139.bak
 │   │   ├── Discrepancy.php.bak_selisih
 │   │   ├── ExportLog.php
+│   │   ├── ExportLog.php.20261114_215144.bak
 │   │   ├── Group.php
+│   │   ├── Group.php.20261114_215129.bak
 │   │   ├── Group.php.bak_xf
 │   │   ├── GroupDetail.php
+│   │   ├── GroupDetail.php.20261114_215136.bak
 │   │   ├── GroupObserver.php
+│   │   ├── GroupObserver.php.20261114_215149.bak
 │   │   ├── ImportLog.php
+│   │   ├── ImportLog.php.20261114_215148.bak
 │   │   ├── InfoMessage.php
+│   │   ├── InfoMessage.php.20261114_215140.bak
 │   │   ├── Item.php
+│   │   ├── Item.php.20261114_215128.bak
 │   │   ├── Item.php.bak_analytics_20261017_094251
 │   │   ├── Item.php.bak_detail_1792252455
 │   │   ├── Item.php.bak_issue
@@ -141,60 +202,79 @@ Total: 2166 file (.json×307, .php×187, .svg×67)
 │   │   ├── Item.php.bak_pocong
 │   │   ├── Item.php.bak_summary
 │   │   ├── ItemHistory.php
+│   │   ├── ItemHistory.php.20261114_215134.bak
 │   │   ├── Location.php
+│   │   ├── Location.php.20261114_215133.bak
 │   │   ├── Notification.php
+│   │   ├── Notification.php.20261114_215135.bak
 │   │   ├── PostingBatch.php
+│   │   ├── PostingBatch.php.20261114_215141.bak
 │   │   ├── Reconciliation.php
+│   │   ├── Reconciliation.php.20261114_215146.bak
 │   │   ├── Reconciliation.php.bak_issue
 │   │   ├── Reconciliation.php.bak_p2a_20261015_161523
 │   │   ├── Reconciliation.php.bak_qe3_20261018_100801
 │   │   ├── Sto.php
+│   │   ├── Sto.php.20261114_215143.bak
 │   │   ├── User.php
+│   │   ├── User.php.20261114_215147.bak
 │   │   ├── UserRule.php
+│   │   ├── UserRule.php.20261114_215132.bak
 │   │   ├── UserRule.php.bak_info_20261018_074432
 │   │   ├── UserRule.php.bak_report_20261017_122641
-│   │   └── Warehouse.php
-│   ├── Services/  — 10 file, .php×8, .bak_v4_20261020_161725×1, .bak_eid×1
+│   │   ├── Warehouse.php
+│   │   └── Warehouse.php.20261114_215131.bak
+│   ├── Services/  — 18 file, .bak×8, .php×8, .bak_v4_20261020_161725×1
 │   │   ├── EmployeeIdService.php
+│   │   ├── EmployeeIdService.php.20261114_215020.bak
 │   │   ├── EmployeeImportService.php
+│   │   ├── EmployeeImportService.php.20261114_215016.bak
 │   │   ├── EmployeeImportService.php.bak_eid
 │   │   ├── ItemImportService.php
+│   │   ├── ItemImportService.php.20261114_215017.bak
 │   │   ├── MasterImportService.php
+│   │   ├── MasterImportService.php.20261114_215015.bak
 │   │   ├── MasterWorkbookImportService.php
+│   │   ├── MasterWorkbookImportService.php.20261114_215018.bak
 │   │   ├── MasterWorkbookImportService.php.bak_v4_20261020_161725
 │   │   ├── PeriodDeleteService.php
+│   │   ├── PeriodDeleteService.php.20261114_215020.bak
 │   │   ├── PeriodResetService.php
-│   │   └── SpreadsheetReader.php
-│   ├── Support/  — 1 file, .php×1
-│   │   └── AdvancedSearch.php
-│   ├── Views/  — 206 file, .php×67, .bak_p5×6, .bak_w1_20261016_034117×5
-│   │   ├── activity/  — 2 file, .php×1, .bak_selisih×1
-│   │   ├── audit/  — 8 file, .php×3, .bak_p5×1, .bak_issue×1
-│   │   ├── auth/  — 7 file, .php×1, .bak_wave_20261018_042240×1, .bak_tablet_20261018_074329×1
-│   │   ├── book/  — 12 file, .php×7, .bak_pocong×3, .bak_qtyrule_20261017_132025×1
-│   │   ├── dashboard/  — 15 file, .bak_info_080033×1, .bak_summary×1, .bak_analytics_20261017_094251×1
-│   │   ├── devices/  — 4 file, .php×2, .bak_tablet_074519×2
-│   │   ├── discrepancies/  — 5 file, .php×2, .bak_p5×2, .bak_selisih×1
-│   │   ├── errors/  — 2 file, .php×1, .bak_w1_20261016_034117×1
-│   │   ├── exports/  — 1 file, .php×1
-│   │   ├── groups/  — 4 file, .php×4
+│   │   ├── PeriodResetService.php.20261114_215019.bak
+│   │   ├── SpreadsheetReader.php
+│   │   └── SpreadsheetReader.php.20261114_215014.bak
+│   ├── Support/  — 2 file, .bak×1, .php×1
+│   │   ├── AdvancedSearch.php
+│   │   └── AdvancedSearch.php.20261114_215011.bak
+│   ├── Views/  — 274 file, .bak×68, .php×67, .bak_p5×6
+│   │   ├── activity/  — 3 file, .bak×1, .php×1, .bak_selisih×1
+│   │   ├── audit/  — 11 file, .bak×3, .php×3, .bak_p5×1
+│   │   ├── auth/  — 9 file, .bak×2, .php×1, .bak_wave_20261018_042240×1
+│   │   ├── book/  — 19 file, .bak×7, .php×7, .bak_pocong×3
+│   │   ├── dashboard/  — 16 file, .bak_info_080033×1, .bak_summary×1, .bak_analytics_20261017_094251×1
+│   │   ├── devices/  — 6 file, .php×2, .bak_tablet_074519×2, .bak×2
+│   │   ├── discrepancies/  — 7 file, .bak×2, .php×2, .bak_p5×2
+│   │   ├── errors/  — 3 file, .php×1, .bak×1, .bak_w1_20261016_034117×1
+│   │   ├── exports/  — 2 file, .php×1, .bak×1
+│   │   ├── groups/  — 8 file, .php×4, .bak×4
 │   │   ├── home/  — 2 file, .bak_workspace_gate_20261016×1, .bak_period_workspace_20261016×1
-│   │   ├── import/  — 4 file, .php×3, .bak_v4_20261020_162045×1
-│   │   ├── info/  — 2 file, .php×2
-│   │   ├── items/  — 21 file, .php×9, .bak_pocong_v2×1, .backup4×1
-│   │   ├── layouts/  — 23 file, .php×2, .bak_flat_audit_20261016×2, .bak_forgegrad_20261017_083345×1
-│   │   ├── locations/  — 2 file, .php×2
-│   │   ├── master_data/  — 3 file, .php×1, .bak_p5×1, .bak_tabroot_20261016_065139×1
-│   │   ├── notifications/  — 1 file, .php×1
-│   │   ├── partials/  — 49 file, .php×11, .bak_20261015_094026×2, .bak_period_workspace_20261016×2
-│   │   ├── profile/  — 3 file, .php×1, .bak_w1_20261016_034117×1, .bak_rule2×1
-│   │   ├── progress/  — 4 file, .bak_tabfilter_20261102_083952×1, .php×1, .backup-before-serverside×1
-│   │   ├── reconciliation/  — 17 file, .php×3, .bak_p2a3_20261015_161557×2, .bak_p2f_20261015_164149×1
-│   │   ├── reports/  — 4 file, .php×2, .bak_qtyrule_20261017_132025×2
-│   │   ├── user_rules/  — 4 file, .bak_sync_20261016_123231×1, .bak_flat_audit_20261016×1, .php×1
-│   │   ├── users/  — 5 file, .php×3, .bak_p2e_20261015_164124×1, .bak_selisih×1
-│   │   └── warehouses/  — 2 file, .php×2
-│   └── bootstrap.php
+│   │   ├── import/  — 7 file, .php×3, .bak×3, .bak_v4_20261020_162045×1
+│   │   ├── info/  — 4 file, .php×2, .bak×2
+│   │   ├── items/  — 30 file, .bak×9, .php×9, .bak_pocong_v2×1
+│   │   ├── layouts/  — 25 file, .php×2, .bak×2, .bak_flat_audit_20261016×2
+│   │   ├── locations/  — 4 file, .bak×2, .php×2
+│   │   ├── master_data/  — 4 file, .php×1, .bak_p5×1, .bak_tabroot_20261016_065139×1
+│   │   ├── notifications/  — 2 file, .php×1, .bak×1
+│   │   ├── partials/  — 60 file, .bak×11, .php×11, .bak_20261015_094026×2
+│   │   ├── profile/  — 4 file, .php×1, .bak_w1_20261016_034117×1, .bak_rule2×1
+│   │   ├── progress/  — 5 file, .bak_tabfilter_20261102_083952×1, .php×1, .backup-before-serverside×1
+│   │   ├── reconciliation/  — 20 file, .bak×3, .php×3, .bak_p2a3_20261015_161557×2
+│   │   ├── reports/  — 6 file, .php×2, .bak×2, .bak_qtyrule_20261017_132025×2
+│   │   ├── user_rules/  — 5 file, .bak_sync_20261016_123231×1, .bak_flat_audit_20261016×1, .php×1
+│   │   ├── users/  — 8 file, .bak×3, .php×3, .bak_p2e_20261015_164124×1
+│   │   └── warehouses/  — 4 file, .php×2, .bak×2
+│   ├── bootstrap.php
+│   └── bootstrap.php.20261114_215021.bak
 ├── backup_tabler_20261016_030937/  — 12 file, .php×8, .css×3, .js×1
 │   ├── app/  — 8 file, .php×8
 │   │   ├── Core/  — 2 file, .php×2
@@ -263,7 +343,7 @@ Total: 2166 file (.json×307, .php×187, .svg×67)
 │   ├── PASS24-HAPUS-PERIODE-FIX.md
 │   ├── PASS25-IMPORT-HASIL-WARNING.md
 │   └── UI-A11Y-AUDIT-2026-10-17.md
-├── graphify-out/  — 332 file, .json×300, .md×26, .html×2
+├── graphify-out/  — 402 file, .json×367, .md×29, .html×2
 │   ├── 2026-10-22/  — 5 file, .json×4, .md×1
 │   │   ├── .graphify_analysis.json
 │   │   ├── .graphify_labels.json
@@ -288,8 +368,26 @@ Total: 2166 file (.json×307, .php×187, .svg×67)
 │   │   ├── graph.json
 │   │   ├── GRAPH_REPORT.md
 │   │   └── manifest.json
-│   ├── cache/  — 280 file, .json×279
-│   │   ├── ast/  — 278 file, .json×278
+│   ├── 2026-11-15/  — 5 file, .json×4, .md×1
+│   │   ├── .graphify_analysis.json
+│   │   ├── .graphify_labels.json
+│   │   ├── graph.json
+│   │   ├── GRAPH_REPORT.md
+│   │   └── manifest.json
+│   ├── 2026-11-20/  — 5 file, .json×4, .md×1
+│   │   ├── .graphify_analysis.json
+│   │   ├── .graphify_labels.json
+│   │   ├── graph.json
+│   │   ├── GRAPH_REPORT.md
+│   │   └── manifest.json
+│   ├── 2026-11-21/  — 5 file, .json×4, .md×1
+│   │   ├── .graphify_analysis.json
+│   │   ├── .graphify_labels.json
+│   │   ├── graph.json
+│   │   ├── GRAPH_REPORT.md
+│   │   └── manifest.json
+│   ├── cache/  — 336 file, .json×335
+│   │   ├── ast/  — 334 file, .json×334
 │   │   ├── last_query_stamp
 │   │   └── stat-index.json
 │   ├── converted/  — 21 file, .md×21
@@ -317,7 +415,6 @@ Total: 2166 file (.json×307, .php×187, .svg×67)
 │   ├── .graphify_analysis.json
 │   ├── .graphify_labels.json
 │   ├── .graphify_labels.json.sig
-│   ├── .graphify_labels.pending.json
 │   ├── .graphify_root
 │   ├── graph.html
 │   ├── graph.json
@@ -325,9 +422,9 @@ Total: 2166 file (.json×307, .php×187, .svg×67)
 │   ├── GRAPH_REPORT.md
 │   ├── manifest.json
 │   └── sto.izal.my.id-callflow.html
-├── public/  — 198 file, .js×26, .svg×23, .css×22
-│   ├── assets/  — 187 file, .js×26, .svg×23, .css×22
-│   │   ├── css/  — 108 file, .css×22, .bak_sync_20261016_123231×3, .bak_p0badge_20261015_161913×3
+├── public/  — 202 file, .js×26, .svg×23, .css×22
+│   ├── assets/  — 191 file, .js×26, .svg×23, .css×22
+│   │   ├── css/  — 112 file, .css×22, .bak×4, .bak_sync_20261016_123231×3
 │   │   ├── img/  — 28 file, .svg×23, .bak_staff_20261017_163052×3, .bak_staff_20261017_162815×2
 │   │   ├── js/  — 49 file, .js×25, .bak_pocong×3, .bak_lock_20261018_094644×2
 │   │   └── templates/  — 2 file, .xlsx×2

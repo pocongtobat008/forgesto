@@ -26,7 +26,7 @@
             <?php if (! empty($result['errors'])): ?>
                 <details class="disclosure">
                     <summary>Lihat <?= count($result['errors']) ?> pesan kesalahan</summary>
-                    <ul style="margin:.3rem 0 0;padding-left:1.1rem;font-size:.82rem;">
+                    <ul>
                         <?php foreach ($result['errors'] as $error): ?>
                             <li><?= e($error) ?></li>
                         <?php endforeach; ?>
@@ -40,15 +40,15 @@
 <div class="card mb-2">
     <div class="card-header"><h2><?= icon('upload') ?> Import Master 1 File (semua data)</h2></div>
     <div class="card-body">
-        <p class="text-sm muted" style="margin:0 0 .6rem;">Satu file .xlsx untuk gudang, group, petugas (observer &amp; auditor), lokasi, tablet, dan item. Sheet diproses berurutan. Jalankan <strong><?= __('Cek (dry-run)') ?></strong> dulu.</p>
+        <p class="text-sm muted">Satu file .xlsx untuk gudang, group, petugas (observer &amp; auditor), lokasi, tablet, dan item. Sheet diproses berurutan. Jalankan <strong><?= __('Cek (dry-run)') ?></strong> dulu.</p>
         
         <!-- Progress Bar Container -->
-        <div id="master-import-progress-container" style="display:none; margin-bottom:1rem; padding:1rem; background:#f3f4f6; border-radius:8px;">
-            <div style="margin-bottom:0.5rem;">
-                <span id="master-import-progress-text" style="font-size:0.875rem; font-weight:600; color:#374151;">Memulai import...</span>
+        <div id="master-import-progress-container">
+            <div>
+                <span id="master-import-progress-text">Memulai import...</span>
             </div>
-            <div style="width:100%; height:8px; background:#e5e7eb; border-radius:4px; overflow:hidden;">
-                <div id="master-import-progress" style="width:0%; height:100%; background:#3b82f6; transition:width 0.3s ease;"></div>
+            <div>
+                <div id="master-import-progress"></div>
             </div>
         </div>
         
@@ -59,11 +59,11 @@
                 <input type="file" id="master_file" name="file" accept=".xlsx" required>
                 <span class="hint">Template: <a href="<?= url('templates/stockforge-master-v6.xlsx') ?>?v=<?= time() ?>">stockforge-master-v6.xlsx</a></span><span class="hint"> Berisi 3 sheet: <b>karyawan</b> (karyawan + <b>group</b> + <b>device</b> + <b>PIC</b>), <b>master</b> (1 baris = 1 kombinasi data), <b>petunjuk</b>. <b>Tidak ada sheet group</b> &mdash; group dibuat otomatis dari <code>group_code</code> + <code>group_name</code> di sheet master. <b>PIC per group</b> diisi di kolom <code>pic_employee_id</code> sheet karyawan (cukup 1 baris per group, nama otomatis). <b>Periode</b> cukup <code>period_month</code> (YYYY-MM); <code>period_start</code> / <code>period_end</code> boleh kosong &rarr; otomatis awal &amp; akhir bulan. <b>Petugas &amp; device tidak ditulis di sheet master</b> &mdash; auditor, observer, dan semua device dipetakan otomatis lewat <code>group_code</code> dari sheet karyawan.</span>
             </div>
-            <div class="form-actions" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;align-items:center;">
-                <button type="submit" name="mode" value="dry" class="btn" style="min-height:44px;"><?= icon('check') ?> Cek (dry-run)</button>
-                <button type="submit" name="mode" value="commit" class="btn btn-brand" style="min-height:44px;"><?= icon('upload') ?> Simpan Master</button>
-                <div style="flex:1;"></div>
-                <button type="button" id="bulk-delete-master-btn" class="btn" style="min-height:44px; background:#dc2626; color:white; border:none;">
+            <div class="form-actions">
+                <button type="submit" name="mode" value="dry" class="btn"><?= icon('check') ?> Cek (dry-run)</button>
+                <button type="submit" name="mode" value="commit" class="btn btn-brand"><?= icon('upload') ?> Simpan Master</button>
+                <div></div>
+                <button type="button" id="bulk-delete-master-btn" class="btn">
                     <?= icon('trash') ?> Hapus Semua Data
                 </button>
             </div>
@@ -74,7 +74,7 @@
 <div class="card mb-2">
     <div class="card-header"><h2><?= icon('users') ?> Import Master Karyawan</h2></div>
     <div class="card-body">
-        <p class="text-sm muted" style="margin:0 0 .6rem;">
+        <p class="text-sm muted">
             File .xlsx / .csv berisi daftar karyawan (ID Karyawan, Nama, Role, Group). Import ini menjadi
             <strong>acuan lookup ID Karyawan &rarr; Nama</strong> dan sekaligus membuat akun login.
         </p>
@@ -93,8 +93,8 @@
                     &middot; password default: <code><?= e(\App\Services\EmployeeImportService::DEFAULT_PASSWORD) ?></code>
                 </span>
             </div>
-            <div class="form-actions" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;align-items:center;">
-                <button type="submit" class="btn btn-brand" style="min-height:44px;"><?= icon('upload') ?> Import Karyawan</button>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-brand"><?= icon('upload') ?> Import Karyawan</button>
             </div>
         </form>
     </div>
@@ -137,7 +137,7 @@
             <?php else: ?>
                 <ul class="list-reset text-sm">
                     <?php foreach ($columns as $key => $description): ?>
-                        <li class="list-item" style="padding:.45rem 0;">
+                        <li class="list-item">
                             <span class="li-body">
                                 <span class="li-title mono"><?= e($key) ?></span>
                                 <span class="li-meta"><?= e($description) ?></span>
@@ -170,7 +170,7 @@
             </thead>
             <tbody>
                 <?php if ($logs === []): ?>
-                    <tr><td colspan="8" class="text-center faint" style="padding:1.5rem;"><?= __('Belum ada riwayat import.') ?></td></tr>
+                    <tr><td colspan="8" class="text-center faint"><?= __('Belum ada riwayat import.') ?></td></tr>
                 <?php else: ?>
                     <?php foreach ($logs as $log): ?>
                         <?php $badge = match ($log['status']) {
@@ -183,9 +183,9 @@
                             <td class="t-center"><?= (int) $log['success_rows'] ?></td>
                             <td class="t-center"><?= (int) $log['failed_rows'] ?></td>
                             <td class="t-center"><span class="badge <?= $badge ?>"><?= e(ucfirst((string) $log['status'])) ?></span></td>
-                            <td class="t-center" style="min-width:110px;">
+                            <td class="t-center">
                                 <div class="progress-mini" role="progressbar" aria-label="<?= __('Progres') ?>" aria-valuenow="<?= (int) $log['progress'] ?>" aria-valuemin="0" aria-valuemax="100" title="<?= (int) $log['progress'] ?>%">
-                                    <span style="width:<?= max(0, min(100, (int) $log['progress'])) ?>%"></span>
+                                    <span></span>
                                 </div>
                                 <span class="text-sm faint"><?= (int) $log['progress'] ?>%</span>
                             </td>

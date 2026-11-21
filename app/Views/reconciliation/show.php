@@ -46,7 +46,7 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
     </div>
     <div class="spacer"></div>
     <div class="flex gap-xs items-center">
-        <span class="badge <?= $statusBadge((string) $recon['status']) ?>" style="font-size:.85rem;padding:.4rem .8rem;">
+        <span class="badge <?= $statusBadge((string) $recon['status']) ?>">
             <?= e($statusLabel((string) $recon['status'])) ?>
         </span>
     </div>
@@ -74,7 +74,7 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
     <div class="card stat-card">
         <div class="card-body">
             <span class="text-xs uppercase muted font-bold tracking-wider"><?= __('Harga Satuan') ?></span>
-            <div class="stat-val mono" style="font-size:1.35rem;font-weight:700;margin-top:.4rem;">
+            <div class="stat-val mono">
                 <?= format_rupiah((float) $recon['unit_price']) ?>
             </div>
             <div class="text-xs muted mt-1">Per <?= e($recon['unit'] ?? 'unit') ?></div>
@@ -85,12 +85,12 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
         <div class="card-body">
             <span class="text-xs uppercase muted font-bold tracking-wider"><?= __('Stok Sistem (Buku)') ?></span>
             <?php if ($canSeeStockQty): ?>
-                <div class="stat-val mono" style="font-size:1.35rem;font-weight:700;margin-top:.4rem;">
+                <div class="stat-val mono">
                     <?= (int) $recon['stock_qty'] ?> <span class="text-xs font-normal muted"><?= e($recon['unit'] ?? 'unit') ?></span>
                 </div>
                 <div class="text-xs muted mt-1">Nilai: <?= format_rupiah((float) $recon['stock_amount']) ?></div>
             <?php else: ?>
-                <div class="stat-val text-brand" style="font-size:1.1rem;font-weight:600;margin-top:.4rem;">
+                <div class="stat-val text-brand">
                     <span class="badge badge-brand"><?= icon('shield-lock') ?> Rahasia (Admin STO)</span>
                 </div>
                 <div class="text-xs muted mt-1"><?= __('Hanya Power Admin &amp; Admin STO') ?></div>
@@ -101,7 +101,7 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
     <div class="card stat-card">
         <div class="card-body">
             <span class="text-xs uppercase muted font-bold tracking-wider"><?= __('Hasil Hitung Fisik') ?></span>
-            <div class="stat-val mono text-brand" style="font-size:1.35rem;font-weight:700;margin-top:.4rem;">
+            <div class="stat-val mono text-brand">
                 <?= (int) $recon['counted_qty'] ?> <span class="text-xs font-normal muted"><?= e($recon['unit'] ?? 'unit') ?></span>
             </div>
             <div class="text-xs muted mt-1">Nilai Fisik: <?= format_rupiah((float) $recon['count_amount']) ?></div>
@@ -112,14 +112,14 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
         <div class="card-body">
             <span class="text-xs uppercase muted font-bold tracking-wider"><?= __('Selisih &amp; Nilai Discrepancy') ?></span>
             <?php if ($canSeeStockQty): ?>
-                <div class="stat-val mono font-bold <?= $diffAmt < 0 ? 'text-danger' : ($diffAmt > 0 ? 'text-success' : 'muted') ?>" style="font-size:1.35rem;margin-top:.4rem;">
+                <div class="stat-val mono font-bold <?= $diffAmt < 0 ? 'text-danger' : ($diffAmt > 0 ? 'text-success' : 'muted') ?>">
                     <?= format_rupiah($diffAmt, true) ?>
                 </div>
                 <div class="text-xs font-bold <?= $diffQty < 0 ? 'text-danger' : ($diffQty > 0 ? 'text-success' : 'muted') ?> mt-1">
                     Selisih: <?= $diffQty > 0 ? '+' : '' ?><?= $diffQty ?> <?= e($recon['unit'] ?? 'unit') ?> (<?= $direction === 'plus' ? 'Surplus' : ($direction === 'minus' ? __('Defisit') : __('Cocok')) ?>)
                 </div>
             <?php else: ?>
-                <div class="stat-val" style="font-size:1.2rem;font-weight:600;margin-top:.4rem;">
+                <div class="stat-val">
                     <span class="badge <?= $direction === 'match' ? 'badge-success' : 'badge-warning' ?>">
                         <?= $direction === 'match' ? __('Sesuai') : __('Ada Selisih Fisik') ?>
                     </span>
@@ -138,8 +138,8 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
         <div class="card mb-lg">
             <div class="card-header flex items-center justify-between">
                 <div>
-                    <h2 style="font-size:1rem;font-weight:600;margin:0;"><?= icon('edit', 'h-icon') ?> Koreksi &amp; Cross-check Angka</h2>
-                    <p class="text-xs muted mt-1" style="margin-bottom:0;">Perubahan angka diverifikasi dua langkah untuk mencegah kesalahan ketik / salah klik.</p>
+                    <h2><?= icon('edit', 'h-icon') ?> Koreksi &amp; Cross-check Angka</h2>
+                    <p class="text-xs muted mt-1">Perubahan angka diverifikasi dua langkah untuk mencegah kesalahan ketik / salah klik.</p>
                 </div>
                 <span class="badge badge-brand"><?= icon('shield') ?> Proteksi Verifikasi</span>
             </div>
@@ -151,7 +151,7 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
                             <strong><?= __('Koreksi Angka') ?></strong>
                             <span class="text-xs muted">Ubah hasil hitung fisik / harga satuan dengan konfirmasi anti-salah-klik.</span>
                         </div>
-                        <button type="button" class="btn btn-brand btn-sm" id="btn-open-correct" style="min-height:44px;">
+                        <button type="button" class="btn btn-brand btn-sm" id="btn-open-correct">
                             <?= icon('edit') ?> Buka Form Koreksi
                         </button>
                     </div>
@@ -164,10 +164,10 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
                         </div>
                         <form method="post" action="<?= url('reconciliation/' . (int) $recon['id'] . '/recalculate') ?>"
                               data-confirm="<?= e(__('Hitung ulang angka baris ini dari master item?')) ?>"
-                              style="margin:0;">
+                             >
                             <?= csrf_field() ?>
                             <input type="hidden" name="return_to" value="<?= e('/reconciliation/' . (int) $recon['id']) ?>">
-                            <button type="submit" class="btn btn-outline btn-sm" style="min-height:44px;">
+                            <button type="submit" class="btn btn-outline btn-sm">
                                 <?= icon('calculator') ?> Hitung Ulang
                             </button>
                         </form>
@@ -181,9 +181,9 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
                         </div>
                         <form method="post" action="<?= url('reconciliation/' . (int) $recon['id'] . '/recheck') ?>"
                               data-confirm="<?= e(__('Kirim item ini ke petugas untuk dicek ulang? Status akan kembali ke Draft.')) ?>"
-                              style="margin:0;">
+                             >
                             <?= csrf_field() ?>
-                            <button type="submit" class="btn btn-outline btn-sm" style="min-height:44px;">
+                            <button type="submit" class="btn btn-outline btn-sm">
                                 <?= icon('refresh') ?> Kirim ke Petugas
                             </button>
                         </form>
@@ -200,17 +200,17 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
 
         <!-- Panel Approval Verifikasi untuk Power Admin / Admin STO -->
         <?php if ($canVerify && in_array($recon['status'], ['draft', 'pending_verify'], true)): ?>
-            <div class="card mb-lg" style="border-left:4px solid var(--brand);">
+            <div class="card mb-lg">
                 <div class="card-header">
-                    <h2 style="font-size:1rem;font-weight:600;margin:0;"><?= icon('shield-check', 'h-icon') ?> Panel Otorisasi Verifikasi (Admin)</h2>
-                    <p class="text-xs muted mt-1" style="margin-bottom:0;">Anda memiliki hak otorisasi untuk memverifikasi atau menolak hasil rekonsiliasi ini.</p>
+                    <h2><?= icon('shield-check', 'h-icon') ?> Panel Otorisasi Verifikasi (Admin)</h2>
+                    <p class="text-xs muted mt-1">Anda memiliki hak otorisasi untuk memverifikasi atau menolak hasil rekonsiliasi ini.</p>
                 </div>
                 <div class="card-body">
                     <form method="post" action="<?= url('reconciliation/' . (int) $recon['id'] . '/verify') ?>" class="flex flex-col gap-md">
                         <?= csrf_field() ?>
-                        <div class="form-group" style="margin:0;">
+                        <div class="form-group">
                             <label for="verify_note" class="font-semibold text-xs"><?= __('Catatan Verifikator') ?></label>
-                            <input type="text" id="verify_note" name="verify_note" placeholder="<?= __('Catatan persetujuan / verifikasi...') ?>" style="width:100%;padding:.5rem .7rem;font-size:.85rem;">
+                            <input type="text" id="verify_note" name="verify_note" placeholder="<?= __('Catatan persetujuan / verifikasi...') ?>">
                         </div>
                         <div class="verify-actions">
                             <button type="submit" name="action" value="approve" class="btn btn-sm btn-success">
@@ -233,34 +233,34 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
         <div class="card">
             <div class="card-header flex items-center justify-between">
                 <div>
-                    <h2 style="font-size:1rem;font-weight:600;margin:0;"><?= icon('clock', 'h-icon') ?> Riwayat Perubahan Angka</h2>
-                    <p class="text-xs muted mt-1" style="margin-bottom:0;"><?= __('Log lengkap cross-check ulang dan koreksi data.') ?></p>
+                    <h2><?= icon('clock', 'h-icon') ?> Riwayat Perubahan Angka</h2>
+                    <p class="text-xs muted mt-1"><?= __('Log lengkap cross-check ulang dan koreksi data.') ?></p>
                 </div>
                 <span class="badge badge-neutral"><?= count($timeline) ?> riwayat</span>
             </div>
-            <div class="card-body" style="padding:1rem;">
+            <div class="card-body">
                 <?php if ($timeline === []): ?>
-                    <div class="empty-state" style="padding:1.5rem 1rem;">
+                    <div class="empty-state">
                         <div class="empty-icon"><?= icon('clock') ?></div>
                         <p class="text-xs muted"><?= __('Belum ada riwayat perubahan angka untuk item ini.') ?></p>
                     </div>
                 <?php else: ?>
-                    <div class="timeline" style="position:relative;padding-left:1.5rem;border-left:2px solid var(--border);">
+                    <div class="timeline">
                         <?php foreach ($timeline as $h): ?>
                             <?php
                             $delta = $h['delta'] !== null ? (int) $h['delta'] : null;
                             $deltaBadge = '';
                             if ($delta !== null && $delta !== 0) {
                                 $deltaBadge = $delta > 0
-                                    ? '<span class="badge badge-success" style="font-size:.7rem;padding:4px 8px;">+' . $delta . '</span>'
-                                    : '<span class="badge badge-danger" style="font-size:.7rem;padding:4px 8px;">' . $delta . '</span>';
+                                    ? '<span class="badge badge-success">+' . $delta . '</span>'
+                                    : '<span class="badge badge-danger">' . $delta . '</span>';
                             }
                             ?>
-                            <div class="timeline-item mb-md" style="position:relative;">
-                                <div style="position:absolute;left:-1.95rem;top:2px;width:10px;height:10px;border-radius:50%;background:var(--brand);border:2px solid var(--surface);"></div>
+                            <div class="timeline-item mb-md">
+                                <div></div>
 
                                 <div class="flex items-center justify-between text-xs muted mb-1">
-                                    <span class="font-bold text-main" style="color:var(--text);"><?= e($h['user_name'] ?? 'User') ?> (<?= e(role_label($h['user_role'] ?? '')) ?>)</span>
+                                    <span class="font-bold text-main"><?= e($h['user_name'] ?? 'User') ?> (<?= e(role_label($h['user_role'] ?? '')) ?>)</span>
                                     <span><?= format_date($h['changed_at']) ?></span>
                                 </div>
 
@@ -271,7 +271,7 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
                                 </div>
 
                                 <?php if (! empty($h['reason'])): ?>
-                                    <div class="text-xs" style="background:var(--bg-subtle);padding:.4rem .6rem;border-radius:var(--radius-sm);border:1px solid var(--border);color:var(--text-subtle);">
+                                    <div class="text-xs">
                                         &ldquo;<?= e($h['reason']) ?>&rdquo;
                                     </div>
                                 <?php endif; ?>
@@ -304,7 +304,7 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
                     <input type="number" id="input-counted-qty" name="counted_qty" min="0" step="1"
                            value="<?= (int) $recon['counted_qty'] ?>" required
                            inputmode="numeric"
-                           style="font-size:1.25rem;font-weight:700;padding:.65rem .8rem;font-family:monospace;">
+                          >
                     <span class="text-xs muted">Angka fisik saat ini di sistem: <strong class="mono"><?= (int) $recon['counted_qty'] ?></strong> <?= e($recon['unit'] ?? 'unit') ?></span>
                 </div>
 
@@ -315,7 +315,7 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
                         </label>
                         <input type="number" id="input-unit-price" name="unit_price" min="0" step="1000"
                                value="<?= (float) $recon['unit_price'] ?>"
-                               style="font-size:1rem;padding:.6rem .8rem;font-family:monospace;">
+                              >
                         <span class="text-xs muted"><?= __('Dapat disesuaikan jika ada perubahan harga aset.') ?></span>
                     </div>
                 <?php else: ?>
@@ -336,13 +336,13 @@ $isAdmin = in_array($myRole, ['poweradmin', 'adminsto'], true);
                     </span>
                 </label>
 
-                <div class="form-group" style="margin:.75rem 0 0;">
+                <div class="form-group">
                     <label for="input-reason" class="font-semibold text-xs uppercase tracking-wider">
                         Alasan Perubahan / Catatan <span class="text-danger">*</span>
                     </label>
                     <textarea id="input-reason" name="reason" rows="2" required
                               placeholder="Contoh: Ditemukan 2 unit tambahan di rak bawah B-04 saat hitung ulang..."
-                              style="width:100%;padding:.6rem .8rem;font-size:.85rem;border-radius:var(--radius-sm);border:1px solid var(--border);"></textarea>
+                             ></textarea>
                 </div>
             </div>
             <div class="modal-footer">

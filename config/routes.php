@@ -182,6 +182,8 @@ $router->get('/master-data/{id}', 'MasterDataController@show');
 |--------------------------------------------------------------------------
 */
 $router->get('/audit', 'AuditController@index');
+$router->get('/audit/partial/{tab}', 'AuditController@partial');
+$router->get('/audit/coverage-partial', 'AuditController@coveragePartial');
 $router->get('/audit/history', 'AuditController@history');
 $router->get('/audit/history/distinct', 'AuditController@historyDistinct');
 $router->post('/audit/period', 'AuditController@savePeriod');

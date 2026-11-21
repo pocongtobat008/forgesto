@@ -12,18 +12,23 @@ use App\Core\View;
 $user = auth();
 
 // Sidebar counters. Guarded so a navigation query never breaks the page.
-$unread = 0;
-$openDiscrepancies = 0;
-$activeBookPeriod = null;
-try {
-    $unread = (new \App\Models\Notification())->unreadCount();
-    $openDiscrepancies = (new \App\Models\Discrepancy())->openCount();
-    $activeBookPeriod = (new \App\Models\AuditPeriod())->active();
-} catch (\Throwable $e) {
-    // Ignore: the sidebar simply shows no badges.
-}
+session_start();
+$unread = $_SESSION['sidebar_unread'] ?? null;
+$openDiscrepancies = $_SESSION['sidebar_open_discrepancies'] ?? null;
+$activeBookPeriod = $_SESSION['sidebar_active_book_period'] ?? null;
 
-$pageTitle = $title ?? 'Dashboard';
+if ($unread === null) {
+    $unread = (new \App\Models\Notification())->unreadCount();
+    $_SESSION['sidebar_unread'] = $unread;
+}
+if ($openDiscrepancies === null) {
+    $openDiscrepancies = (new \App\Models\Discrepancy())->openCount();
+    $_SESSION['sidebar_open_discrepancies'] = $openDiscrepancies;
+}
+if ($activeBookPeriod === null) {
+    $activeBookPeriod = (new \App\Models\AuditPeriod())->active();
+    $_SESSION['sidebar_active_book_period'] = $activeBookPeriod;
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= e(current_locale()) ?>" data-theme="light">
@@ -40,30 +45,8 @@ $pageTitle = $title ?? 'Dashboard';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..800&display=swap">
-    <link rel="stylesheet" href="<?= asset_v('css/tokens.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/app.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/sf-ui.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/flat-material.css') ?>">
-    <!-- Aurora Glass 2.0 — WAJIB dimuat TERAKHIR agar menjadi lapisan visual final -->
-    <link rel="stylesheet" href="<?= asset_v('css/sf-glass.css') ?>">
-    <!-- Forge Gradient 1.0 — header gradient + floating cards (lapisan final) -->
-    <link rel="stylesheet" href="<?= asset_v('css/forge-gradient.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/hero-menu.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/sf-progress.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/items-mobile.css') ?>">
-    <!-- View mode: kartu / tabel untuk semua table.data (semua breakpoint) -->
-    <link rel="stylesheet" href="<?= asset_v('css/sf-viewmode.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/money-fit.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/palette-scan.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/sf-usermenu.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/sf-rowdetail.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/sf-tables.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/sf-motion-x.css') ?>">
-    <!-- A11y & Polish Layer - WAJIB paling akhir (menang atas semua lapisan) -->
-    <link rel="stylesheet" href="<?= asset_v('css/a11y-fixes.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/a11y-pass2.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/topbar-brand.css') ?>">
-    <link rel="stylesheet" href="<?= asset_v('css/topbar-quicksearch.css') ?>">
+    <!-- Semua CSS digabung & minify untuk performa (1 request) -->
+    <link rel="stylesheet" href="<?= asset_v('css/combined.min.css') ?>">
     <script>try{var __v=localStorage.getItem('sf:viewmode'),__q=new URLSearchParams(location.search).get('view');if(__q==='cards'||__q==='table'||__q==='auto')__v=__q;if(__v==='cards'||__v==='table')document.documentElement.setAttribute('data-view',__v);}catch(e){}</script>
     <?= $headExtra ?? '' ?>
 
@@ -91,7 +74,8 @@ $pageTitle = $title ?? 'Dashboard';
     data-can-see-qty="<?= can_see_stock_qty() ? '1' : '0' ?>"
     data-pic-groups="<?= e(implode(',', array_map('intval', $picGroups ?? []))) ?>"
     data-active-group="<?= isset($activeGroup) && $activeGroup !== null ? (int) $activeGroup : '' ?>"
-    data-group-pending="<?= (int) ($groupPending ?? 0) ?>">
+    data-group-pending="<?= (int) ($groupPending ?? 0) ?>"
+    data-base-url="<?= e(\App\Core\Request::basePath()) ?>">
 
     <a class="sf-skip-link" href="#main-content">Lewati ke konten utama</a>
 
@@ -136,14 +120,14 @@ $pageTitle = $title ?? 'Dashboard';
                         $__bpParts = explode('-', (string) ($__bp['audit_month'] ?? ''));
                         $__bpLabel = trim(($__bpMonths[$__bpParts[1] ?? ''] ?? ($__bp['audit_month'] ?? '')) . ' ' . ($__bpParts[0] ?? ''));
                     ?>
-                    <div class="sf-archive-banner" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:.65rem 1.15rem;border-radius:8px;font-size:.875rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;box-shadow:none;">
-                        <div style="display:flex;align-items:center;gap:.6rem;">
-                            <span class="sf-archive-icon" style="display:inline-flex;align-items:center;color:#b45309;" aria-hidden="true"><?= icon('lock') ?></span>
+                    <div class="sf-archive-banner">
+                        <div>
+                            <span class="sf-archive-icon" aria-hidden="true"><?= icon('lock') ?></span>
                             <div>
                                 <strong><?= __('Mode Read-Only') ?>:</strong> <?= __('Anda sedang membuka') ?> <strong>Tahun Buku <?= e($__bpLabel) ?></strong> (<?= __('Periode Ditutup') ?>). <?= __('Seluruh data terkunci dan hanya untuk ditinjau.') ?>
                             </div>
                         </div>
-                        <a href="<?= url('tahun-buku/kembali') ?>" class="btn btn-outline btn-xs" style="background:#fff;border-color:#d97706;color:#b45309;font-weight:600;white-space:nowrap;min-height:34px;display:inline-flex;align-items:center;gap:.35rem;">
+                        <a href="<?= url('tahun-buku/kembali') ?>" class="btn btn-outline btn-xs">
                             <?= icon('corner-up-left') ?> <?= __('Kembali ke Periode Berjalan') ?>
                         </a>
                     </div>
@@ -197,6 +181,7 @@ $pageTitle = $title ?? 'Dashboard';
     <?= View::partial('partials/menu-rule-modal') ?>
 
     <script src="<?= asset_v('js/app.js') ?>"></script>
+    <script src="<?= asset_v('js/sf-fast-nav.js') ?>" defer></script>
     <script src="<?= asset_v('js/spotlight.js') ?>"></script>
     <script src="<?= asset_v('js/palette-scan.js') ?>"></script>
     <script src="<?= asset_v('js/sf-ui.js') ?>"></script>

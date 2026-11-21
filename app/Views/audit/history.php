@@ -16,11 +16,11 @@ use App\Core\View;
 </div>
 
 <div class="card">
-    <div class="card-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.85rem 1.15rem;border-bottom:1px solid var(--border);">
-        <form method="get" action="<?= url('audit/history') ?>" class="filters" id="hist-filter" style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:0;">
+    <div class="card-toolbar">
+        <form method="get" action="<?= url('audit/history') ?>" class="filters" id="hist-filter">
             <?php foreach (($filters['col'] ?? []) as $ck => $cvals): ?><?php foreach ((array) $cvals as $cv): ?><input type="hidden" name="col[<?= e($ck) ?>][]" value="<?= e($cv) ?>" class="col-hidden"><?php endforeach; ?><?php endforeach; ?>
-            <div class="form-group" style="margin:0;">
-                <select id="group_id" name="group_id" data-auto-submit aria-label="<?= __('Group') ?>" style="min-height:38px;">
+            <div class="form-group">
+                <select id="group_id" name="group_id" data-auto-submit aria-label="<?= __('Group') ?>">
                     <option value=""><?= __('Semua group') ?></option>
                     <?php foreach ($groups as $group): ?>
                         <option value="<?= (int) $group['id'] ?>" <?= (int) ($filters['group_id'] ?? 0) === (int) $group['id'] ? 'selected' : '' ?>>
@@ -29,8 +29,8 @@ use App\Core\View;
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="form-group" style="margin:0;">
-                <select id="result" name="result" data-auto-submit aria-label="<?= __('Hasil audit') ?>" style="min-height:38px;">
+            <div class="form-group">
+                <select id="result" name="result" data-auto-submit aria-label="<?= __('Hasil audit') ?>">
                     <option value=""><?= __('Semua hasil') ?></option>
                     <option value="match" <?= ($filters['result'] ?? '') === 'match' ? 'selected' : '' ?>><?= __('Sesuai') ?></option>
                     <option value="discrepancy" <?= ($filters['result'] ?? '') === 'discrepancy' ? 'selected' : '' ?>><?= __('Selisih') ?></option>
@@ -57,7 +57,7 @@ use App\Core\View;
             </thead>
             <tbody>
                 <?php if ($audits['items'] === []): ?>
-                    <tr><td colspan="<?= can_see_stock_qty() ? 8 : 7 ?>" class="text-center faint" style="padding:1.5rem;"><?= __('Belum ada riwayat audit.') ?></td></tr>
+                    <tr><td colspan="<?= can_see_stock_qty() ? 8 : 7 ?>" class="text-center faint"><?= __('Belum ada riwayat audit.') ?></td></tr>
                 <?php else: ?>
                     <?php foreach ($audits['items'] as $audit): ?>
                         <tr>

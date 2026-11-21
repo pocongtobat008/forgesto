@@ -37,12 +37,12 @@ $__trailUser = static function (array $r): string {
 };
 ?>
 <section class="card process-trail mt-2" id="process-trail">
-    <div class="card-toolbar" style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.85rem 1.15rem;border-bottom:1px solid var(--border);">
-        <h2 style="font-size:1rem;font-weight:700;margin:0;display:flex;align-items:center;gap:.5rem;">
+    <div class="card-toolbar">
+        <h2>
             <?= icon('activity') ?> <?= __('Jejak Proses') ?>
         </h2>
         <span class="badge badge-subtle trail-scope"><?= icon('users') ?> <?= __('per Group & Petugas') ?></span>
-        <div class="spacer" style="margin-left:auto;"></div>
+        <div class="spacer"></div>
         <span class="text-sm faint"><?= (int) count($trail) ?> <?= __('aktivitas terakhir') ?></span>
         <button type="button" class="btn btn-ghost btn-icon-only" id="trail-toggle"
                 aria-expanded="false" aria-controls="trail-body" title="<?= __('Ringkas / bentangkan') ?>"
@@ -52,7 +52,7 @@ $__trailUser = static function (array $r): string {
         </a>
     </div>
 
-    <div class="trail-body" id="trail-body" style="padding:.5rem .9rem 1rem;display:none;">
+    <div class="trail-body" id="trail-body" hidden>
         <?php if ($trail === []): ?>
             <div class="empty-state">
                 <div class="empty-icon"><?= icon('activity') ?></div>
@@ -92,7 +92,7 @@ $__trailUser = static function (array $r): string {
   btn.dataset.trailBound = '1';
   var KEY = 'sf-trail-collapsed';
   function apply(collapsed) {
-    body.style.display = collapsed ? 'none' : '';
+    body.hidden = collapsed;
     btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
     btn.style.transform = collapsed ? 'rotate(-90deg)' : '';
   }
@@ -102,7 +102,7 @@ $__trailUser = static function (array $r): string {
   try { var v = localStorage.getItem(KEY); if (v !== null) stored = v === '1'; } catch (e) {}
   apply(stored);
   btn.addEventListener('click', function () {
-    var next = body.style.display !== 'none';
+    var next = !body.hidden;
     apply(next);
     try { localStorage.setItem(KEY, next ? '1' : '0'); } catch (e) {}
   });

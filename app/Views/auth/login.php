@@ -16,7 +16,7 @@ $errPassword = (string) ($errors['password'] ?? '');
     <main class="pp-shell">
 
         <section class="pp-art">
-            <div class="pp-brand">
+            <div class="pp-brand pp-brand-neutral">
                 <span class="pp-brand-mark">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                          stroke-linejoin="round" aria-hidden="true">
@@ -125,7 +125,7 @@ $errPassword = (string) ($errors['password'] ?? '');
         <section class="pp-form-panel">
             <div class="pp-body">
 
-                <h1 class="pp-hello"><?= e(__('Halo,')) ?></h1>
+                <h1 class="pp-hello pp-hello-weight-400"><?= e(__('Halo,')) ?></h1>
                 <p class="pp-sub"><?= e(__('Masuk ke akun Anda untuk melanjutkan.')) ?></p>
 
                 <?php foreach (consume_flash() as $flash): ?>
@@ -170,7 +170,7 @@ $errPassword = (string) ($errors['password'] ?? '');
 
                     <div class="pp-field<?= $errPassword !== '' ? ' is-error' : '' ?>">
                         <label for="password"><?= e(__('Kata sandi (admin)')) ?></label>
-                        <div style="position:relative;">
+                        <div class="pp-pwd-wrap">
                             <input
                                 type="password"
                                 id="password"
@@ -180,11 +180,11 @@ $errPassword = (string) ($errors['password'] ?? '');
                                 autocomplete="current-password"
                                 aria-describedby="password_help<?= $errPassword !== '' ? ' password_err' : '' ?>"
                                 <?= $errPassword !== '' ? 'aria-invalid="true"' : '' ?>
-                                style="padding-right:3rem;">
-                            <button type="button" id="togglePassword"
-                                aria-label="<?= e(__('Tampilkan kata sandi')) ?>"
-                                style="position:absolute;right:.45rem;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#6a43b8;padding:.5rem;cursor:pointer;font:inherit;">
-                                Lihat
+                               >
+                            <button type="button" id="togglePassword" class="pp-pwd-toggle"
+                                aria-label="<?= e(__('Tampilkan kata sandi')) ?>" aria-pressed="false">
+                                <svg class="pp-pwd-icon pp-pwd-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zm20-8v16s-4 0-11-4-11 4-11 4-4-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg class="pp-pwd-icon pp-pwd-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94A19.91 19.91 0 0 0 12 20c7 0 11-8 11-8a18.45 18.45 0 0 1-2.56-2.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.56 2.94m0-9.94c-0-0-2.16-1.38-2.16-3.08 0-1.62.62-3.08 2.16-3.08s2.16 1.46 2.16 3.08c0 1.66-1.5 2.68-2.16 3.08z"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                             </button>
                         </div>
                         <?php if ($errPassword !== ''): ?>
@@ -240,12 +240,16 @@ $errPassword = (string) ($errors['password'] ?? '');
 
     var togglePassword = document.getElementById('togglePassword');
     var passwordInput = document.getElementById('password');
-    if (togglePassword && passwordInput) {
+    var eyeIcon = togglePassword ? togglePassword.querySelector('.pp-pwd-eye') : null;
+    var eyeOffIcon = togglePassword ? togglePassword.querySelector('.pp-pwd-eye-off') : null;
+    if (togglePassword && passwordInput && eyeIcon && eyeOffIcon) {
         togglePassword.addEventListener('click', function () {
             var reveal = passwordInput.type === 'password';
             passwordInput.type = reveal ? 'text' : 'password';
-            togglePassword.textContent = reveal ? 'Tutup' : 'Lihat';
+            eyeIcon.style.display = reveal ? 'none' : 'inline-block';
+            eyeOffIcon.style.display = reveal ? 'inline-block' : 'none';
             togglePassword.setAttribute('aria-label', reveal ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            togglePassword.setAttribute('aria-pressed', reveal ? 'true' : 'false');
             passwordInput.focus();
         });
     }

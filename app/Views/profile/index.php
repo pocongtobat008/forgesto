@@ -48,7 +48,7 @@ $switcherEnabled = (bool) config('app.auth.dev_switcher', true);
             </div>
             <div class="card-body">
                 <div class="flex items-center gap">
-                    <span class="avatar" style="width:52px;height:52px;font-size:1.2rem;">
+                    <span class="avatar">
                         <?= e(strtoupper(mb_substr((string) ($current['name'] ?? 'S'), 0, 1))) ?>
                     </span>
                     <div>
@@ -59,7 +59,7 @@ $switcherEnabled = (bool) config('app.auth.dev_switcher', true);
 
                 <div class="divider"></div>
 
-                <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;align-items:start;">
+                <div class="grid">
                     <div>
                         <h3 class="mb-1"><?= __('Group yang dapat diakses') ?></h3>
                         <?php if (in_array($current['role'] ?? '', ['poweradmin', 'adminsto'], true)): ?>
@@ -88,7 +88,7 @@ $switcherEnabled = (bool) config('app.auth.dev_switcher', true);
                                     <span class="text-sm faint"><?= __('aktif sejak') ?> <?= e(date('d/m H:i', strtotime((string) ($device['in_use_at'] ?? 'now')))) ?></span>
                                 <?php endif; ?>
                             </div>
-                            <p class="text-sm faint" style="margin-top:.35rem;">
+                            <p class="text-sm faint">
                                 <?= __('Status berubah menjadi "Dipakai" saat Anda masuk dan kembali "Free" setelah keluar.') ?>
                             </p>
                         <?php else: ?>
@@ -105,8 +105,8 @@ $switcherEnabled = (bool) config('app.auth.dev_switcher', true);
                 <ul class="list-reset text-sm">
                     <?php foreach ($abilities as $ability => $allowedRoles): ?>
                         <?php $enabled = in_array($current['role'] ?? '', $allowedRoles, true); ?>
-                        <li class="list-item" style="padding:.4rem 0;">
-                            <span class="li-icon" style="color: <?= $enabled ? 'var(--success-text)' : 'var(--text-faint)' ?>;">
+                        <li class="list-item">
+                            <span class="li-icon">
                                 <?= icon($enabled ? 'check' : 'x') ?>
                             </span>
                             <span class="li-body">
@@ -128,7 +128,7 @@ $switcherEnabled = (bool) config('app.auth.dev_switcher', true);
                 <h2><?= __('Pengalihan User') ?></h2>
             </div>
             <div class="card-body">
-                <div class="alert alert-info" style="font-size:.8rem;">
+                <div class="alert alert-info">
                     <?= icon('info') ?>
                     <div>Form login belum dibuat (sesuai fase testing). Pilih user di bawah untuk mengganti role aktif dan menguji hak akses tiap role.</div>
                 </div>

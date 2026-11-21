@@ -23,18 +23,18 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
 </div>
 
 <div class="card">
-    <div class="card-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.85rem 1.15rem;border-bottom:1px solid var(--border);">
-        <form method="get" action="<?= url('locations') ?>" id="loc-filter" style="display:flex;align-items:center;flex:1;min-width:240px;gap:.65rem;margin:0;" autocomplete="off">
+    <div class="card-toolbar">
+        <form method="get" action="<?= url('locations') ?>" id="loc-filter" autocomplete="off">
             <?php foreach (($filters['col'] ?? []) as $ck => $cvals): ?><?php foreach ((array) $cvals as $cv): ?><input type="hidden" name="col[<?= e($ck) ?>][]" value="<?= e($cv) ?>" class="col-hidden"><?php endforeach; ?><?php endforeach; ?>
-            <div class="form-group is-search" style="flex:1;max-width:380px;margin:0;">
+            <div class="form-group is-search">
                 <input type="search" id="loc-search" name="search" value="<?= e($filters['search'] ?? '') ?>"
                        placeholder="<?= __('Cari nama atau kode lokasi...') ?>"
-                       data-filter-live autocomplete="off" enterkeyhint="search" style="width:100%;min-height:38px;">
+                       data-filter-live autocomplete="off" enterkeyhint="search">
             </div>
             <span class="sf-filter-count" aria-live="polite"></span>
         </form>
 
-        <div class="table-toolbar" style="margin-left:auto;display:flex;gap:.55rem;align-items:center;">
+        <div class="table-toolbar">
             <button type="button" class="btn btn-info btn-icon-only" id="locations-adv-btn" aria-label="<?= __('Buka pencarian lanjutan') ?>" title="<?= __('Pencarian lanjutan') ?>"><?= icon('filter') ?></button>
             <?php if ($__locHasFilter): ?>
                 <a class="btn btn-ghost btn-icon-only col-clear-all" href="<?= url('locations') ?>" aria-label="<?= __('Hapus semua filter') ?>" title="<?= __('Hapus semua filter') ?>"><?= icon('x') ?></a>
@@ -67,14 +67,14 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
         <table class="data" id="locations-table" data-colmgr-key="locations-v1" data-colmgr-prefix="locations"><caption class="sr-only">Daftar lokasi</caption>
             <thead>
                 <tr>
-                    <th data-col="code" class="xf-th" style="width:110px;"><span class="xf-label"><?= __('Kode') ?></span><?= $xfBtn('code', 'Kode') ?></th>
+                    <th data-col="code" class="xf-th"><span class="xf-label"><?= __('Kode') ?></span><?= $xfBtn('code', 'Kode') ?></th>
                     <th data-col="name" class="xf-th"><span class="xf-label"><?= __('Nama Lokasi') ?></span><?= $xfBtn('name', 'Nama Lokasi') ?></th>
                     <th data-col="group" class="xf-th"><span class="xf-label"><?= __('Group') ?></span><?= $xfBtn('group', 'Group') ?></th>
-                    <th data-col="device" class="t-center xf-th" style="width:75px;"><span class="xf-label"><?= __('Device') ?></span><?= $xfBtn('device', 'Device') ?></th>
-                    <th data-col="item" class="t-center xf-th" style="width:75px;"><span class="xf-label"><?= __('Item') ?></span><?= $xfBtn('item', 'Item') ?></th>
-                    <th data-col="status" class="t-center xf-th" style="width:110px;"><span class="xf-label"><?= __('Status') ?></span><?= $xfBtn('status', 'Status') ?></th>
+                    <th data-col="device" class="t-center xf-th"><span class="xf-label"><?= __('Device') ?></span><?= $xfBtn('device', 'Device') ?></th>
+                    <th data-col="item" class="t-center xf-th"><span class="xf-label"><?= __('Item') ?></span><?= $xfBtn('item', 'Item') ?></th>
+                    <th data-col="status" class="t-center xf-th"><span class="xf-label"><?= __('Status') ?></span><?= $xfBtn('status', 'Status') ?></th>
                     <?php if (can('manage_master')): ?>
-                        <th data-col="actions" class="t-right" style="width:85px;min-width:85px;"><?= __('Aksi') ?></th>
+                        <th data-col="actions" class="t-right"><?= __('Aksi') ?></th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -107,10 +107,10 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
                             </td>
                             <?php if (can('manage_master')): ?>
                                 <td data-label="<?= __('Aksi') ?>" class="t-right">
-                                    <div class="btn-group" style="justify-content:flex-end;">
+                                    <div class="btn-group">
                                         <a class="btn btn-outline btn-xs" href="<?= url('locations/edit/' . (int) $location['id']) ?>" aria-label="Edit lokasi <?= e($location['name']) ?>"><?= icon('edit') ?></a>
                                         <form method="post" action="<?= url('locations/' . (int) $location['id'] . '/delete') ?>"
-                                              data-confirm="<?= e(__('Hapus lokasi :name?', ['name' => $location['name']])) ?>" style="display:inline;">
+                                              data-confirm="<?= e(__('Hapus lokasi :name?', ['name' => $location['name']])) ?>">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-danger btn-xs" aria-label="Hapus lokasi <?= e($location['name']) ?>"><?= icon('trash') ?></button>
                                         </form>

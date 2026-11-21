@@ -17,9 +17,9 @@
     <table class="data" id="items-table" data-colmgr-key="items-v1" data-colmgr-prefix="items"><caption class="sr-only">Daftar barang</caption>
         <thead>
             <tr>
-                <th style="width:40px"><span class="sr-only"><?= __('Pilih') ?></span></th>
-                <th style="width:140px" class="t-center"><?= __('Aksi') ?></th>
-                <th style="width:160px" class="t-center"><?= __('Status Hitung') ?></th>
+                <th><span class="sr-only"><?= __('Pilih') ?></span></th>
+                <th class="t-center"><?= __('Aksi') ?></th>
+                <th class="t-center"><?= __('Status Hitung') ?></th>
                 <?php
                 $XF_COLS = [
                   ['code','Kode',''], ['name','Nama',''], ['group','Group',''], ['location','Lokasi',''],
@@ -62,10 +62,10 @@
                         <td class="memo-pick"><input type="checkbox" class="memo-check" value="<?= (int) $item['id'] ?>" aria-label="Pilih item <?= e($item['code']) ?>"></td>
                         <td data-label="<?= __('Aksi') ?>" class="t-center">
                             <?php if ($canCount): ?>
-                                <form method="post" action="<?= url('items/' . (int) $item['id'] . '/count') ?>" class="flex gap-sm items-center" style="justify-content:center;">
+                                <form method="post" action="<?= url('items/' . (int) $item['id'] . '/count') ?>" class="flex gap-sm items-center">
                                     <?= csrf_field() ?>
                                     <input type="number" name="counted_qty" min="0" value="<?= $item['counted_qty'] === null ? '' : (int) $item['counted_qty'] ?>" placeholder="0"
-                                           style="width:84px;padding:.3rem .5rem;font-size:.8rem;" aria-label="<?= __('Jumlah hitung') ?>" required>
+                                           aria-label="<?= __('Jumlah hitung') ?>" required>
                                     <button type="submit" class="btn btn-outline btn-xs" aria-label="<?= __('Simpan hitung') ?>"><?= icon('check') ?></button>
                                 </form>
                             <?php else: ?>

@@ -134,16 +134,16 @@ $periode = $periode ?? '-';
 .ba-sign-grid small { color: var(--muted); }
 .ba-fill { display:inline-block; width:8rem; border-bottom:1px solid #1a1a1a; }
 @media print {
-    .no-print, .sidebar, .topbar, .card-toolbar, .page-head, .toast-stack, .alert, [data-auto-dismiss], .flash-stack { display: none !important; }
-    html, body, .app-shell, .main, .main-inner, .content, .page { height: auto !important; min-height: 0 !important; overflow: visible !important; }
-    .card, .ba-doc, .card-body { overflow: visible !important; }
+    .no-print, .sidebar, .topbar, .card-toolbar, .page-head, .toast-stack, .alert, [data-auto-dismiss], .flash-stack { display: none ; }
+    html, body, .app-shell, .main, .main-inner, .content, .page { height: auto ; min-height: 0 ; overflow: visible ; }
+    .card, .ba-doc, .card-body { overflow: visible ; }
     .ba-doc { page-break-inside: auto; }
     .ba-table, .ba-meta { page-break-inside: auto; }
     .ba-table tr, .ba-meta tr { page-break-inside: avoid; }
     .ba-sec h3 { page-break-after: avoid; }
-    .main { margin: 0 !important; }
-    .ba-doc { box-shadow: none !important; border: none !important; padding: 0 !important; }
-    body { background: #fff !important; }
+    .main { margin: 0 ; }
+    .ba-doc { box-shadow: none ; border: none ; padding: 0 ; }
+    body { background: #fff ; }
     @page { size: A4; margin: 16mm; }
 }
 @media (max-width: 640px) {

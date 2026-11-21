@@ -36,12 +36,12 @@ $title = $titles[$status] ?? 'Terjadi kesalahan';
                 <p class="muted"><?= e($message) ?></p>
 
                 <?php if ($exception !== null && config('app.debug')): ?>
-                    <details class="disclosure" style="text-align:left;margin-top:1rem;">
+                    <details class="disclosure">
                         <summary><?= __('Detail teknis') ?></summary>
-                        <div class="text-xs faint" style="word-break:break-word;font-family:var(--font-mono);">
+                        <div class="text-xs faint">
                             <div><strong><?= e($exception::class) ?></strong></div>
                             <div><?= e($exception->getMessage()) ?></div>
-                            <div style="margin-top:.4rem;">
+                            <div>
                                 <?= e($exception->getFile()) ?>:<?= (int) $exception->getLine() ?>
                             </div>
                         </div>

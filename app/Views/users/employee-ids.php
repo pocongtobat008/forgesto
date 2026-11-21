@@ -62,7 +62,7 @@ $autoName = static fn (int $i): string => $base . ' ' . str_pad((string) ($i + 1
         </div>
         <div class="card-body">
             <?php if ($created !== []): ?>
-                <div class="eid-note" style="margin-bottom:1rem;">
+                <div class="eid-note">
                     <?= icon('lock') ?>
                     <div>
                         <?= __('Password semua ID di bawah sama:') ?>
@@ -99,7 +99,7 @@ $autoName = static fn (int $i): string => $base . ' ' . str_pad((string) ($i + 1
                     </table>
                 </div>
 
-                <div class="eid-actions" style="margin-top:1rem;">
+                <div class="eid-actions">
                     <button type="button" class="btn" id="eid-copy"><?= icon('clipboard') ?> <?= __('Salin daftar ID') ?></button>
                     <a class="btn btn-outline" href="<?= url('users') ?>"><?= icon('users') ?> <?= __('Lihat di Pengguna') ?></a>
                     <a class="btn btn-ghost" href="<?= url('employee-ids') ?>"><?= icon('plus') ?> <?= __('Buat lagi') ?></a>
@@ -109,9 +109,9 @@ $autoName = static fn (int $i): string => $base . ' ' . str_pad((string) ($i + 1
             <?php endif; ?>
 
             <?php if ($errors !== []): ?>
-                <div class="alert alert-danger" style="margin-top:1rem;">
+                <div class="alert alert-danger">
                     <strong><?= __('Sebagian gagal:') ?></strong>
-                    <ul style="margin:.4rem 0 0 1rem;">
+                    <ul>
                         <?php foreach ($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?>
                     </ul>
                 </div>
@@ -142,14 +142,14 @@ $autoName = static fn (int $i): string => $base . ' ' . str_pad((string) ($i + 1
             <div class="card-header"><h2><?= __('Pengaturan ID') ?></h2></div>
             <div class="card-body">
                 <?php if ($errors !== []): ?>
-                    <div class="alert alert-danger" style="margin-bottom:1rem;">
-                        <ul style="margin:0 0 0 1rem;">
+                    <div class="alert alert-danger">
+                        <ul>
                             <?php foreach ($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?>
                         </ul>
                     </div>
                 <?php endif; ?>
 
-                <div class="form-group" style="margin-bottom:1rem;">
+                <div class="form-group">
                     <label><?= __('Role') ?></label>
                     <div class="eid-pick">
                         <?php foreach ($roles as $key => $label): ?>
@@ -176,7 +176,7 @@ $autoName = static fn (int $i): string => $base . ' ' . str_pad((string) ($i + 1
                     <div class="form-group">
                         <label for="prefix"><?= __('Prefix') ?></label>
                         <input type="text" id="prefix" name="prefix" maxlength="4" value="<?= e($prefix) ?>"
-                               style="text-transform:uppercase;" required>
+                               required>
                         <span class="hint"><?= __('1–4 huruf, contoh WE.') ?></span>
                     </div>
 
@@ -244,7 +244,7 @@ $autoName = static fn (int $i): string => $base . ' ' . str_pad((string) ($i + 1
                     </table>
                 </div>
 
-                <div class="eid-actions" style="margin-top:1rem;">
+                <div class="eid-actions">
                     <button type="submit" class="btn"><?= icon('plus') ?> <?= __('Buat') ?> <span id="eid-count"><?= count($codes) ?></span> <?= __('ID') ?></button>
                     <button type="submit" class="btn btn-outline" formmethod="get" formnovalidate><?= icon('eye') ?> <?= __('Perbarui pratinjau') ?></button>
                 </div>

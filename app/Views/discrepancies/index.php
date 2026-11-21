@@ -46,22 +46,22 @@ $__disHasFilter = ! empty($filters['search']) || ! empty($filters['col']) || ! e
 </div>
 
 <div class="card">
-    <div class="card-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.85rem 1.15rem;border-bottom:1px solid var(--border);">
-        <form method="get" action="<?= url('discrepancies') ?>" id="dis-filter" style="display:flex;align-items:center;flex:1;min-width:240px;gap:.65rem;margin:0;" autocomplete="off">
+    <div class="card-toolbar">
+        <form method="get" action="<?= url('discrepancies') ?>" id="dis-filter" autocomplete="off">
             <?php foreach (($filters['col'] ?? []) as $ck => $cvals): ?>
                 <?php foreach ((array) $cvals as $cv): ?>
                     <input type="hidden" name="col[<?= e($ck) ?>][]" value="<?= e($cv) ?>" class="col-hidden">
                 <?php endforeach; ?>
             <?php endforeach; ?>
-            <div class="form-group is-search" style="flex:1;max-width:380px;margin:0;">
+            <div class="form-group is-search">
                 <input type="search" id="dis-search" name="search" value="<?= e($filters['search'] ?? '') ?>"
                        placeholder="<?= __('Kode item, nama item, group, atau catatan...') ?>"
-                       data-filter-live autocomplete="off" enterkeyhint="search" style="width:100%;min-height:38px;">
+                       data-filter-live autocomplete="off" enterkeyhint="search">
             </div>
             <span class="sf-filter-count" aria-live="polite"></span>
         </form>
 
-        <div class="table-toolbar" style="margin-left:auto;display:flex;gap:.55rem;align-items:center;">
+        <div class="table-toolbar">
             <button type="button" class="btn btn-info btn-icon-only" id="discrepancies-adv-btn" aria-label="<?= __('Buka pencarian lanjutan') ?>" title="<?= __('Pencarian lanjutan') ?>"><?= icon('filter') ?></button>
             <?php if ($__disHasFilter): ?>
                 <a class="btn btn-ghost btn-icon-only col-clear-all" href="<?= url('discrepancies') ?>" aria-label="<?= __('Hapus semua filter') ?>" title="<?= __('Hapus semua filter') ?>"><?= icon('x') ?></a>
@@ -149,7 +149,7 @@ $__disHasFilter = ! empty($filters['search']) || ! empty($filters['col']) || ! e
                                 <?= e(format_date($row['created_at'], 'd M H:i')) ?>
                             </td>
                             <td data-col="aksi" data-label="" class="t-right">
-                                <div class="row-actions" style="justify-content:flex-end;">
+                                <div class="row-actions">
                                     <?php if ($canSearch): ?>
                                         <button type="button" class="btn btn-outline btn-xs js-disc-action"
                                                 data-kind="search"
@@ -220,7 +220,7 @@ $__disHasFilter = ! empty($filters['search']) || ! empty($filters['col']) || ! e
                     <div class="form-group mb-md">
                         <label for="disc-modal-qty" class="font-semibold text-xs uppercase tracking-wider">Hasil Hitung Terbaru <span class="text-danger">*</span></label>
                         <input type="number" id="disc-modal-qty" name="counted_qty" min="0" inputmode="numeric"
-                               style="font-size:1.2rem;font-weight:700;padding:.6rem .8rem;font-family:var(--font-mono);">
+                              >
                     </div>
                     <div class="form-group">
                         <label for="disc-modal-note" class="font-semibold text-xs uppercase tracking-wider"><?= __('Catatan Pencarian') ?></label>
@@ -233,7 +233,7 @@ $__disHasFilter = ! empty($filters['search']) || ! empty($filters['col']) || ! e
                         <label for="disc-modal-resolve-qty" class="font-semibold text-xs uppercase tracking-wider">Revisi Hasil Hitung (Qty Fisik Terbaru)</label>
                         <input type="number" id="disc-modal-resolve-qty" name="counted_qty" min="0" inputmode="numeric"
                                placeholder="<?= __('Kosongkan jika tetap') ?>"
-                               style="font-size:1.2rem;font-weight:700;padding:.6rem .8rem;font-family:var(--font-mono);">
+                              >
                         <p class="text-xs muted mt-1">Shortcut revisi: bila diisi, otomatis memperbarui hasil hitung fisik tanpa perlu recount ulang.</p>
                     </div>
                     <div class="form-group">

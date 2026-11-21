@@ -24,7 +24,7 @@ $value = static function (string $key, mixed $default = '') use ($item) {
     </div>
 </div>
 
-<div class="card" style="max-width:860px;">
+<div class="card">
     <div class="card-header"><h2><?= __('Informasi Data') ?></h2></div>
     <div class="card-body">
         <form method="post" action="<?= $action ?>">

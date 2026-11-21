@@ -93,7 +93,7 @@ $selected = array_map('intval', (array) ($oldGroups ?? $selectedGroups));
                     <div class="divider"></div>
                     <ul class="list-reset text-sm">
                         <?php foreach ($roleDescriptions as $key => $description): ?>
-                            <li class="list-item" style="padding:.45rem 0;">
+                            <li class="list-item">
                                 <span class="li-body">
                                     <span class="li-title"><?= e($roles[$key] ?? $key) ?></span>
                                     <span class="li-meta"><?= e($description) ?></span>

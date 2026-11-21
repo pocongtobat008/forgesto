@@ -17,7 +17,7 @@ $diffClass = $diff === 0 ? 'is-zero' : ($diff > 0 ? 'is-pos' : 'is-neg');
     <a class="btn btn-ghost" href="<?= url('audit') ?>"><?= icon('arrow-left') ?> Kembali</a>
 </div>
 
-<div class="card" style="max-width:680px;">
+<div class="card">
     <div class="card-header"><h2><?= icon('audit') ?> <?= __('Input Hasil Pengecekan') ?></h2></div>
     <div class="card-body">
         <div class="compare">

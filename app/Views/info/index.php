@@ -35,18 +35,18 @@ $__typeBadge = static function (string $type): string {
     <?php endif; ?>
 </div>
 
-<div class="grid grid-3" style="margin-bottom:1rem;">
+<div class="grid grid-3">
     <div class="card"><div class="card-body">
         <div class="cell-sub"><?= __('Total Informasi') ?></div>
-        <div class="cell-title" id="stat-total" style="font-size:1.5rem;"><?= (int) $summary['total'] ?></div>
+        <div class="cell-title" id="stat-total"><?= (int) $summary['total'] ?></div>
     </div></div>
     <div class="card"><div class="card-body">
         <div class="cell-sub"><?= __('Aktif') ?></div>
-        <div class="cell-title" id="stat-active" style="font-size:1.5rem;"><?= (int) $summary['active'] ?></div>
+        <div class="cell-title" id="stat-active"><?= (int) $summary['active'] ?></div>
     </div></div>
     <div class="card"><div class="card-body">
         <div class="cell-sub"><?= __('Notifikasi Terkirim') ?></div>
-        <div class="cell-title" id="stat-notified" style="font-size:1.5rem;"><?= (int) $summary['notified'] ?></div>
+        <div class="cell-title" id="stat-notified"><?= (int) $summary['notified'] ?></div>
     </div></div>
 </div>
 
@@ -66,13 +66,13 @@ $__typeBadge = static function (string $type): string {
             <caption class="sr-only"><?= __('Daftar informasi') ?></caption>
             <thead>
                 <tr>
-                    <th style="min-width:220px;"><?= __('Judul') ?></th>
+                    <th><?= __('Judul') ?></th>
                     <th><?= __('Audiens') ?></th>
-                    <th class="t-center" style="width:100px;"><?= __('Tipe') ?></th>
-                    <th class="t-center" style="width:100px;"><?= __('Status') ?></th>
-                    <th style="width:150px;"><?= __('Dibuat') ?></th>
+                    <th class="t-center"><?= __('Tipe') ?></th>
+                    <th class="t-center"><?= __('Status') ?></th>
+                    <th><?= __('Dibuat') ?></th>
                     <?php if ($canManage): ?>
-                        <th class="t-center" style="width:130px;"><?= __('Aksi') ?></th>
+                        <th class="t-center"><?= __('Aksi') ?></th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -111,14 +111,14 @@ $__typeBadge = static function (string $type): string {
                             </td>
                             <?php if ($canManage): ?>
                             <td data-label="<?= __('Aksi') ?>" class="t-center">
-                                <div class="btn-group" style="justify-content:center;">
-                                    <form method="post" action="<?= url('informasi/' . (int) $row['id'] . '/resend') ?>" style="display:inline;">
+                                <div class="btn-group">
+                                    <form method="post" action="<?= url('informasi/' . (int) $row['id'] . '/resend') ?>">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="btn btn-outline btn-xs" title="<?= __('Kirim ulang notifikasi') ?>" aria-label="<?= __('Kirim ulang notifikasi') ?>"><?= icon('bell') ?></button>
                                     </form>
                                     <a class="btn btn-outline btn-xs" href="<?= url('informasi/edit/' . (int) $row['id']) ?>" title="<?= __('Edit') ?>" aria-label="<?= __('Edit') ?>"><?= icon('edit') ?></a>
                                     <form method="post" action="<?= url('informasi/' . (int) $row['id'] . '/delete') ?>"
-                                          data-confirm="<?= e(__('Hapus informasi ini?')) ?>" style="display:inline;">
+                                          data-confirm="<?= e(__('Hapus informasi ini?')) ?>">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="btn btn-danger btn-xs" title="<?= __('Hapus') ?>" aria-label="<?= __('Hapus') ?>"><?= icon('trash') ?></button>
                                     </form>

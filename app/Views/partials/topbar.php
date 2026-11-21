@@ -100,7 +100,7 @@ if ($bp) {
     <!-- Header Actions (Clean & Minimalist: Notifications + User Profile) -->
     <div class="topbar-actions">
         <!-- Hidden button hook for programmatic [data-scan-open] calls -->
-        <span id="global-scan-trigger" data-scan-open class="sr-only" style="display:none;" aria-hidden="true"></span>
+        <span id="global-scan-trigger" data-scan-open class="sr-only" aria-hidden="true"></span>
 
         <!-- Warehouse Selector -->
         <div class="wh-slot">

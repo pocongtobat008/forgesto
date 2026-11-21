@@ -158,7 +158,7 @@ $__asActive = count($asCurrent);
         '</div>' +
         '<div class="adv-pop-meta">' +
         '  <span class="adv-meta-count">Memuat...</span>' +
-        '  <div class="adv-multi-actions" style="display:none;">' +
+        '  <div class="adv-multi-actions">' +
         '    <button type="button" class="adv-btn-select-all">Pilih Semua</button>' +
         '    <span class="adv-meta-sep">•</span>' +
         '    <button type="button" class="adv-btn-clear-all">Kosongkan</button>' +
@@ -167,7 +167,7 @@ $__asActive = count($asCurrent);
         '<div class="adv-pop-list" role="listbox"></div>' +
         '<div class="adv-pop-footer">' +
         '  <button type="button" class="btn btn-ghost btn-sm adv-pop-btn-cancel">Tutup</button>' +
-        '  <button type="button" class="btn btn-brand btn-sm adv-pop-btn-apply" style="display:none;">Terapkan</button>' +
+        '  <button type="button" class="btn btn-brand btn-sm adv-pop-btn-apply">Terapkan</button>' +
         '</div>';
       document.body.appendChild(comboPop);
     }
@@ -534,7 +534,7 @@ $__asActive = count($asCurrent);
         '        <span class="adv-val-text">Pilih nilai...</span>' +
         '        <span class="adv-val-chev">' + SVG_CHEVRON_DOWN + '</span>' +
         '      </button>' +
-        '      <input class="adv-val" type="text" value="' + esc(c.val || '') + '" placeholder="Ketik nilai..." aria-label="Nilai" autocomplete="off" style="display:none;">' +
+        '      <input class="adv-val" type="text" value="' + esc(c.val || '') + '" placeholder="Ketik nilai..." aria-label="Nilai" autocomplete="off">' +
         '    </div>' +
         '  </div>' +
         '  <button type="button" class="adv-val-mode" title="Beralih ke Ketik Manual" aria-label="Ganti mode input">' +

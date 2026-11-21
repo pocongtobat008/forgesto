@@ -51,7 +51,7 @@ $roleBadge = static fn (string $role): string => match ($role) {
     $cfCol = $filters['col'] ?? [];
     $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" class="xf-btn' . (! empty($cfCol[$k]) ? ' is-active' : '') . '" data-xf="' . $k . '" aria-label="' . e(__('Filter kolom :l', ['l' => __($lbl)])) . '" aria-haspopup aria-haspopup="dialog" title="Filter">' . icon('filter') . '</button>';
     ?>
-    <div class="table-toolbar" style="display:flex;gap:.55rem;margin-bottom:.75rem;margin-left:auto;justify-content:flex-end;align-items:center;">
+    <div class="table-toolbar">
         <button type="button" class="btn btn-info btn-icon-only" id="users-adv-btn" aria-label="<?= __('Buka pencarian lanjutan') ?>" title="<?= __('Pencarian lanjutan') ?>"><?= icon('filter') ?></button>
         <?php if ($__userHasFilter): ?>
             <a class="btn btn-ghost btn-icon-only col-clear-all" href="<?= url('users') ?>" aria-label="<?= __('Hapus semua filter') ?>" title="<?= __('Hapus semua filter') ?>"><?= icon('x') ?></a>
@@ -61,7 +61,7 @@ $roleBadge = static fn (string $role): string => match ($role) {
             <div class="col-mgr-panel" id="users-colmgr-panel" hidden></div>
         </div>
     </div>
-        <div class="card-body" style="padding:1.25rem 1.35rem !important;">
+        <div class="card-body">
     <div class="table-wrap">
         <table class="data" id="users-table" data-colmgr-key="users-v1" data-colmgr-prefix="users"><caption class="sr-only">Daftar pengguna</caption>
             <thead>
@@ -107,11 +107,11 @@ $roleBadge = static fn (string $role): string => match ($role) {
                                 </span>
                             </td>
                             <td data-label="" class="t-right">
-                                <div class="btn-group" style="justify-content:flex-end;">
+                                <div class="btn-group">
                                     <a class="btn btn-outline btn-xs" href="<?= url('user-rules?user_id=' . (int) $user['id']) ?>" title="<?= __('Atur Rules Akses User') ?>"><?= icon('shield') ?></a>
                                     <a class="btn btn-outline btn-xs" href="<?= url('users/edit/' . (int) $user['id']) ?>" title="<?= __('Edit User') ?>"><?= icon('edit') ?></a>
                                     <form method="post" action="<?= url('users/' . (int) $user['id'] . '/delete') ?>"
-                                          data-confirm="<?= e(__('Hapus user :name?', ['name' => $user['name']])) ?>" style="display:inline;">
+                                          data-confirm="<?= e(__('Hapus user :name?', ['name' => $user['name']])) ?>">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="btn btn-danger btn-xs" aria-label="<?= __('Hapus user') ?>"><?= icon('trash') ?></button>
                                     </form>

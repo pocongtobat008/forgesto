@@ -61,11 +61,11 @@ $fmt = static function (float $n): string {
             <p>Verifikasi 3 langkah. Data dicadangkan otomatis ke <code>storage/backups</code> sebelum dihapus,
                dan penghapusan dibatalkan bila cadangan gagal dibuat.</p>
         </div>
-        <a class="btn btn-outline" style="min-height:44px;" href="<?= url('tahun-buku') ?>">Kembali ke Tahun Buku</a>
+        <a class="btn btn-outline" href="<?= url('tahun-buku') ?>">Kembali ke Tahun Buku</a>
     </div>
 
     <div class="sfdel-warn">
-        <span style="flex:0 0 auto;"><?= icon('alert-triangle') ?: '' ?></span>
+        <span><?= icon('alert-triangle') ?: '' ?></span>
         <div>
             <strong>Tindakan permanen.</strong>
             Setelah dihapus, periode dan seluruh snapshot-nya tidak bisa dipulihkan dari aplikasi.
@@ -84,7 +84,7 @@ $fmt = static function (float $n): string {
         <div class="sfdel-stats">
             <div class="sfdel-stat">
                 <span class="lbl">Periode</span>
-                <span class="val" style="font-size:1.15rem;"><?= e($code) ?></span>
+                <span class="val"><?= e($code) ?></span>
                 <span class="sub">Status: <?= e((string) ($p['status'] ?? '-')) ?></span>
             </div>
             <div class="sfdel-stat">
@@ -99,7 +99,7 @@ $fmt = static function (float $n): string {
             </div>
             <div class="sfdel-stat">
                 <span class="lbl">Nilai selisih</span>
-                <span class="val" style="font-size:1.1rem;"><?= e($fmt($diff)) ?></span>
+                <span class="val"><?= e($fmt($diff)) ?></span>
                 <span class="sub">total selisih snapshot</span>
             </div>
         </div>

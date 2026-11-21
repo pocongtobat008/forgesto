@@ -79,39 +79,39 @@ $chips = [
     <?php if ($unread > 0): ?>
         <form method="post" action="<?= url('notifications/read-all') ?>">
             <?= csrf_field() ?>
-            <button type="submit" class="btn" style="min-height:44px;"><?= icon('check') ?> Tandai semua dibaca</button>
+            <button type="submit" class="btn"><?= icon('check') ?> Tandai semua dibaca</button>
         </form>
     <?php endif; ?>
 </div>
 
-<div class="grid grid-4" style="margin-bottom:1rem;">
-    <div class="stat" style="--i:0">
+<div class="grid grid-4">
+    <div class="stat">
         <span class="stat-label"><?= __('Belum dibaca') ?></span>
         <span class="stat-value"><?= (int) $unread ?></span>
     </div>
-    <div class="stat is-warning" style="--i:1">
+    <div class="stat is-warning">
         <span class="stat-label"><?= __('Peringatan') ?></span>
         <span class="stat-value"><?= (int) $counts['warning'] ?></span>
     </div>
-    <div class="stat" style="--i:2">
+    <div class="stat">
         <span class="stat-label"><?= __('Info') ?></span>
         <span class="stat-value"><?= (int) $counts['info'] ?></span>
     </div>
-    <div class="stat" style="--i:3">
+    <div class="stat">
         <span class="stat-label"><?= __('Sukses') ?></span>
         <span class="stat-value"><?= (int) $counts['success'] ?></span>
     </div>
 </div>
 
-<nav class="flex gap wrap items-center" aria-label="<?= __('Filter notifikasi') ?>" style="margin-bottom:1rem;">
+<nav class="flex gap wrap items-center" aria-label="<?= __('Filter notifikasi') ?>">
     <?php foreach ($chips as $key => $label): ?>
         <?php $active = $typeFilter === $key; ?>
         <a class="btn btn-xs <?= $active ? 'btn-brand' : 'btn-outline' ?>"
            href="<?= e($link($key, $unreadOnly)) ?>"
            aria-current="<?= $active ? 'page' : 'false' ?>"
-           style="min-height:44px;padding-inline:.9rem;">
+          >
             <?= e($label) ?>
-            <span class="faint" style="margin-left:.35rem;">
+            <span class="faint">
                 <?= $key === '' ? (int) $counts['total'] : (int) ($counts[$key] ?? 0) ?>
             </span>
         </a>
@@ -119,13 +119,13 @@ $chips = [
     <a class="btn btn-xs <?= $unreadOnly ? 'btn-brand' : 'btn-outline' ?>"
        href="<?= e($link($typeFilter, ! $unreadOnly)) ?>"
        aria-current="<?= $unreadOnly ? 'true' : 'false' ?>"
-       style="min-height:44px;padding-inline:.9rem;">
+      >
         <?= icon('filter') ?> Hanya belum dibaca
     </a>
 </nav>
 
 <div class="card">
-    <div class="card-body" style="padding-top:.4rem;">
+    <div class="card-body">
         <?php if ($groups === []): ?>
             <div class="empty-state">
                 <div class="empty-icon"><?= icon('bell') ?></div>
@@ -140,7 +140,7 @@ $chips = [
             </div>
         <?php else: ?>
             <?php foreach ($groups as $day => $items): ?>
-                <p class="li-meta faint" style="margin:.9rem 0 .2rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;font-size:.72rem;">
+                <p class="li-meta faint">
                     <?= e($day) ?> · <?= count($items) ?>
                 </p>
                 <ul class="list-reset">
@@ -151,8 +151,8 @@ $chips = [
                         $tm = $typeMeta[$t] ?? ['Info', 'info'];
                         $color = $typeColor[$t] ?? 'var(--info-text)';
                         ?>
-                        <li class="list-item" style="<?= $isUnread ? '' : 'opacity:.72;' ?>">
-                            <span class="li-icon" style="color: <?= e($color) ?>;" title="<?= e($tm[0]) ?>">
+                        <li class="list-item">
+                            <span class="li-icon" title="<?= e($tm[0]) ?>">
                                 <?= icon($tm[1]) ?>
                             </span>
                             <span class="li-body">
@@ -166,19 +166,19 @@ $chips = [
                                     <span class="li-meta"><?= e($n['message']) ?></span>
                                 <?php endif; ?>
                                 <span class="li-meta faint">
-                                    <span style="color:<?= e($color) ?>;font-weight:600;"><?= e($tm[0]) ?></span>
+                                    <span><?= e($tm[0]) ?></span>
                                     &middot; <?= e(format_date($n['created_at'], 'H:i')) ?>
                                     <?php if (! empty($n['group_code'])): ?> &middot; Group <?= e($n['group_code']) ?><?php endif; ?>
                                 </span>
                             </span>
-                            <span class="flex gap-sm items-center" style="flex-shrink:0;">
+                            <span class="flex gap-sm items-center">
                                 <?php if (! empty($n['link'])): ?>
-                                    <a class="btn btn-outline btn-xs" href="<?= e(url(ltrim((string) $n['link'], '/'))) ?>" style="min-height:44px;">Buka</a>
+                                    <a class="btn btn-outline btn-xs" href="<?= e(url(ltrim((string) $n['link'], '/'))) ?>">Buka</a>
                                 <?php endif; ?>
                                 <?php if ($isUnread): ?>
                                     <form method="post" action="<?= url('notifications/' . (int) $n['id'] . '/read') ?>">
                                         <?= csrf_field() ?>
-                                        <button type="submit" class="btn btn-ghost btn-xs" title="<?= __('Tandai dibaca') ?>" aria-label="<?= __('Tandai dibaca') ?>" style="min-height:44px;min-width:44px;"><?= icon('check') ?></button>
+                                        <button type="submit" class="btn btn-ghost btn-xs" title="<?= __('Tandai dibaca') ?>" aria-label="<?= __('Tandai dibaca') ?>"><?= icon('check') ?></button>
                                     </form>
                                 <?php endif; ?>
                             </span>

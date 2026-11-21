@@ -59,8 +59,8 @@ $groupDonePct  = percent($fullyCounted, $groupCount);
 <div class="card mt-2">
     <div class="card-header">
         <div>
-            <h2 style="font-size:1.02rem;margin:0;"><?= icon('trending-up') ?> Progres Penghitungan Keseluruhan</h2>
-            <p class="text-xs muted mt-1" style="margin:0;">Persentase keseluruhan penghitungan dan group yang sudah tuntas dihitung observer.</p>
+            <h2><?= icon('trending-up') ?> Progres Penghitungan Keseluruhan</h2>
+            <p class="text-xs muted mt-1">Persentase keseluruhan penghitungan dan group yang sudah tuntas dihitung observer.</p>
         </div>
         <div class="spacer"></div>
         <span class="badge badge-brand"><?= (int) $groupCount ?> group</span>
@@ -74,7 +74,7 @@ $groupDonePct  = percent($fullyCounted, $groupCount);
             </div>
             <div class="sf-progbar is-brand" role="progressbar" aria-valuenow="<?= (int) $totalCountPct ?>" aria-valuemin="0" aria-valuemax="100"
                  aria-label="<?= __('Persentase item sudah dihitung') ?>">
-                <span style="--progress: <?= (int) $totalCountPct ?>%"></span>
+                <span></span>
             </div>
         </div>
 
@@ -86,11 +86,11 @@ $groupDonePct  = percent($fullyCounted, $groupCount);
             </div>
             <div class="sf-progbar is-success" role="progressbar" aria-valuenow="<?= (int) $groupDonePct ?>" aria-valuemin="0" aria-valuemax="100"
                  aria-label="<?= __('Persentase group sudah selesai dihitung') ?>">
-                <span style="--progress: <?= (int) $groupDonePct ?>%"></span>
+                <span></span>
             </div>
         </div>
 
-        <div class="sf-prog-mini-grid mt-2" style="gap:.6rem;">
+        <div class="sf-prog-mini-grid mt-2">
             <div class="sf-prog-mini">
                 <span class="sf-prog-mini-ico is-success"><?= icon('check-circle') ?></span>
                 <span><b><?= (int) $fullyCounted ?></b> group tuntas</span>
@@ -109,28 +109,28 @@ $groupDonePct  = percent($fullyCounted, $groupCount);
 
 <!-- Kartu group: sudah/belum dihitung & diaudit -->
 <div class="grid grid-4">
-    <div class="stat is-success" style="--i:0">
+    <div class="stat is-success">
         <div class="stat-icon"><?= icon('check') ?></div>
         <div class="stat-label"><?= __('Group 100% dihitung') ?></div>
         <div class="stat-value"><?= $fullyCounted ?></div>
         <div class="stat-meta">dari <?= $groupCount ?> group</div>
     </div>
 
-    <div class="stat is-danger" style="--i:1">
+    <div class="stat is-danger">
         <div class="stat-icon"><?= icon('x') ?></div>
         <div class="stat-label"><?= __('Belum dihitung sama sekali') ?></div>
         <div class="stat-value"><?= $neverCounted ?></div>
         <div class="stat-meta"><?= __('group tanpa hasil hitung') ?></div>
     </div>
 
-    <div class="stat is-info" style="--i:2">
+    <div class="stat is-info">
         <div class="stat-icon"><?= icon('clipboard-check') ?></div>
         <div class="stat-label"><?= __('Group 100% diaudit') ?></div>
         <div class="stat-value"><?= $fullyAudited ?></div>
         <div class="stat-meta">dari <?= $groupCount ?> group</div>
     </div>
 
-    <div class="stat is-warning" style="--i:3">
+    <div class="stat is-warning">
         <div class="stat-icon"><?= icon('alert-circle') ?></div>
         <div class="stat-label"><?= __('Belum diaudit sama sekali') ?></div>
         <div class="stat-value"><?= $neverAudited ?></div>
@@ -174,8 +174,8 @@ $statusIcon = static fn (string $k): string => match ($k) {
 <div class="card mt-2">
     <div class="card-header flex flex-wrap gap-md items-center justify-between">
         <div>
-            <h2 style="font-size:1.02rem;margin:0;"><?= icon('layers') ?> Status Group</h2>
-            <p class="text-xs muted mt-1" style="margin:0;">Kelompokkan group berdasarkan kondisi: selesai audit, sedang diproses, atau masih pending.</p>
+            <h2><?= icon('layers') ?> Status Group</h2>
+            <p class="text-xs muted mt-1">Kelompokkan group berdasarkan kondisi: selesai audit, sedang diproses, atau masih pending.</p>
         </div>
         <div class="sf-tabs" role="tablist" aria-label="<?= __('Filter status group') ?>">
             <?php $first = true; foreach ($statusBuckets as $k => $b): ?>
@@ -195,8 +195,8 @@ $statusIcon = static fn (string $k): string => match ($k) {
                 <?php else: ?>
                     <div class="sf-status-grid">
                         <?php foreach ($b['rows'] as $it): ?>
-                            <a class="sf-status-item" href="<?= url('items?col[group][]=' . rawurlencode($it['name'])) ?>" style="text-decoration:none;color:inherit;">
-                                <span class="sf-status-dot" style="background:var(--<?= $k === 'done' ? 'success' : ($k === 'counting' ? 'warning' : 'text-3') ?>)"></span>
+                            <a class="sf-status-item" href="<?= url('items?col[group][]=' . rawurlencode($it['name'])) ?>">
+                                <span class="sf-status-dot"></span>
                                 <span class="sf-status-body">
                                     <span class="sf-status-name"><?= e($it['name']) ?></span>
                                     <span class="sf-status-meta"><?= $it['counted'] ?>/<?= $it['total'] ?> dihitung &middot; <?= $it['audited'] ?>/<?= $it['needed'] ?> audit</span>
@@ -254,10 +254,10 @@ $canSeeAmt = can_see_stock_qty();
                 <?= icon('scale') ?>
             </div>
             <div>
-                <h2 style="font-size:1.05rem;font-weight:700;margin:0;letter-spacing:-0.02em;color:var(--text,#1e293b);">
+                <h2>
                     <?= __('Summary Selisih per Group') ?>
                 </h2>
-                <p class="text-xs muted mt-1" style="margin:0;">
+                <p class="text-xs muted mt-1">
                     <?= __('Rekapitulasi selisih nilai fisik vs sistem (Rp) dengan deteksi otomatis group recount.') ?>
                 </p>
             </div>
@@ -282,7 +282,7 @@ $canSeeAmt = can_see_stock_qty();
     <div class="sf-summary-toolbar">
         <div class="sf-summary-search-box">
             <?= icon('search') ?>
-            <input type="text" id="sf-summary-search" class="sf-summary-search-input" placeholder="<?= __('Cari nama atau kode group...') ?>" autocomplete="off" aria-label="<?= __('Filter nama group') ?>" style="padding-left: 2.5rem !important;">
+            <input type="text" id="sf-summary-search" class="sf-summary-search-input" placeholder="<?= __('Cari nama atau kode group...') ?>" autocomplete="off" aria-label="<?= __('Filter nama group') ?>">
         </div>
 
         <div class="sf-summary-chips" role="group" aria-label="<?= __('Filter kondisi selisih') ?>">
@@ -307,7 +307,7 @@ $canSeeAmt = can_see_stock_qty();
 
         <div class="flex items-center gap-xs">
             <label for="sf-summary-sort" class="text-xs muted col-hide-mobile"><?= __('Urutkan:') ?></label>
-            <select id="sf-summary-sort" class="form-select form-select-xs" style="font-size:0.8rem;border-radius:8px;padding:0.35rem 0.65rem;" aria-label="<?= __('Pilihan urutan ringkasan') ?>">
+            <select id="sf-summary-sort" class="form-select form-select-xs" aria-label="<?= __('Pilihan urutan ringkasan') ?>">
                 <option value="name_asc"><?= __('Nama Group (A-Z)') ?></option>
                 <option value="diff_desc"><?= __('Selisih Terbesar (|Rp|)') ?></option>
                 <option value="neg_first"><?= __('Defisit Terbanyak (-)') ?></option>
@@ -321,7 +321,7 @@ $canSeeAmt = can_see_stock_qty();
         <table class="sf-summary-table" id="sf-summary-table"><caption class="sr-only">Ringkasan progres per group</caption>
             <thead>
                 <tr>
-                    <th style="min-width:260px;">
+                    <th>
                         <div class="flex items-center gap-xs">
                             <span><?= __('Nama Group') ?></span>
                             <button type="button" class="sf-summary-filter-btn" id="sf-btn-sort-name" title="<?= __('Urutkan berdasarkan Nama Group') ?>" aria-label="<?= __('Urutkan nama group') ?>">
@@ -329,9 +329,9 @@ $canSeeAmt = can_see_stock_qty();
                             </button>
                         </div>
                     </th>
-                    <th style="width:150px;" class="col-hide-mobile"><?= __('Status') ?></th>
-                    <th style="width:130px;" class="t-right col-hide-mobile"><?= __('Selisih QTY') ?></th>
-                    <th style="min-width:200px;" class="t-right">
+                    <th class="col-hide-mobile"><?= __('Status') ?></th>
+                    <th class="t-right col-hide-mobile"><?= __('Selisih QTY') ?></th>
+                    <th class="t-right">
                         <div class="flex items-center justify-end gap-xs">
                             <span><?= __('Selisih Amount') ?></span>
                             <button type="button" class="sf-summary-filter-btn" id="sf-btn-sort-amt" title="<?= __('Urutkan berdasarkan Selisih Amount') ?>" aria-label="<?= __('Urutkan selisih amount') ?>">
@@ -344,7 +344,7 @@ $canSeeAmt = can_see_stock_qty();
             <tbody id="sf-summary-tbody">
                 <?php if ($progress === []): ?>
                     <tr>
-                        <td colspan="4" class="t-center muted" style="padding:2rem;">
+                        <td colspan="4" class="t-center muted">
                             <?= __('Tidak ada data group.') ?>
                         </td>
                     </tr>
@@ -383,20 +383,20 @@ $canSeeAmt = can_see_stock_qty();
                             </td>
                             <td class="col-hide-mobile">
                                 <?php if ($isRecount): ?>
-                                    <span class="badge badge-warning" style="font-size:0.75rem;padding:0.2rem 0.55rem;">
+                                    <span class="badge badge-warning">
                                         <?= icon('clock') ?> <?= __('Recount') ?>
                                     </span>
                                 <?php elseif ($rAmt !== 0.0): ?>
-                                    <span class="badge <?= $rAmt < 0 ? 'badge-danger' : 'badge-success' ?>" style="font-size:0.75rem;padding:0.2rem 0.55rem;">
+                                    <span class="badge <?= $rAmt < 0 ? 'badge-danger' : 'badge-success' ?>">
                                         <?= $rAmt < 0 ? __('Defisit') : __('Surplus') ?>
                                     </span>
                                 <?php else: ?>
-                                    <span class="badge badge-neutral" style="font-size:0.75rem;padding:0.2rem 0.55rem;">
+                                    <span class="badge badge-neutral">
                                         <?= icon('check') ?> <?= __('Seimbang') ?>
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td class="t-right col-hide-mobile mono tabular" style="font-size:0.85rem;color:var(--text-2,#64748b);">
+                            <td class="t-right col-hide-mobile mono tabular">
                                 <?= ($rQty > 0 ? '+' : '') . number_format($rQty, 0, ',', '.') ?> pcs
                             </td>
                             <td class="sf-amount-cell <?= $amtClass ?>" title="Selisih Nilai: <?= format_rupiah($rAmt, true) ?>">
@@ -409,8 +409,8 @@ $canSeeAmt = can_see_stock_qty();
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>
-                <tr id="sf-summary-no-match" style="display:none;">
-                    <td colspan="4" class="t-center muted" style="padding:2rem;">
+                <tr id="sf-summary-no-match">
+                    <td colspan="4" class="t-center muted">
                         <?= icon('alert-circle') ?> <?= __('Tidak ada group yang cocok dengan filter.') ?>
                     </td>
                 </tr>
@@ -426,18 +426,18 @@ $canSeeAmt = can_see_stock_qty();
             </span>
             <span class="text-xs muted col-hide-mobile">&middot;</span>
             <span class="text-xs muted col-hide-mobile">
-                <?= __('Surplus:') ?> <strong class="text-success mono" style="font-variant-numeric:tabular-nums;"><?= $canSeeAmt ? ('+' . format_rupiah($summaryTotalPlusAmt)) : '***' ?></strong>
+                <?= __('Surplus:') ?> <strong class="text-success mono"><?= $canSeeAmt ? ('+' . format_rupiah($summaryTotalPlusAmt)) : '***' ?></strong>
             </span>
             <span class="text-xs muted col-hide-mobile">&middot;</span>
             <span class="text-xs muted col-hide-mobile">
-                <?= __('Defisit:') ?> <strong class="text-danger mono" style="font-variant-numeric:tabular-nums;"><?= $canSeeAmt ? ('-' . format_rupiah(abs($summaryTotalMinusAmt))) : '***' ?></strong>
+                <?= __('Defisit:') ?> <strong class="text-danger mono"><?= $canSeeAmt ? ('-' . format_rupiah(abs($summaryTotalMinusAmt))) : '***' ?></strong>
             </span>
         </div>
         <div class="flex items-center gap-xs">
             <span class="text-xs faint"><?= __('Total Selisih Net:') ?></span>
             <span class="mono font-bold <?= $summaryTotalDiffAmt < 0 ? 'text-danger' : ($summaryTotalDiffAmt > 0 ? 'text-success' : 'muted') ?>"
                   id="sf-summary-net-total"
-                  style="font-size:0.95rem;font-variant-numeric:tabular-nums;">
+                 >
                 <?= $canSeeAmt ? (($summaryTotalDiffAmt > 0 ? '+' : '') . format_rupiah($summaryTotalDiffAmt)) : '***' ?>
             </span>
         </div>

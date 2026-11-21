@@ -89,7 +89,7 @@ foreach ($groups as $g) {
     </div>
     <div class="spacer"></div>
     <form method="get" action="<?= url('dashboard') ?>" class="flex gap-sm items-center wrap">
-        <div class="search-select" data-search-select data-auto-submit style="min-width:230px;">
+        <div class="search-select" data-search-select data-auto-submit>
             <input type="text" placeholder="<?= __('Cari group...') ?>" value="<?= e($selectedGroupLabel) ?>" autocomplete="off" aria-label="<?= __('Filter group') ?>">
             <span class="search-select-chev"><?= icon('chev-down') ?></span>
             <input type="hidden" name="group_id" value="<?= $selectedGroup ? (int) $selectedGroup : '' ?>">
@@ -105,14 +105,14 @@ foreach ($groups as $g) {
                         <span class="code"><?= e($group['code']) ?></span>
                     </div>
                 <?php endforeach; ?>
-                <div class="ss-empty" style="display:none;"><?= __('Tidak ada group yang cocok.') ?></div>
+                <div class="ss-empty"><?= __('Tidak ada group yang cocok.') ?></div>
             </div>
         </div>
     </form>
 </div>
 
 <!-- Informasi penting dari admin -->
-<div class="card" id="dash-info-card" style="margin-top:1rem;border-left:4px solid var(--warning-500, #f59e0b);">
+<div class="card" id="dash-info-card">
     <div class="card-header">
         <h2><?= icon('info') ?> <?= __('Informasi Penting') ?></h2>
         <a class="btn btn-outline btn-xs" href="<?= url('informasi') ?>"><?= __('Lihat semua') ?></a>
@@ -124,12 +124,12 @@ foreach ($groups as $g) {
             </button>
         </div>
     </div>
-    <div class="card-body" style="display:flex;flex-direction:column;gap:.7rem;">
+    <div class="card-body">
         <?php if ($infos === []): ?>
             <div class="faint text-sm"><?= __('Belum ada informasi aktif. Tekan "Muat ulang" untuk memeriksa.') ?></div>
         <?php endif; ?>
         <?php foreach ($infos as $i => $info): ?>
-            <div<?= $i > 0 ? ' style="padding-top:.7rem;border-top:1px dashed var(--border);"' : '' ?>>
+            <div<?= $i > 0 ? '' : '' ?>>
                 <div class="cell-title"><?= e((string) $info['title']) ?></div>
                 <?php if (! empty($info['body'])): ?>
                     <div class="cell-sub"><?= e(mb_strimwidth((string) $info['body'], 0, 170, '…')) ?></div>
@@ -142,25 +142,25 @@ foreach ($groups as $g) {
 
 <!-- Ringkasan item -->
 <div class="grid grid-4 mt-2">
-    <div class="stat is-brand" style="--i:4">
+    <div class="stat is-brand">
         <div class="stat-icon"><?= icon('layers') ?></div>
         <div class="stat-label"><?= __('Total item') ?></div>
         <div class="stat-value"><?= $total ?></div>
         <div class="stat-meta"><?= $totals['groups'] ?> group &middot; <?= (int) $totals['locations'] ?> lokasi &middot; <?= (int) $totals['devices'] ?> device</div>
     </div>
-    <div class="stat is-success" style="--i:5">
+    <div class="stat is-success">
         <div class="stat-icon"><?= icon('check') ?></div>
         <div class="stat-label"><?= __('Sudah dihitung') ?></div>
         <div class="stat-value"><?= $counted ?></div>
         <div class="stat-meta"><?= $countPercent ?>% dari total &middot; <?= (int) $summary['posted'] ?> terposting</div>
     </div>
-    <div class="stat is-info" style="--i:6">
+    <div class="stat is-info">
         <div class="stat-icon"><?= icon('clipboard-check') ?></div>
         <div class="stat-label"><?= __('Sudah diaudit') ?></div>
         <div class="stat-value"><?= $audited ?></div>
         <div class="stat-meta"><?= $auditPercent ?>% dari total</div>
     </div>
-    <div class="stat is-danger" style="--i:7">
+    <div class="stat is-danger">
         <div class="stat-icon"><?= icon('alert-circle') ?></div>
         <div class="stat-label"><?= __('Selisih terbuka') ?></div>
         <div class="stat-value"><?= (int) $discrepancyCount ?></div>
@@ -338,7 +338,7 @@ $activityIcon = $activityIcon ?? static fn (string $a): string => 'activity';
     <div class="sf-side-grid">
         <div class="card lift">
             <div class="card-header"><h3><?= __('Aktivitas terbaru') ?></h3></div>
-            <div class="card-body" style="padding-top:.4rem;">
+            <div class="card-body">
                 <?php if ($recentActivity === []): ?>
                     <p class="faint text-sm mb-0"><?= __('Belum ada aktivitas.') ?></p>
                 <?php else: ?>
@@ -367,7 +367,7 @@ $activityIcon = $activityIcon ?? static fn (string $a): string => 'activity';
                     <a class="btn btn-outline btn-xs" href="<?= url('import') ?>">Import</a>
                 <?php endif; ?>
             </div>
-            <div class="card-body" style="padding-top:.4rem;">
+            <div class="card-body">
                 <?php if ($recentImports === []): ?>
                     <p class="faint text-sm mb-0"><?= __('Belum ada import.') ?></p>
                 <?php else: ?>

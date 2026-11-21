@@ -459,6 +459,128 @@ document.addEventListener("DOMContentLoaded", function () {
         document.addEventListener("keydown", onEsc);
     }
 
+
+    // === SIMPAN LANGSUNG TANPA MODAL KONFIRMASI (Observer mode) ===
+    function saveCountDirectFromRow(row) {
+        const itemId = row.getAttribute("data-item-id") || "";
+        if (!itemId) return;
+
+        const form = row.querySelector("form.form-count-action");
+        if (!form) return;
+
+        const input = form.querySelector("input[name='counted_qty']");
+        if (!input) return;
+
+        let v = parseInt(input.value, 10);
+        if (isNaN(v) || v < 0) {
+            showToast("Masukkan jumlah hitung yang valid (minimal 0)", "error");
+            input.focus();
+            return;
+        }
+
+        const submitBtn = form.querySelector(".btn-count-action");
+        if (submitBtn && submitBtn.disabled) return;
+        if (submitBtn) submitBtn.disabled = true;
+
+        const csrfToken = form.querySelector("input[name='_token']")?.value ||
+                          document.querySelector("meta[name='csrf-token']")?.content ||
+                          document.querySelector("input[name='_token']")?.value || "";
+
+        const formData = new FormData();
+        formData.append("_token", csrfToken);
+        formData.append("counted_qty", v.toString());
+
+        const noteVal = row.querySelector("input.sf-note-input")?.value.trim() || "";
+        if (noteVal) {
+            formData.append("condition_note", noteVal);
+        }
+
+        fetch("/items/" + itemId + "/count", {
+            method: "POST",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            body: formData
+        })
+        .then(res => {
+            if (!res.ok) {
+                return res.json().catch(() => ({ message: "Gagal menyimpan (" + res.status + ")" })).then(err => Promise.reject(err));
+            }
+            return res.json();
+        })
+        .then(resData => {
+            if (resData && resData.success === false) {
+                throw new Error(resData.message || "Gagal menyimpan hasil hitung");
+            }
+
+            const code = row.getAttribute("data-item-code") || "";
+            const unit = row.getAttribute("data-item-unit") || "UNIT";
+
+            // 1. Popup notifikasi berhasil
+            const toastMsg = "Berhasil disimpan: " + (code ? code + " " : "") + "= " + v + " " + unit + ". Data berpindah ke Sudah Dihitung.";
+            showToast(toastMsg, "success");
+
+            // 2. Update counter badge tab (Belum Dihitung -1, Sudah Dihitung +1)
+            const pendingTab = document.querySelector('.items-tabs .tab-pill[href*="count_status%5B%5D=pending"], .items-tabs .tab-pill[href*="count_status[]=pending"]') || document.querySelectorAll('.items-tabs .tab-pill')[0];
+            if (pendingTab) {
+                const badge = pendingTab.querySelector('.tab-count');
+                if (badge) {
+                    let n = parseInt(badge.textContent, 10);
+                    if (!isNaN(n) && n > 0) badge.textContent = n - 1;
+                }
+            }
+            const countedTab = document.querySelector('.items-tabs .tab-pill[href*="count_status%5B%5D=counted"], .items-tabs .tab-pill[href*="count_status[]=counted"]') || document.querySelectorAll('.items-tabs .tab-pill')[1];
+            if (countedTab) {
+                const badge = countedTab.querySelector('.tab-count');
+                if (badge) {
+                    let n = parseInt(badge.textContent, 10);
+                    if (!isNaN(n)) badge.textContent = n + 1;
+                }
+            }
+            window.dispatchEvent(new Event('sf:refresh-motion'));
+
+            // 3. Cek apakah user sedang berada di tab "Belum Dihitung" (pending)
+            const cur = new URLSearchParams(window.location.search);
+            const csVals = cur.getAll("count_status[]").concat(cur.getAll("count_status[0]"));
+            const tabParam = cur.get("tab");
+            const isPendingTab = (tabParam !== "all") && (csVals.length === 0 || csVals.includes("pending"));
+
+            if (isPendingTab) {
+                // Tetap stay di tab Belum Dihitung: baris yang selesai dihitung dianimasikan keluar lalu dihapus
+                row.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+                row.style.opacity = "0";
+                row.style.transform = "translateX(20px)";
+                setTimeout(() => {
+                    row.remove();
+                    const tbody = document.querySelector("#items-table tbody");
+                    if (tbody && tbody.querySelectorAll("tr[data-item-id]").length === 0) {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = '<td colspan="20" class="t-center muted" style="padding:2.5rem 1rem;">Semua data pada halaman ini sudah dihitung.</td>';
+                        tbody.appendChild(tr);
+                    }
+                }, 260);
+            } else {
+                // Jika sedang di tab Semua / lainnya, update baris di tempat
+                const qtyCell = row.querySelector("td.qcell-count .qcell-val");
+                if (qtyCell) qtyCell.textContent = v;
+                row.setAttribute("data-counted-qty", String(v));
+                row.setAttribute("data-count-status", "counted");
+                const badgeStatus = row.querySelector("td[data-label='Status Hitung'] .badge");
+                if (badgeStatus) {
+                    badgeStatus.className = "badge badge-success";
+                    badgeStatus.textContent = "Sudah Dihitung";
+                }
+                row.classList.remove("highlight-flash-success");
+                void row.offsetWidth;
+                row.classList.add("highlight-flash-success");
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        })
+        .catch(err => {
+            if (submitBtn) submitBtn.disabled = false;
+            showToast(err.message || "Gagal menyimpan hasil hitung", "error");
+            console.error("[COUNT DIRECT SUBMIT ERROR]", err);
+        });
+    }
+
     /** Show "not found" modal when barcode scan finds no item */
     function showNotFoundModal(code, message) {
         var backdrop = document.createElement("div");
@@ -515,7 +637,7 @@ document.addEventListener("DOMContentLoaded", function () {
             e.stopPropagation();
             const row = btn.closest("tr[data-item-id]");
             if (row) {
-                showCountConfirmModal(row);
+                saveCountDirectFromRow(row);
             }
         }
     });
@@ -527,7 +649,7 @@ document.addEventListener("DOMContentLoaded", function () {
             e.stopPropagation();
             const row = form.closest("tr[data-item-id]");
             if (row) {
-                showCountConfirmModal(row);
+                saveCountDirectFromRow(row);
             }
         }
     });

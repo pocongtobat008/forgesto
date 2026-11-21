@@ -34,7 +34,7 @@ $counted = (int) ($item['counted_qty'] ?? $discrepancy['counted_qty']);
                     <?php if (can_see_stock_qty()): ?><div><div class="stat-label"><?= __('Sistem') ?></div><div class="stat-value"><?= (int) $discrepancy['expected_qty'] ?></div></div><?php endif; ?>
                     <div><div class="stat-label"><?= __('Hasil hitung') ?></div><div class="stat-value"><?= (int) $discrepancy['counted_qty'] ?></div></div>
                     <div><div class="stat-label"><?= __('Hasil audit') ?></div><div class="stat-value"><?= $discrepancy['audited_qty'] === null ? '—' : (int) $discrepancy['audited_qty'] ?></div></div>
-                    <?php if (can_see_stock_qty()): ?><div><div class="stat-label"><?= __('Selisih') ?></div><div class="stat-value" style="color:var(--danger)"><?= $discrepancy['difference'] === null ? '—' : (int) $discrepancy['difference'] ?></div></div><?php endif; ?>
+                    <?php if (can_see_stock_qty()): ?><div><div class="stat-label"><?= __('Selisih') ?></div><div class="stat-value"><?= $discrepancy['difference'] === null ? '—' : (int) $discrepancy['difference'] ?></div></div><?php endif; ?>
                 </div>
 
                 <div class="divider"></div>
@@ -88,7 +88,7 @@ $counted = (int) ($item['counted_qty'] ?? $discrepancy['counted_qty']);
                             <label for="resolve_counted_qty" class="font-semibold text-xs uppercase tracking-wider"><?= __('Revisi Hasil Hitung (Qty Fisik Terbaru)') ?></label>
                             <input type="number" id="resolve_counted_qty" name="counted_qty" min="0" inputmode="numeric"
                                    value="<?= (int) ($discrepancy['counted_qty'] ?? 0) ?>"
-                                   style="font-size:1.2rem;font-weight:700;padding:.6rem .8rem;font-family:var(--font-mono);">
+                                  >
                             <p class="text-xs muted mt-1"><?= __('Shortcut: ubah angka ini untuk merevisi hasil hitung fisik langsung.') ?></p>
                         </div>
                         <div class="form-group">

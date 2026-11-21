@@ -108,7 +108,7 @@ $auditLabel = match ((string) $item['audit_status']) {
                     <ul class="list-reset">
                         <?php foreach ($audits as $audit): ?>
                             <li class="list-item">
-                                <span class="li-icon" style="color: <?= $audit['result'] === 'match' ? 'var(--success-text)' : 'var(--danger-text)' ?>;">
+                                <span class="li-icon">
                                     <?= icon($audit['result'] === 'match' ? 'check' : 'alert') ?>
                                 </span>
                                 <span class="li-body">
@@ -177,20 +177,20 @@ $auditLabel = match ((string) $item['audit_status']) {
 
                 <div class="divider"></div>
 
-                <div class="card-actions-stack" style="display:flex;flex-direction:column;gap:.75rem;margin-top:.75rem;">
+                <div class="card-actions-stack">
                 <?php if (can('post_data') && can_action('items', 'post') && $item['count_status'] !== 'pending' && $item['count_status'] !== 'posted'): ?>
                     <form method="post" action="<?= url('items/' . (int) $item['id'] . '/post') ?>"
-                          data-confirm="<?= e(__('Posting data ini ke audit? Data akan terkunci.')) ?>" style="margin:0;">
+                          data-confirm="<?= e(__('Posting data ini ke audit? Data akan terkunci.')) ?>">
                         <?= csrf_field() ?>
-                        <button type="submit" class="btn btn-primary btn-block" style="min-height:44px;font-weight:600;"><?= icon('send') ?> Posting ke Audit</button>
+                        <button type="submit" class="btn btn-primary btn-block"><?= icon('send') ?> Posting ke Audit</button>
                     </form>
                 <?php endif; ?>
 
                 <?php if ($isLocked && can('unlock_data')): ?>
                     <form method="post" action="<?= url('items/' . (int) $item['id'] . '/unlock') ?>"
-                          data-confirm="<?= e(__('Buka kunci data ini untuk pembaruan?')) ?>" style="margin:0;">
+                          data-confirm="<?= e(__('Buka kunci data ini untuk pembaruan?')) ?>">
                         <?= csrf_field() ?>
-                        <button type="submit" class="btn btn-warning btn-block" style="min-height:44px;font-weight:600;"><?= icon('unlock') ?> Unlock Data</button>
+                        <button type="submit" class="btn btn-warning btn-block"><?= icon('unlock') ?> Unlock Data</button>
                     </form>
                 <?php endif; ?>
                 </div>
@@ -199,7 +199,7 @@ $auditLabel = match ((string) $item['audit_status']) {
 
         <?php if ($discrepancy !== null && can_see_stock_qty()): ?>
             <div class="card">
-                <div class="card-header"><h3 style="color:var(--danger-text)"><?= icon('alert') ?> Selisih</h3></div>
+                <div class="card-header"><h3><?= icon('alert') ?> Selisih</h3></div>
                 <div class="card-body text-sm">
                     <div class="mb-1"><span class="faint"><?= __('Status:') ?></span> <span class="badge <?= $discrepancy['status'] === 'resolved' ? 'badge-brand' : 'badge-danger' ?>"><?= e(ucfirst($discrepancy['status'])) ?></span></div>
                     <div class="mb-1"><span class="faint"><?= __('Selisih:') ?></span> <strong><?= (int) $discrepancy['difference'] ?></strong></div>

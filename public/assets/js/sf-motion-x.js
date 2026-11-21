@@ -784,7 +784,7 @@
                 setTimeout(function () {
                     try {
                         var boxes = document.querySelectorAll('.sf-tabs');
-                        for (var b = 0; b < boxes.length; b++) placePill(boxes[b]);
+                        for (var b = 0; b < boxes.length; b++) pillPlace(boxes[b]);
                     } catch (e) {}
                 }, delay);
             })(sweep[w]);
@@ -807,7 +807,7 @@
     window.addEventListener('sf:refresh-motion', refresh);
     window.addEventListener('resize', function () {
         var groups = document.querySelectorAll('.sf-tabs');
-        for (var i = 0; i < groups.length; i++) placePill(groups[i]);
+        for (var i = 0; i < groups.length; i++) pillPlace(groups[i]);
     }, { passive: true });
 
     // Konten dinamis (filter/AJAX) -> pasang efek baru tanpa mengulang yang lama

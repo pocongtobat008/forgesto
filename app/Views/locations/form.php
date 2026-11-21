@@ -22,7 +22,7 @@ $value = static function (string $key, mixed $default = '') use ($location) {
     </div>
 </div>
 
-<div class="card" style="max-width:760px;">
+<div class="card">
     <div class="card-header"><h2><?= __('Informasi Lokasi') ?></h2></div>
     <div class="card-body">
         <form method="post" action="<?= $action ?>">

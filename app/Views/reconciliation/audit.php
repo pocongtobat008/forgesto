@@ -46,7 +46,7 @@ $actionBadge = static fn (string $a): string => match (true) {
                 <li><?= icon('clipboard-check') ?> <b><?= __('Petugas / Audit') ?></b> — boleh mengisi &amp; koreksi (dengan alasan); hasilnya menunggu verifikasi.</li>
                 <li><?= icon('shield-check') ?> <b><?= __('Admin STO / Power Admin') ?></b> — verifikasi perubahan, lihat nominal penuh, dan ubah item terkunci.</li>
             </ul>
-            <p class="text-xs muted" style="margin:.4rem 0 0;">Halaman ini <b><?= __('read-only') ?></b>: tidak ada tombol yang mengubah data — semua perubahan terjadi di halaman Rekonsiliasi / Audit.</p>
+            <p class="text-xs muted">Halaman ini <b><?= __('read-only') ?></b>: tidak ada tombol yang mengubah data — semua perubahan terjadi di halaman Rekonsiliasi / Audit.</p>
         </div>
     </div>
 </details>
@@ -55,25 +55,25 @@ $actionBadge = static fn (string $a): string => match (true) {
 <!-- 1. KPI (komponen .stat — konsisten dengan halaman Rekonsiliasi)         -->
 <!-- ====================================================================== -->
 <div class="kpi-grid">
-    <div class="stat is-brand" style="--i:0">
+    <div class="stat is-brand">
         <div class="stat-icon"><?= icon('clock') ?></div>
         <span class="stat-label"><?= __('Total Perubahan') ?></span>
         <div class="stat-value"><?= (int) ($totals['total'] ?? 0) ?></div>
         <div class="stat-meta"><?= __('baris audit tercatat') ?></div>
     </div>
-    <div class="stat is-info" style="--i:1">
+    <div class="stat is-info">
         <div class="stat-icon"><?= icon('users') ?></div>
         <span class="stat-label"><?= __('Pelaku Unik') ?></span>
         <div class="stat-value"><?= (int) ($totals['actors'] ?? 0) ?></div>
         <div class="stat-meta"><?= __('user yang melakukan koreksi') ?></div>
     </div>
-    <div class="stat is-warning" style="--i:2">
+    <div class="stat is-warning">
         <div class="stat-icon"><?= icon('edit') ?></div>
         <span class="stat-label"><?= __('Koreksi Angka') ?></span>
         <div class="stat-value"><?= (int) ($totals['qty_changes'] ?? 0) ?></div>
         <div class="stat-meta">perubahan counted_qty</div>
     </div>
-    <div class="stat is-success" style="--i:3">
+    <div class="stat is-success">
         <div class="stat-icon"><?= icon('check-circle') ?></div>
         <span class="stat-label"><?= __('Hari Ini') ?></span>
         <div class="stat-value"><?= (int) ($totals['today'] ?? 0) ?></div>
@@ -82,26 +82,26 @@ $actionBadge = static fn (string $a): string => match (true) {
 </div>
 
 <div class="card">
-    <div class="card-header flex flex-wrap gap-md items-center justify-between" style="border-bottom:1px solid var(--border);padding:.85rem 1.1rem;">
-        <form method="get" action="<?= url('reconciliation/audit') ?>#audit-table-wrap" class="flex flex-wrap gap-sm items-center" style="margin:0;">
-            <div class="form-group" style="margin:0;">
-                <select name="group_id" onchange="this.form.submit()" aria-label="<?= __('Filter Group') ?>" style="font-size:.82rem;padding:.35rem .6rem;">
+    <div class="card-header flex flex-wrap gap-md items-center justify-between">
+        <form method="get" action="<?= url('reconciliation/audit') ?>#audit-table-wrap" class="flex flex-wrap gap-sm items-center">
+            <div class="form-group">
+                <select name="group_id" onchange="this.form.submit()" aria-label="<?= __('Filter Group') ?>">
                     <option value=""><?= __('Semua Group') ?></option>
                     <?php foreach ($groups as $g): ?>
                         <option value="<?= (int) $g['id'] ?>" <?= ($filters['group_id'] ?? null) === (int) $g['id'] ? 'selected' : '' ?>><?= e($g['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="form-group" style="margin:0;">
-                <select name="action" onchange="this.form.submit()" aria-label="<?= __('Filter Aksi') ?>" style="font-size:.82rem;padding:.35rem .6rem;">
+            <div class="form-group">
+                <select name="action" onchange="this.form.submit()" aria-label="<?= __('Filter Aksi') ?>">
                     <option value=""><?= __('Semua Aksi') ?></option>
                     <?php foreach ($actionLabels as $ak => $al): ?>
                         <option value="<?= e($ak) ?>" <?= ($filters['action'] ?? null) === $ak ? 'selected' : '' ?>><?= e($al) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="form-group" style="margin:0;">
-                <select name="field" onchange="this.form.submit()" aria-label="<?= __('Filter Field') ?>" style="font-size:.82rem;padding:.35rem .6rem;">
+            <div class="form-group">
+                <select name="field" onchange="this.form.submit()" aria-label="<?= __('Filter Field') ?>">
                     <option value=""><?= __('Semua Field') ?></option>
                     <?php foreach ($fieldLabels as $fk => $fl): ?>
                         <option value="<?= e($fk) ?>" <?= ($filters['field'] ?? null) === $fk ? 'selected' : '' ?>><?= e($fl) ?></option>
@@ -113,13 +113,13 @@ $actionBadge = static fn (string $a): string => match (true) {
             <?php endif; ?>
         </form>
 
-        <div class="flex items-center gap-xs" style="min-width:240px;max-width:340px;position:relative;">
-            <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;"><?= icon('search') ?></span>
+        <div class="flex items-center gap-xs">
+            <span><?= icon('search') ?></span>
             <input type="search" id="audit-search" value="<?= e($filters['search'] ?? '') ?>"
                    placeholder="<?= __('Cari kode / nama item / alasan...') ?>"
-                   style="width:100%;padding:.4rem .7rem .4rem 2.2rem;font-size:.82rem;border-radius:var(--radius-sm);border:1px solid var(--border);"
+                  
                    autocomplete="off">
-            <span id="audit-search-count" class="text-xs muted" style="white-space:nowrap;"></span>
+            <span id="audit-search-count" class="text-xs muted"></span>
         </div>
     </div>
 
@@ -197,7 +197,7 @@ $actionBadge = static fn (string $a): string => match (true) {
     </div>
 
     <?php if (($rows['last_page'] ?? 1) > 1): ?>
-        <div class="card-footer flex items-center justify-between" style="padding:.85rem 1.1rem;border-top:1px solid var(--border);">
+        <div class="card-footer flex items-center justify-between">
             <div class="text-xs muted">Halaman <?= (int) $rows['page'] ?> dari <?= (int) $rows['last_page'] ?> (Total <?= (int) $rows['total'] ?> audit)</div>
             <div class="pagination flex gap-xs">
                 <?php if ((int) $rows['page'] > 1): ?>

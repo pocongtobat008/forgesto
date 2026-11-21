@@ -19,18 +19,18 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
 </div>
 
 <div class="card">
-    <div class="card-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.85rem 1.15rem;border-bottom:1px solid var(--border);">
-        <form method="get" action="<?= url('exports') ?>" id="exp-filter" style="display:flex;align-items:center;flex:1;min-width:240px;gap:.65rem;margin:0;" autocomplete="off">
+    <div class="card-toolbar">
+        <form method="get" action="<?= url('exports') ?>" id="exp-filter" autocomplete="off">
             <?php foreach (($filters['col'] ?? []) as $ck => $cvals): ?><?php foreach ((array) $cvals as $cv): ?><input type="hidden" name="col[<?= e($ck) ?>][]" value="<?= e($cv) ?>" class="col-hidden"><?php endforeach; ?><?php endforeach; ?>
-            <div class="form-group is-search" style="flex:1;max-width:380px;margin:0;">
+            <div class="form-group is-search">
                 <input type="search" id="exp-search" name="search" value="<?= e($filters['search'] ?? '') ?>"
                        placeholder="<?= __('Cari nama file, group, atau user...') ?>"
-                       data-filter-live autocomplete="off" enterkeyhint="search" style="width:100%;min-height:38px;">
+                       data-filter-live autocomplete="off" enterkeyhint="search">
             </div>
             <span class="sf-filter-count" aria-live="polite"></span>
         </form>
 
-        <div class="table-toolbar" style="margin-left:auto;display:flex;gap:.55rem;align-items:center;">
+        <div class="table-toolbar">
             <button type="button" class="btn btn-info btn-icon-only" id="exports-adv-btn" aria-label="<?= __('Buka pencarian lanjutan') ?>" title="<?= __('Pencarian lanjutan') ?>"><?= icon('filter') ?></button>
             <?php if ($__expHasFilter): ?>
                 <a class="btn btn-ghost btn-icon-only col-clear-all" href="<?= url('exports') ?>" aria-label="<?= __('Hapus semua filter') ?>" title="<?= __('Hapus semua filter') ?>"><?= icon('x') ?></a>
@@ -66,7 +66,7 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
             </thead>
             <tbody>
                 <?php if ($logs === []): ?>
-                    <tr><td colspan="8" class="text-center faint" style="padding:1.5rem;"><?= __('Belum ada riwayat export.') ?></td></tr>
+                    <tr><td colspan="8" class="text-center faint"><?= __('Belum ada riwayat export.') ?></td></tr>
                 <?php else: ?>
                     <?php $paginator = $logs; $logs = $paginator['items']; ?>
                     <?php foreach ($logs as $log): ?>
@@ -74,12 +74,12 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
                             'success' => 'badge-success', 'partial' => 'badge-warning', 'failed' => 'badge-danger', default => 'badge-info',
                         }; ?>
                         <tr>
-                            <td class="cell-title" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="<?= e($log['filename'] ?: '-') ?>"><?= e($log['filename'] ?: '-') ?></td>
+                            <td class="cell-title" title="<?= e($log['filename'] ?: '-') ?>"><?= e($log['filename'] ?: '-') ?></td>
                             <td><?= e($log['group_code'] ?: 'Semua') ?></td>
                             <td class="t-center mono tabular"><?= (int) $log['total_rows'] ?></td>
                             <td class="t-center"><span class="badge <?= $badge ?>"><?= e(ucfirst((string) $log['status'])) ?></span></td>
-                            <td class="t-center" style="min-width:110px;">
-                                <div class="progress-mini" role="progressbar" aria-label="<?= __('Progres') ?>" aria-valuenow="<?= (int) $log['progress'] ?>" aria-valuemin="0" aria-valuemax="100"><span style="width:<?= max(0, min(100, (int) $log['progress'])) ?>%"></span></div>
+                            <td class="t-center">
+                                <div class="progress-mini" role="progressbar" aria-label="<?= __('Progres') ?>" aria-valuenow="<?= (int) $log['progress'] ?>" aria-valuemin="0" aria-valuemax="100"><span></span></div>
                                 <span class="text-sm faint"><?= (int) $log['progress'] ?>%</span>
                             </td>
                             <td class="text-sm"><?= e($log['user_name'] ?: '-') ?></td>

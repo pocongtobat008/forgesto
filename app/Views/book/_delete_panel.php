@@ -6,11 +6,11 @@
 $deletable = $deletable ?? [];
 if ($canAdmin && $deletable !== []):
 ?>
-<section class="card" aria-labelledby="book-del-title" style="margin-bottom:1rem;">
+<section class="card" aria-labelledby="book-del-title">
     <div class="card-header">
         <div>
             <h2 id="book-del-title"><?= icon('trash') ?> Hapus periode tutup buku</h2>
-            <p class="muted text-sm" style="margin:.2rem 0 0;">Periode yang dihapus tidak dapat dipulihkan. Periode yang sedang berjalan tidak dapat dihapus.</p>
+            <p class="muted text-sm">Periode yang dihapus tidak dapat dipulihkan. Periode yang sedang berjalan tidak dapat dihapus.</p>
         </div>
     </div>
     <div class="by-body">

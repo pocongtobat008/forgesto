@@ -36,7 +36,7 @@
 
     /* Mantine Gray Scale & Surfaces (Light Mode) */
     --bg: #f8f9fa;              /* Mantine gray-0 */
-    --bg-grad: radial-gradient(circle at 50% 0%, rgba(34, 139, 230, 0.04), transparent 60%);
+    ;
     --surface: #ffffff;         /* Pure white cards / header / navbar */
     --surface-2: #f1f3f5;       /* Mantine gray-1 (hover, subtle surfaces) */
     --surface-3: #e9ecef;       /* Mantine gray-2 (active, tags) */
@@ -157,7 +157,7 @@
 [data-theme="dark"] {
     /* Mantine Dark Scale */
     --bg: #141517;              /* Mantine dark-8 */
-    --bg-grad: radial-gradient(circle at 50% 0%, rgba(34, 139, 230, 0.08), transparent 60%);
+    ;
     --surface: #1a1b1e;         /* Mantine dark-7 */
     --surface-2: #25262b;       /* Mantine dark-6 */
     --surface-3: #2c2e33;       /* Mantine dark-5 */

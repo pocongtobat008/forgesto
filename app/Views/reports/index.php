@@ -96,11 +96,11 @@ foreach ($cValues as $i => $v) {
         <p>Hasil setiap tahun buku, tren antar periode, dan perbandingan (versus) dua tahun buku.</p>
     </div>
     <div class="spacer"></div>
-    <div class="flex gap-sm items-center" style="flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline no-print" onclick="window.print()" style="min-height:42px;">
+    <div class="flex gap-sm items-center">
+        <button type="button" class="btn btn-outline no-print" onclick="window.print()">
             <?= icon('printer') ?> <?= __('Cetak') ?>
         </button>
-        <a class="btn btn-outline" href="<?= url('tahun-buku') ?>" style="min-height:42px;">
+        <a class="btn btn-outline" href="<?= url('tahun-buku') ?>">
             <?= icon('archive') ?> <?= __('Tahun Buku') ?>
         </a>
     </div>
@@ -110,7 +110,7 @@ foreach ($cValues as $i => $v) {
     <section class="card">
         <div class="card-header"><h2><?= icon('chart') ?> <?= __('Belum ada data') ?></h2></div>
         <div class="card-body">
-            <p class="muted" style="margin:0;">
+            <p class="muted">
                 Belum ada tahun buku yang tercatat. Buat periode di menu
                 <a href="<?= url('tahun-buku') ?>">Tahun Buku</a> lalu jalankan hitung &amp; audit.
             </p>
@@ -118,7 +118,7 @@ foreach ($cValues as $i => $v) {
     </section>
 <?php elseif (! can_see_stock_qty()): ?>
 <section class="card">
-    <div class="card-body" style="padding:1.6rem;">
+    <div class="card-body">
         <div class="empty-state">
             <div class="empty-icon"><?= icon('lock') ?></div>
             <h3><?= __('Akses terbatas') ?></h3>
@@ -130,29 +130,29 @@ foreach ($cValues as $i => $v) {
 <?php else: ?>
 
 <!-- ============================ KPI ============================ -->
-<div class="grid grid-4" style="margin-bottom:1rem;">
-    <div class="stat is-brand" style="--i:0">
+<div class="grid grid-4">
+    <div class="stat is-brand">
         <div class="stat-icon"><?= icon('archive') ?></div>
         <div class="stat-label"><?= __('Tahun buku') ?></div>
         <div class="stat-value"><?= $num($totals['years'] ?? 0) ?></div>
         <div class="stat-meta"><?= $num($totals['closed'] ?? 0) ?> <?= __('sudah ditutup') ?></div>
     </div>
-    <div class="stat is-info" style="--i:1">
+    <div class="stat is-info">
         <div class="stat-icon"><?= icon('scale') ?></div>
         <div class="stat-label"><?= __('Akumulasi nilai selisih') ?></div>
-        <div class="stat-value" style="color:<?= $tone($totals['diff_value'] ?? 0) ?>;"><?= $rpS($totals['diff_value'] ?? 0) ?></div>
+        <div class="stat-value"><?= $rpS($totals['diff_value'] ?? 0) ?></div>
         <div class="stat-meta"><?= __('seluruh tahun buku') ?></div>
     </div>
-    <div class="stat is-warning" style="--i:2">
+    <div class="stat is-warning">
         <div class="stat-icon"><?= icon('alert-circle') ?></div>
         <div class="stat-label"><?= __('Akumulasi item berselisih') ?></div>
         <div class="stat-value"><?= $num($totals['diff_items'] ?? 0) ?></div>
         <div class="stat-meta"><?= __('dari') ?> <?= $num($totals['items'] ?? 0) ?> <?= __('baris item') ?></div>
     </div>
-    <div class="stat is-danger" style="--i:3">
+    <div class="stat is-danger">
         <div class="stat-icon"><?= icon('trending-down') ?></div>
         <div class="stat-label"><?= __('Selisih terbesar') ?></div>
-        <div class="stat-value" style="font-size:1.15rem;">
+        <div class="stat-value">
             <?= e($labelShort((string) ($totals['worst']['period']['audit_month'] ?? ''))) ?>
         </div>
         <div class="stat-meta"><?= $rpS($totals['worst']['metrics']['diff_value'] ?? 0) ?></div>
@@ -160,7 +160,7 @@ foreach ($cValues as $i => $v) {
 </div>
 
 <!-- ============================ TREN ============================ -->
-<section class="card" style="margin-bottom:1rem;">
+<section class="card">
     <div class="card-header">
         <h2><?= icon('chart') ?> <?= __('Tren nilai selisih per tahun buku') ?></h2>
         <div class="spacer"></div>
@@ -174,15 +174,15 @@ foreach ($cValues as $i => $v) {
     </div>
     <div class="card-body">
         <?php if ($n === 0): ?>
-            <p class="muted" style="margin:0;"><?= __('Belum ada data untuk digambarkan.') ?></p>
+            <p class="muted"><?= __('Belum ada data untuk digambarkan.') ?></p>
         <?php else: ?>
-            <div style="overflow-x:auto;">
+            <div>
                 <svg class="sf-chart" viewBox="0 0 <?= $vw ?> <?= $baseY + 42 ?>"
                      width="<?= $vw ?>" height="<?= $baseY + 42 ?>"
                      role="img" aria-label="<?= __('Grafik nilai selisih per tahun buku') ?>"
                      data-sf-base="<?= (int) $baseY ?>"
                      data-sf-series="<?= e(json_encode($chartSeries, JSON_UNESCAPED_UNICODE)) ?>"
-                     style="width:<?= $vw ?>px;max-width:100%;height:auto;display:block;margin-inline:auto;">
+                    >
                     <?php for ($g = 0; $g <= 3; $g++): ?>
                         <?php $gy = $top + ($plotH / 3) * $g; ?>
                         <line x1="0" y1="<?= round($gy, 1) ?>" x2="<?= $vw ?>" y2="<?= round($gy, 1) ?>"
@@ -203,16 +203,16 @@ foreach ($cValues as $i => $v) {
                         <g class="sf-bar-g">
                             <title><?= e($labelBulan((string) ($cLabels[$i] ?? ''))) ?>: <?= $rp($v) ?></title>
                             <rect x="<?= round($x, 1) ?>" y="<?= $y ?>" width="<?= $barW ?>" height="<?= $h ?>"
-                                  rx="6" style="fill:<?= $fill ?>;fill-opacity:.85;"></rect>
+                                  rx="6"></rect>
                             <text x="<?= round($x + $barW / 2, 1) ?>" y="<?= max($y - 8, 12) ?>"
                                   text-anchor="middle" font-size="10.5" font-weight="700"
-                                  style="fill:<?= $tone($v) ?>;"><?= e(format_rupiah_compact($v)) ?></text>
+                                 ><?= e(format_rupiah_compact($v)) ?></text>
                             <text x="<?= round($x + $barW / 2, 1) ?>" y="<?= $baseY + 18 ?>"
                                   text-anchor="middle" font-size="11" font-weight="600"
-                                  style="fill:var(--text-3);"><?= e((string) ($cLabels[$i] ?? '')) ?></text>
+                                 ><?= e((string) ($cLabels[$i] ?? '')) ?></text>
                             <text x="<?= round($x + $barW / 2, 1) ?>" y="<?= $baseY + 32 ?>"
                                   text-anchor="middle" font-size="9.5"
-                                  style="fill:var(--text-faint);"><?= $signed($cQty[$i] ?? 0) ?> unit</text>
+                                 ><?= $signed($cQty[$i] ?? 0) ?> unit</text>
                         </g>
                     <?php endforeach; ?>
                 </svg>
@@ -222,7 +222,7 @@ foreach ($cValues as $i => $v) {
 </section>
 
 <!-- ==================== HASIL SETIAP TAHUN BUKU ==================== -->
-<section class="card" style="margin-bottom:1rem;">
+<section class="card">
     <div class="card-header">
         <h2><?= icon('clipboard-list') ?> <?= __('Hasil setiap tahun buku') ?></h2>
         <div class="spacer"></div>
@@ -273,14 +273,14 @@ foreach ($cValues as $i => $v) {
                         <?php endif; ?>
                     </td>
                     <td class="col-hide-tablet t-center"><?= $num($m['items']) ?></td>
-                    <td class="t-right" style="color:<?= $tone($m['diff_qty']) ?>;font-weight:600;"><?= $signed($m['diff_qty']) ?></td>
-                    <td class="t-right" style="color:<?= $tone($m['diff_value']) ?>;font-weight:700;white-space:nowrap;">
+                    <td class="t-right"><?= $signed($m['diff_qty']) ?></td>
+                    <td class="t-right">
                         <?= $rpS($m['diff_value']) ?>
                     </td>
                     <td class="col-hide-tablet t-center"><?= $num($m['diff_items']) ?></td>
                     <td class="col-hide-tablet t-center"><?= (int) $m['groups_diff'] ?>/<?= (int) $m['groups'] ?></td>
                     <td class="col-hide-tablet t-center"><?= (float) $m['counted_pct'] ?>%</td>
-                    <td class="t-center" style="white-space:nowrap;">
+                    <td class="t-center">
                         <a class="btn btn-sm btn-outline" href="<?= url('reports/' . (int) $p['id']) ?>"><?= icon('eye') ?> <?= __('Lihat') ?></a>
                         <?php if ($canExport): ?>
                             <a class="btn btn-sm btn-ghost" href="<?= url('reports/' . (int) $p['id'] . '/export') ?>"
@@ -293,8 +293,8 @@ foreach ($cValues as $i => $v) {
             <tfoot>
                 <tr>
                     <th colspan="3" class="t-right"><?= __('Total') ?></th>
-                    <th class="t-right" style="color:<?= $tone($totals['diff_qty'] ?? 0) ?>;"><?= $signed($totals['diff_qty'] ?? 0) ?></th>
-                    <th class="t-right" style="color:<?= $tone($totals['diff_value'] ?? 0) ?>;"><?= $rpS($totals['diff_value'] ?? 0) ?></th>
+                    <th class="t-right"><?= $signed($totals['diff_qty'] ?? 0) ?></th>
+                    <th class="t-right"><?= $rpS($totals['diff_value'] ?? 0) ?></th>
                     <th class="col-hide-tablet t-center"><?= $num($totals['diff_items'] ?? 0) ?></th>
                     <th colspan="3"></th>
                 </tr>
@@ -312,8 +312,8 @@ foreach ($cValues as $i => $v) {
     </div>
     <div class="card-body">
         <form method="get" action="<?= url('reports') ?>" class="flex gap-sm items-end no-print"
-              style="flex-wrap:wrap;gap:.75rem;margin-bottom:1rem;">
-            <div class="form-group" style="margin:0;min-width:190px;">
+             >
+            <div class="form-group">
                 <label for="vs-a"><?= __('Tahun buku A (pembanding)') ?></label>
                 <select name="a" id="vs-a" class="input">
                     <?php foreach ($years as $y): ?>
@@ -323,7 +323,7 @@ foreach ($cValues as $i => $v) {
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="form-group" style="margin:0;min-width:190px;">
+            <div class="form-group">
                 <label for="vs-b"><?= __('Tahun buku B (utama)') ?></label>
                 <select name="b" id="vs-b" class="input">
                     <?php foreach ($years as $y): ?>
@@ -333,13 +333,13 @@ foreach ($cValues as $i => $v) {
                     <?php endforeach; ?>
                 </select>
             </div>
-            <button class="btn btn-primary" type="submit" style="min-height:42px;">
+            <button class="btn btn-primary" type="submit">
                 <?= icon('filter') ?> <?= __('Bandingkan') ?>
             </button>
         </form>
 
         <?php if ($versus === null): ?>
-            <p class="muted" style="margin:0;">
+            <p class="muted">
                 <?= __('Pilih dua tahun buku yang berbeda untuk melihat perbandingan.') ?>
             </p>
         <?php else: ?>
@@ -347,16 +347,16 @@ foreach ($cValues as $i => $v) {
             $a = $versus['a'];
             $b = $versus['b'];
             ?>
-            <div class="flex gap-sm items-center" style="flex-wrap:wrap;margin-bottom:.85rem;">
+            <div class="flex gap-sm items-center">
                 <span class="badge badge-muted"><?= e($labelBulan((string) $a['period']['audit_month'])) ?></span>
-                <span style="color:var(--text-faint);">→</span>
+                <span>→</span>
                 <span class="badge badge-brand"><?= e($labelBulan((string) $b['period']['audit_month'])) ?></span>
-                <span class="muted" style="font-size:.8rem;">
+                <span class="muted">
                     <?= __('Δ = nilai tahun B dikurangi tahun A') ?>
                 </span>
             </div>
 
-            <div class="table-wrap" style="margin-bottom:1.25rem;">
+            <div class="table-wrap">
                 <table class="data"><caption class="sr-only">Report versus tahun buku</caption>
                     <thead>
                         <tr>
@@ -390,12 +390,12 @@ foreach ($cValues as $i => $v) {
                         ?>
                         <tr>
                             <td><?= e((string) $r['label']) ?></td>
-                            <td class="t-right" style="white-space:nowrap;"><?= $fmt($va) ?></td>
-                            <td class="t-right" style="white-space:nowrap;"><?= $fmt($vb) ?></td>
-                            <td class="t-right" style="white-space:nowrap;font-weight:700;color:<?= $tone($delta) ?>;">
+                            <td class="t-right"><?= $fmt($va) ?></td>
+                            <td class="t-right"><?= $fmt($vb) ?></td>
+                            <td class="t-right">
                                 <?= $dFmt ?>
                             </td>
-                            <td class="t-right" style="white-space:nowrap;color:var(--text-3);">
+                            <td class="t-right">
                                 <?= $pct === null ? '—' : (($pct > 0 ? '+' : ($pct < 0 ? '−' : '')) . number_format(abs($pct), 1, ',', '.') . '%') ?>
                             </td>
                         </tr>
@@ -404,7 +404,7 @@ foreach ($cValues as $i => $v) {
                 </table>
             </div>
 
-            <h3 style="font-size:.95rem;margin:0 0 .6rem;"><?= __('Selisih per group') ?></h3>
+            <h3><?= __('Selisih per group') ?></h3>
             <div class="table-wrap">
                 <table class="data"><caption class="sr-only">Selisih per group</caption>
                     <thead>
@@ -424,10 +424,10 @@ foreach ($cValues as $i => $v) {
                         <?php $dv = (float) $g['b_val'] - (float) $g['a_val']; $dq = (float) $g['b_qty'] - (float) $g['a_qty']; ?>
                         <tr>
                             <td><?= e((string) $g['name']) ?></td>
-                            <td class="t-right" style="white-space:nowrap;color:<?= $tone($g['a_val']) ?>;"><?= $rpS($g['a_val']) ?></td>
-                            <td class="t-right" style="white-space:nowrap;color:<?= $tone($g['b_val']) ?>;"><?= $rpS($g['b_val']) ?></td>
-                            <td class="t-right" style="white-space:nowrap;font-weight:700;color:<?= $tone($dv) ?>;"><?= $rpS($dv) ?></td>
-                            <td class="t-right col-hide-tablet" style="white-space:nowrap;"><?= $signed($dq) ?></td>
+                            <td class="t-right"><?= $rpS($g['a_val']) ?></td>
+                            <td class="t-right"><?= $rpS($g['b_val']) ?></td>
+                            <td class="t-right"><?= $rpS($dv) ?></td>
+                            <td class="t-right col-hide-tablet"><?= $signed($dq) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

@@ -24,7 +24,7 @@ if (! can_see_stock_qty()) {
         . '<p>Periode: ' . e($tgl((string) ($period['audit_start'] ?? ''))) . ' – ' . e($tgl((string) ($period['audit_end'] ?? ''))) . '</p></div>'
         . '<div class="spacer"></div><a class="btn btn-outline" href="' . url('tahun-buku') . '">' . icon('arrow-left') . ' Tahun Buku</a></div>'
         . '<section class="card"><div class="card-body">'
-        . '<p class="muted" style="margin:0;">Ringkasan selisih per group hanya dapat dilihat oleh admin. '
+        . '<p class="muted">Ringkasan selisih per group hanya dapat dilihat oleh admin. '
         . 'Status periode: <strong>' . ($isClosed ? 'ditutup' : 'belum ditutup') . '</strong>.</p>'
         . '</div></section>';
     return;
@@ -39,20 +39,20 @@ if (! can_see_stock_qty()) {
         </p>
     </div>
     <div class="spacer"></div>
-    <div class="flex gap-sm items-center" style="flex-wrap:wrap;">
-        <a class="btn btn-outline" href="<?= url('tahun-buku') ?>" style="min-height:44px;"><?= icon('arrow-left') ?> Tahun Buku</a>
+    <div class="flex gap-sm items-center">
+        <a class="btn btn-outline" href="<?= url('tahun-buku') ?>"><?= icon('arrow-left') ?> Tahun Buku</a>
         <?php if ($isClosed): ?>
-            <a class="btn btn-brand" href="<?= url('tahun-buku/' . (int) ($period['id'] ?? 0) . '/worksheet') ?>" style="min-height:44px;font-weight:600;" title="<?= __('Buka seluruh data menu Data STO, Audit, dan Rekonsiliasi periode ini dalam mode read-only') ?>"><?= icon('folder-open') ?> Buka Menu Historis (Read-Only)</a>
+            <a class="btn btn-brand" href="<?= url('tahun-buku/' . (int) ($period['id'] ?? 0) . '/worksheet') ?>" title="<?= __('Buka seluruh data menu Data STO, Audit, dan Rekonsiliasi periode ini dalam mode read-only') ?>"><?= icon('folder-open') ?> Buka Menu Historis (Read-Only)</a>
         <?php endif; ?>
         <?php if ($isClosed && can('export_data')): ?>
-            <a class="btn btn-primary" href="<?= url('tahun-buku/' . (int) ($period['id'] ?? 0) . '/export') ?>" style="min-height:44px;" title="<?= __('Unduh Excel selisih per item dari snapshot periode ini') ?>"><?= icon('download') ?> Export hasil tutup buku</a>
+            <a class="btn btn-primary" href="<?= url('tahun-buku/' . (int) ($period['id'] ?? 0) . '/export') ?>" title="<?= __('Unduh Excel selisih per item dari snapshot periode ini') ?>"><?= icon('download') ?> Export hasil tutup buku</a>
         <?php endif; ?>
     </div>
 </div>
 
 <?php if (! $isClosed): ?>
     <section class="card">
-        <p class="muted" style="margin:0;">Periode ini masih berjalan. Laporan selisih tersedia setelah periode ditutup.</p>
+        <p class="muted">Periode ini masih berjalan. Laporan selisih tersedia setelah periode ditutup.</p>
     </section>
 <?php else: ?>
     <section class="card">

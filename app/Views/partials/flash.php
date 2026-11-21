@@ -17,7 +17,7 @@ foreach ($messages as $message):
         <?= icon('alert') ?>
         <div>
             <strong><?= __('Periksa kembali data berikut:') ?></strong>
-            <ul style="margin:.3rem 0 0;padding-left:1.1rem;">
+            <ul>
                 <?php foreach ($allErrors as $error): ?>
                     <li><?= e($error) ?></li>
                 <?php endforeach; ?>

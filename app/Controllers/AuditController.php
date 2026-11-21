@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Request;
+use App\Core\Database;
 use App\Models\ActivityLog;
 use App\Models\Audit;
 use App\Models\AuditSubmission;
@@ -47,7 +48,6 @@ class AuditController extends Controller
 
         if ($isReadOnly && $currentPeriod !== null) {
             $periodId = (int) $currentPeriod['id'];
-            $progress = $itemModel->groupProgressSnapshot($periodId, $filters);
             $db = \App\Core\Database::connection();
             $stmtPost = $db->prepare("SELECT s.*, s.item_code AS code, s.item_name AS name, g.name AS group_name,
                                              s.expected_qty, s.counted_qty, s.audited_qty, s.difference, s.count_status, s.audit_status
@@ -117,10 +117,6 @@ class AuditController extends Controller
         ]);
     }
 
-    /**
-     * Auditor melaporkan hasil audit sebuah batch ke Admin STO.
-     * Item dalam batch naik ke count_status = 'audited' (menunggu konfirmasi).
-     */
     public function report(array $params): string
     {
         $this->authorize('audit_data');
@@ -201,8 +197,9 @@ class AuditController extends Controller
         ]);
     }
 
-    public function submit(array $params): string
+    public function submit(array $params)
     {
+        $isAjax = Request::isAjax();
         $this->authorize('audit_data');
         $this->verifyCsrf();
         $this->guardOpenPeriod("/audit");
@@ -216,6 +213,8 @@ class AuditController extends Controller
         $this->ensureGroupAccess($item['group_id']);
 
         if (! in_array((string) $item['count_status'], [Item::COUNT_SUBMITTED, Item::COUNT_POSTED], true)) {
+            if ($isAjax) return $this->json(['success' => false, 'message' => 'Data belum diposting oleh observer, belum bisa diaudit.'], 422);
+            if ($isAjax) return $this->json(['success' => false, 'message' => 'Data belum diposting oleh observer, belum bisa diaudit.'], 422);
             return $this->redirectWith('/audit', 'error', 'Data belum diposting oleh observer, belum bisa diaudit.');
         }
 
@@ -226,7 +225,7 @@ class AuditController extends Controller
         $isMatch = $auditedQty === $counted;
 
         // Tentukan keanggotaan sampel sebelum mencatat audit baru (konsisten
-        // dengan rekomendasi: basis item terposting, hitung item unik).
+        // dengan rekomendasi: basis item terposting, hitung item unik yang sudah diaudit).
         $base = $itemModel->auditBaseForGroup((int) $item['group_id']);
         $needed = $base['total'] > 0
             ? max(1, (int) ceil($base['total'] * (int) config('app.audit.min_percent', 10) / 100))
@@ -278,8 +277,9 @@ class AuditController extends Controller
                 (int) $item['group_id']
             );
             (new ActivityLog())->record('audit', 'item', $id, 'Audit sesuai ' . $item['code'], (int) $item['group_id']);
-
-            return $this->redirectWith('/audit', 'success', 'Audit ' . $item['code'] . ' selesai: sesuai.');
+            $msg = 'Audit ' . $item['code'] . ' selesai: sesuai.';
+            if ($isAjax) return $this->json(['success' => true, 'is_match' => true, 'message' => $msg, 'item_id' => $id, 'audit_status' => Item::AUDIT_AUDITED]);
+            return $this->redirectWith('/audit', 'success', $msg);
         }
 
         // Discrepancy: auto-open the record so the observer can search for it.
@@ -328,8 +328,9 @@ class AuditController extends Controller
             (int) $item['group_id']
         );
         (new ActivityLog())->record('audit', 'item', $id, 'Audit selisih ' . $item['code'] . ' (' . $difference . ')', (int) $item['group_id']);
-
-        return $this->redirectWith('/audit', 'warning', 'Selisih ditemukan pada ' . $item['code'] . '. Observer telah dinotifikasi untuk mencari.');
+        $msg = 'Selisih ditemukan pada ' . $item['code'] . '. Observer telah dinotifikasi untuk mencari.';
+        if ($isAjax) return $this->json(['success' => true, 'is_match' => false, 'message' => $msg, 'item_id' => $id, 'audit_status' => Item::AUDIT_DISCREPANCY]);
+        return $this->redirectWith('/audit', 'warning', $msg);
     }
 
     /** Nilai distinct untuk popup filter kolom Riwayat Audit (JSON). */
@@ -362,5 +363,170 @@ class AuditController extends Controller
             'groups'  => (new \App\Models\Group())->forActiveUser(),
         ]);
     }
+
+    /**
+     * Return partial HTML for audit tabs (AJAX)
+     */
+    public function partial(array $params): string
+    {
+        $this->authorize('audit_data');
+
+        $tab = (string)($params['tab'] ?? $_GET['tab'] ?? 'sample');
+        if (! in_array($tab, ['sample', 'posted', 'recheck'], true)) {
+            $tab = 'sample';
+        }
+
+        $itemModel = new Item();
+        $filters = $itemModel->normaliseFilters($_GET);
+        $page = max(1, Request::int('page', 1));
+        $perPage = list_per_page((int) config('app.per_page', 15));
+        $minPercent = (int) config('app.audit.min_percent', 10);
+
+        $currentPeriod = \App\Models\BookPeriod::current();
+        $isReadOnly = $currentPeriod !== null && (($currentPeriod['status'] ?? 'open') === 'closed' || ! empty($currentPeriod['is_archive_view']));
+
+        if ($isReadOnly && $currentPeriod !== null) {
+            $periodId = (int) $currentPeriod['id'];
+            $db = \App\Core\Database::connection();
+            $stmtPost = $db->prepare("SELECT s.*, s.item_code AS code, s.item_name AS name, g.name AS group_name,
+                                             s.expected_qty, s.counted_qty, s.audited_qty, s.difference, s.count_status, s.audit_status
+                                      FROM period_snapshots s
+                                      JOIN `groups` g ON g.id = s.group_id
+                                      WHERE s.period_id = ? AND s.count_status IN ('posted', 'submitted', 'audited', 'reconciled')
+                                      ORDER BY g.name ASC, s.item_code ASC LIMIT 1000");
+            $stmtPost->execute([$periodId]);
+            $postRows = $stmtPost->fetchAll(\PDO::FETCH_ASSOC);
+
+            $stmtRec = $db->prepare("SELECT s.*, s.item_code AS code, s.item_name AS name, g.name AS group_name,
+                                            s.expected_qty, s.counted_qty, s.audited_qty, s.difference, s.count_status, s.audit_status
+                                     FROM period_snapshots s
+                                     JOIN `groups` g ON g.id = s.group_id
+                                     WHERE s.period_id = ? AND s.count_status IN ('posted', 'submitted')
+                                     ORDER BY g.name ASC, s.item_code ASC LIMIT 1000");
+            $stmtRec->execute([$periodId]);
+            $recRows = $stmtRec->fetchAll(\PDO::FETCH_ASSOC);
+
+            $stmtRech = $db->prepare("SELECT s.*, s.item_code AS code, s.item_name AS name, g.name AS group_name,
+                                             s.expected_qty, s.counted_qty, s.audited_qty, s.difference, s.count_status, s.audit_status
+                                      FROM period_snapshots s
+                                      JOIN `groups` g ON g.id = s.group_id
+                                      WHERE s.period_id = ? AND (s.audit_status = 'recount' OR s.count_status = 'recount')
+                                      ORDER BY g.name ASC, s.item_code ASC LIMIT 1000");
+            $stmtRech->execute([$periodId]);
+            $rechRows = $stmtRech->fetchAll(\PDO::FETCH_ASSOC);
+
+            $postedAll = ['items' => $postRows, 'total' => count($postRows), 'page' => 1, 'per_page' => 1000, 'last_page' => 1];
+            $recommendation = $recRows;
+            $recheck = ['items' => $rechRows, 'total' => count($rechRows), 'page' => 1, 'per_page' => 1000, 'last_page' => 1];
+            $queue = ['items' => [], 'total' => 0, 'page' => 1, 'per_page' => 15, 'last_page' => 1];
+        } else {
+            $recommendation = $itemModel->auditRecommendation($minPercent);
+            $postedAll = $itemModel->postedAll($filters, $page, $perPage);
+            $recheck = $itemModel->recheckItems($filters, $page, $perPage);
+        }
+
+        $progress = array_map(static function (array $row) use ($minPercent): array {
+            $row['needed'] = (int) $row['total'] > 0
+                ? max(1, (int) ceil(((int) $row['total']) * $minPercent / 100))
+                : 0;
+            return $row;
+        }, $itemModel->groupProgress($filters));
+
+        $queue = $itemModel->auditQueue($filters, $page, $perPage);
+
+        if ($tab === 'sample') {
+            $count = count($recommendation);
+            $view = 'audit/partials/_sample-table';
+        } elseif ($tab === 'posted') {
+            $count = $postedAll['total'];
+            $view = 'audit/partials/_posted-table';
+        } elseif ($tab === 'recheck') {
+            $count = $recheck['total'];
+            $view = 'audit/partials/_recheck-table';
+        } else {
+            return '';
+        }
+
+        // Variables required by partial views (matching index.php view scope)
+        $__at = $tab;
+        $__recCount = count($recommendation);
+        $__postCount = (int) $postedAll['total'];
+        $__rechCount = (int) $recheck['total'];
+        $__qdiff = static function ($expected, $counted): ?int {
+            if ($expected === null || $counted === null) return null;
+            return (int) $counted - (int) $expected;
+        };
+        $__qcls = static function (?int $d): string {
+            return $d === null ? '' : ($d === 0 ? 'is-zero' : ($d > 0 ? 'is-pos' : 'is-neg'));
+        };
+        $__qtxt = static function (?int $d): string {
+            return $d === null ? '—' : (($d > 0 ? '+' : '') . $d);
+        };
+        $__xrdItem = static function (array $it, bool $recon = false): string {
+            $d = ($it['expected_qty'] ?? null) !== null && ($it['counted_qty'] ?? null) !== null
+                ? (int) $it['counted_qty'] - (int) $it['expected_qty'] : null;
+            return json_encode(['id' => (int) $it['id'], 'code' => $it['code'] ?? '', 'name' => $it['name'] ?? '', 'group' => $it['group_name'] ?? '', 'expected' => $it['expected_qty'] ?? null, 'counted' => $recon ? ($it['recon_counted'] ?? null) : ($it['counted_qty'] ?? null), 'diff' => $d, 'audit_status' => $it['audit_status'] ?? 'pending'], JSON_UNESCAPED_UNICODE);
+        };
+        $__xrdGroup = static function (array $row, int $audited, int $needed, int $pct, bool $ok, int $minPercent): string {
+            return json_encode(['id' => (int) $row['id'], 'name' => $row['name'] ?? '', 'code' => $row['code'] ?? '', 'total' => (int) $row['total'], 'posted' => (int) $row['posted'], 'audited' => $audited, 'needed' => $needed, 'pct' => $pct, 'ok' => $ok, 'min_percent' => $minPercent], JSON_UNESCAPED_UNICODE);
+        };
+        $cfCol = $filters['col'] ?? [];
+        $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" class="xf-btn' . (! empty($cfCol[$k]) ? ' is-active' : '') . '" data-xf="' . $k . '" aria-label="' . e(__('Filter kolom :l', ['l' => __($lbl)])) . '" aria-haspopup="dialog" title="Filter">' . icon('filter') . '</button>';
+        $groups = (new \App\Models\Group())->forActiveUser();
+
+        ob_start();
+        require __DIR__ . '/../Views/' . $view . '.php';
+        return ob_get_clean();
+    }
+
+    /**
+     * Return partial HTML for coverage table (AJAX)
+     */
+    public function coveragePartial(): string
+    {
+        $this->authorize('audit_data');
+
+        $itemModel = new Item();
+        $filters = $itemModel->normaliseFilters($_GET);
+        $minPercent = (int) config('app.audit.min_percent', 10);
+        $progress = $itemModel->groupProgress($filters);
+        $progress = array_map(static function (array $row) use ($minPercent): array {
+            $row['needed'] = (int) $row['total'] > 0
+                ? max(1, (int) ceil(((int) $row['total']) * $minPercent / 100))
+                : 0;
+            return $row;
+        }, $progress);
+
+        $covQ = trim((string)($_GET['cov_q'] ?? ''));
+        $covF = (string)($_GET['cov_f'] ?? 'all');
+
+        $filteredProgress = $progress;
+        if ($covQ !== '' || $covF !== 'all') {
+            $filteredProgress = array_filter($progress, function($r) use ($covQ, $covF, $minPercent) {
+                $matchQ = ($covQ === '' || stripos((string)$r['name'], $covQ) !== false || stripos((string)$r['code'], $covQ) !== false);
+                $needed = (int)$r['needed'];
+                $audited = (int)$r['audited'];
+                $ok = ($needed > 0 && $audited >= $needed);
+                $matchF = true;
+                if ($covF === 'ok') $matchF = $ok;
+                elseif ($covF === 'below') $matchF = !$ok;
+                return $matchQ && $matchF;
+            });
+        }
+
+        $covPage = max(1, (int) ($_GET['cov_page'] ?? 1));
+        $covPer = 10;
+        $covTotal = count($filteredProgress);
+        $covLast = max(1, (int) ceil($covTotal / $covPer));
+        $covOffset = ($covPage - 1) * $covPer;
+        $covRows = array_slice($filteredProgress, $covOffset, $covPer);
+
+        $__xrdGroup = static function (array $row, int $audited, int $needed, int $pct, bool $ok, int $minPercent): string {
+            return json_encode(['id' => (int) $row['id'], 'name' => $row['name'] ?? '', 'code' => $row['code'] ?? '', 'total' => (int) $row['total'], 'posted' => (int) $row['posted'], 'audited' => $audited, 'needed' => $needed, 'pct' => $pct, 'ok' => $ok, 'min_percent' => $minPercent], JSON_UNESCAPED_UNICODE);
+        };
+
+        ob_start();
+        require __DIR__ . '/../Views/audit/partials/_coverage-table.php';
+        return ob_get_clean();
+    }
 }
-/* I18N5-CTRL */

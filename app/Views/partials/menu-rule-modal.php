@@ -14,64 +14,64 @@ $__user = Auth::user();
 $__userId = (int) ($__user['id'] ?? 0);
 $__userRole = (string) ($__user['role'] ?? 'observer');
 ?>
-<div class="sf-modal-backdrop" id="sf-menu-rule-modal" role="dialog" aria-modal="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:10600;align-items:center;justify-content:center;padding:1rem;">
-    <div class="sf-modal" style="width:100%;max-width:640px;background:var(--surface,#ffffff);border:1px solid var(--border,#e2e8f0);border-radius:var(--sf-radius-card, 8px);box-shadow:0 10px 24px rgba(31,41,51,.14);border:1px solid var(--sf-flat-border);overflow:hidden;animation:sfModalIn .2s ease;display:flex;flex-direction:column;max-height:calc(100vh - 2.5rem);">
+<div class="sf-modal-backdrop" id="sf-menu-rule-modal" role="dialog" aria-modal="true">
+    <div class="sf-modal">
         <!-- Header -->
-        <div class="sf-modal-head" style="display:flex;align-items:center;justify-content:space-between;padding:1.15rem 1.35rem;border-bottom:1px solid var(--border,#e2e8f0);background:var(--surface-2,#f8fafc);flex-shrink:0;">
-            <div style="display:flex;align-items:center;gap:.75rem;">
-                <div style="width:38px;height:38px;border-radius:10px;background:rgba(240,180,41,0.16);color:var(--brand-ink,#7c2d12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <div class="sf-modal-head">
+            <div>
+                <div>
                     <?= icon('shield-check') ?>
                 </div>
                 <div>
-                    <h3 style="margin:0;font-size:1.1rem;font-weight:700;color:var(--text,#0f172a);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                    <h3>
                         <span>Rule &amp; Akses: <strong id="mrm-menu-title"><?= e($__activeMenuName) ?></strong></span>
-                        <code id="mrm-menu-badge" style="font-size:.75rem;padding:.15rem .45rem;border-radius:6px;background:rgba(240,180,41,0.15);color:var(--brand-ink,#7c2d12);font-weight:600;font-family:var(--font-mono, monospace);"><?= e($__activeMenuKey) ?></code>
+                        <code id="mrm-menu-badge"><?= e($__activeMenuKey) ?></code>
                     </h3>
-                    <p style="margin:0;font-size:.8rem;color:var(--text-muted,#64748b);">
+                    <p>
                         Aturan tombol aksi &amp; batasan kolom tabel dikelola berdasarkan peran (Role).
                     </p>
                 </div>
             </div>
-            <button type="button" class="sf-modal-x" id="mrm-btn-close" aria-label="<?= __('Tutup') ?>" style="background:transparent;border:0;font-size:1.5rem;line-height:1;color:var(--text-muted);cursor:pointer;padding:.25rem .5rem;border-radius:6px;">&times;</button>
+            <button type="button" class="sf-modal-x" id="mrm-btn-close" aria-label="<?= __('Tutup') ?>">&times;</button>
         </div>
 
         <!-- Body -->
-        <div class="sf-modal-body" style="padding:1.25rem;display:flex;flex-direction:column;gap:1.15rem;background:var(--surface,#ffffff);overflow-y:auto;flex:1 1 auto;">
+        <div class="sf-modal-body">
             <?php if ($__isPowerAdmin): ?>
                 <!-- Mode PowerAdmin: Selector Role -->
-                <div style="background:var(--surface-2,#f8fafc);border:1px solid var(--border,#e2e8f0);border-radius:12px;padding:.85rem;display:flex;flex-direction:column;gap:.65rem;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
-                        <span style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted,#64748b);display:flex;align-items:center;gap:.35rem;">
+                <div>
+                    <div>
+                        <span>
                             <?= icon('users') ?> Pilih Peran (Role) untuk Diatur:
                         </span>
-                        <span class="badge" style="font-size:.72rem;background:rgba(16,185,129,0.12);color:#059669;padding:.2rem .55rem;border-radius:12px;font-weight:600;">Berlaku untuk Semua User Role Ini</span>
+                        <span class="badge">Berlaku untuk Semua User Role Ini</span>
                     </div>
-                    <div class="mrm-role-tabs" style="display:flex;gap:.4rem;flex-wrap:wrap;" role="tablist">
-                        <button type="button" class="mrm-role-tab is-active" data-role="observer" style="padding:.45rem .85rem;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s ease;">
+                    <div class="mrm-role-tabs" role="tablist">
+                        <button type="button" class="mrm-role-tab is-active" data-role="observer">
                             Observer (Petugas)
                         </button>
-                        <button type="button" class="mrm-role-tab" data-role="audit" style="padding:.45rem .85rem;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s ease;">
+                        <button type="button" class="mrm-role-tab" data-role="audit">
                             Auditor
                         </button>
-                        <button type="button" class="mrm-role-tab" data-role="adminsto" style="padding:.45rem .85rem;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s ease;">
+                        <button type="button" class="mrm-role-tab" data-role="adminsto">
                             Admin STO
                         </button>
-                        <button type="button" class="mrm-role-tab" data-role="poweradmin" style="padding:.45rem .85rem;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s ease;">
+                        <button type="button" class="mrm-role-tab" data-role="poweradmin">
                             Power Admin
                         </button>
                     </div>
                 </div>
             <?php else: ?>
                 <!-- Mode Regular User: Info Card -->
-                <div style="background:var(--surface-2,#f8fafc);border:1px solid var(--border,#e2e8f0);border-radius:12px;padding:.85rem;display:flex;align-items:center;gap:.75rem;">
-                    <div style="width:36px;height:36px;border-radius:8px;background:rgba(59,130,246,0.15);color:#2563eb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <div>
+                    <div>
                         <?= icon('user') ?>
                     </div>
                     <div>
-                        <div style="font-size:.875rem;font-weight:700;color:var(--text,#0f172a);">
+                        <div>
                             <?= e($__user['name'] ?? 'Pengguna') ?> (<?= e(role_label($__userRole)) ?>)
                         </div>
-                        <div style="font-size:.78rem;color:var(--text-muted,#64748b);">
+                        <div>
                             Berikut adalah hak akses dan batasan fitur peran <strong><?= e(role_label($__userRole)) ?></strong> pada menu <strong><?= e($__activeMenuName) ?></strong>:
                         </div>
                     </div>
@@ -79,30 +79,30 @@ $__userRole = (string) ($__user['role'] ?? 'observer');
             <?php endif; ?>
 
             <!-- Loading Spinner State -->
-            <div id="mrm-loading" style="display:none;text-align:center;padding:2rem;">
-                <div style="display:inline-block;width:28px;height:28px;border:3px solid rgba(240,180,41,0.3);border-radius:50%;border-top-color:var(--brand-500,#f0b429);animation:spin 1s linear infinite;"></div>
-                <div style="font-size:.85rem;color:var(--text-muted);margin-top:.6rem;">Memuat aturan peran...</div>
+            <div id="mrm-loading">
+                <div></div>
+                <div>Memuat aturan peran...</div>
             </div>
 
             <!-- Content Area -->
-            <div id="mrm-content" style="display:flex;flex-direction:column;gap:1.15rem;">
+            <div id="mrm-content">
                 <!-- Section 1: Hak Aksi Tombol -->
                 <div>
-                    <label style="font-size:.85rem;font-weight:700;color:var(--text,#0f172a);display:block;margin-bottom:.55rem;">
+                    <label>
                         Hak Akses Tombol &amp; Tindakan Menu:
                     </label>
-                    <div class="mrm-action-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:.65rem;">
+                    <div class="mrm-action-grid">
                         <!-- 1. LIHAT MENU -->
-                        <div class="mrm-tile" data-action="can_view" style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.75rem .85rem;border-radius:10px;background:var(--surface,#ffffff);border:1.5px solid var(--border,#e2e8f0);transition:all .15s ease;">
-                            <div style="display:flex;align-items:center;gap:.6rem;">
-                                <span style="color:var(--brand-500,#f0b429);display:flex;align-items:center;"><?= icon('eye') ?></span>
+                        <div class="mrm-tile" data-action="can_view">
+                            <div>
+                                <span><?= icon('eye') ?></span>
                                 <div>
-                                    <div style="font-size:.85rem;font-weight:600;color:var(--text,#0f172a);">Lihat &amp; Buka Menu</div>
-                                    <div style="font-size:.72rem;color:var(--text-muted,#64748b);">Tampil di navigasi &amp; rute</div>
+                                    <div>Lihat &amp; Buka Menu</div>
+                                    <div>Tampil di navigasi &amp; rute</div>
                                 </div>
                             </div>
                             <?php if ($__isPowerAdmin): ?>
-                                <label class="sf-switch" style="margin:0;">
+                                <label class="sf-switch">
                                     <input type="checkbox" id="mrm-act-view" name="can_view" value="1">
                                     <span class="sf-switch-slider"></span>
                                 </label>
@@ -112,16 +112,16 @@ $__userRole = (string) ($__user['role'] ?? 'observer');
                         </div>
 
                         <!-- 2. TAMBAH DATA -->
-                        <div class="mrm-tile" data-action="can_add" style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.75rem .85rem;border-radius:10px;background:var(--surface,#ffffff);border:1.5px solid var(--border,#e2e8f0);transition:all .15s ease;">
-                            <div style="display:flex;align-items:center;gap:.6rem;">
-                                <span style="color:#059669;display:flex;align-items:center;"><?= icon('plus') ?></span>
+                        <div class="mrm-tile" data-action="can_add">
+                            <div>
+                                <span><?= icon('plus') ?></span>
                                 <div>
-                                    <div style="font-size:.85rem;font-weight:600;color:var(--text,#0f172a);">Tambah Data Baru</div>
-                                    <div style="font-size:.72rem;color:var(--text-muted,#64748b);">Tombol tambah / input</div>
+                                    <div>Tambah Data Baru</div>
+                                    <div>Tombol tambah / input</div>
                                 </div>
                             </div>
                             <?php if ($__isPowerAdmin): ?>
-                                <label class="sf-switch" style="margin:0;">
+                                <label class="sf-switch">
                                     <input type="checkbox" id="mrm-act-add" name="can_add" value="1">
                                     <span class="sf-switch-slider"></span>
                                 </label>
@@ -131,16 +131,16 @@ $__userRole = (string) ($__user['role'] ?? 'observer');
                         </div>
 
                         <!-- 3. EDIT DATA -->
-                        <div class="mrm-tile" data-action="can_edit" style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.75rem .85rem;border-radius:10px;background:var(--surface,#ffffff);border:1.5px solid var(--border,#e2e8f0);transition:all .15s ease;">
-                            <div style="display:flex;align-items:center;gap:.6rem;">
-                                <span style="color:#2563eb;display:flex;align-items:center;"><?= icon('edit') ?></span>
+                        <div class="mrm-tile" data-action="can_edit">
+                            <div>
+                                <span><?= icon('edit') ?></span>
                                 <div>
-                                    <div style="font-size:.85rem;font-weight:600;color:var(--text,#0f172a);">Edit &amp; Ubah Data</div>
-                                    <div style="font-size:.72rem;color:var(--text-muted,#64748b);">Tombol ubah / revisi</div>
+                                    <div>Edit &amp; Ubah Data</div>
+                                    <div>Tombol ubah / revisi</div>
                                 </div>
                             </div>
                             <?php if ($__isPowerAdmin): ?>
-                                <label class="sf-switch" style="margin:0;">
+                                <label class="sf-switch">
                                     <input type="checkbox" id="mrm-act-edit" name="can_edit" value="1">
                                     <span class="sf-switch-slider"></span>
                                 </label>
@@ -150,16 +150,16 @@ $__userRole = (string) ($__user['role'] ?? 'observer');
                         </div>
 
                         <!-- 4. HAPUS DATA -->
-                        <div class="mrm-tile" data-action="can_delete" style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.75rem .85rem;border-radius:10px;background:var(--surface,#ffffff);border:1.5px solid var(--border,#e2e8f0);transition:all .15s ease;">
-                            <div style="display:flex;align-items:center;gap:.6rem;">
-                                <span style="color:#dc2626;display:flex;align-items:center;"><?= icon('trash') ?></span>
+                        <div class="mrm-tile" data-action="can_delete">
+                            <div>
+                                <span><?= icon('trash') ?></span>
                                 <div>
-                                    <div style="font-size:.85rem;font-weight:600;color:var(--text,#0f172a);">Hapus Data</div>
-                                    <div style="font-size:.72rem;color:var(--text-muted,#64748b);">Tombol hapus baris / massal</div>
+                                    <div>Hapus Data</div>
+                                    <div>Tombol hapus baris / massal</div>
                                 </div>
                             </div>
                             <?php if ($__isPowerAdmin): ?>
-                                <label class="sf-switch" style="margin:0;">
+                                <label class="sf-switch">
                                     <input type="checkbox" id="mrm-act-delete" name="can_delete" value="1">
                                     <span class="sf-switch-slider"></span>
                                 </label>
@@ -169,16 +169,16 @@ $__userRole = (string) ($__user['role'] ?? 'observer');
                         </div>
 
                         <!-- 5. POSTING DATA -->
-                        <div class="mrm-tile" data-action="can_post" style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.75rem .85rem;border-radius:10px;background:var(--surface,#ffffff);border:1.5px solid var(--border,#e2e8f0);transition:all .15s ease;">
-                            <div style="display:flex;align-items:center;gap:.6rem;">
-                                <span style="color:#059669;display:flex;align-items:center;"><?= icon('upload') ?></span>
+                        <div class="mrm-tile" data-action="can_post">
+                            <div>
+                                <span><?= icon('upload') ?></span>
                                 <div>
-                                    <div style="font-size:.85rem;font-weight:600;color:var(--text,#0f172a);">Posting Hasil Hitung</div>
-                                    <div style="font-size:.72rem;color:var(--text-muted,#64748b);">Tombol posting / submit STO</div>
+                                    <div>Posting Hasil Hitung</div>
+                                    <div>Tombol posting / submit STO</div>
                                 </div>
                             </div>
                             <?php if ($__isPowerAdmin): ?>
-                                <label class="sf-switch" style="margin:0;">
+                                <label class="sf-switch">
                                     <input type="checkbox" id="mrm-act-post" name="can_post" value="1">
                                     <span class="sf-switch-slider"></span>
                                 </label>
@@ -188,16 +188,16 @@ $__userRole = (string) ($__user['role'] ?? 'observer');
                         </div>
 
                         <!-- 6. PIC POSTING -->
-                        <div class="mrm-tile" data-action="can_pic_post" style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.75rem .85rem;border-radius:10px;background:var(--surface,#ffffff);border:1.5px solid var(--border,#e2e8f0);transition:all .15s ease;">
-                            <div style="display:flex;align-items:center;gap:.6rem;">
-                                <span style="color:#d97706;display:flex;align-items:center;"><?= icon('shield') ?></span>
+                        <div class="mrm-tile" data-action="can_pic_post">
+                            <div>
+                                <span><?= icon('shield') ?></span>
                                 <div>
-                                    <div style="font-size:.85rem;font-weight:600;color:var(--text,#0f172a);">PIC Posting Khusus</div>
-                                    <div style="font-size:.72rem;color:var(--text-muted,#64748b);">Posting delegasi PIC group</div>
+                                    <div>PIC Posting Khusus</div>
+                                    <div>Posting delegasi PIC group</div>
                                 </div>
                             </div>
                             <?php if ($__isPowerAdmin): ?>
-                                <label class="sf-switch" style="margin:0;">
+                                <label class="sf-switch">
                                     <input type="checkbox" id="mrm-act-pic-post" name="can_pic_post" value="1">
                                     <span class="sf-switch-slider"></span>
                                 </label>
@@ -209,16 +209,16 @@ $__userRole = (string) ($__user['role'] ?? 'observer');
                 </div>
 
                 <!-- Section 2: Batasan Kolom Tabel (Hanya tampil jika menu memiliki kolom yang dapat dibatasi) -->
-                <div id="mrm-columns-section" style="display:none;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem;">
-                        <label style="font-size:.85rem;font-weight:700;color:var(--text,#0f172a);margin:0;">
+                <div id="mrm-columns-section">
+                    <div>
+                        <label>
                             Batasan Kolom Tabel:
                         </label>
-                        <span style="font-size:.75rem;color:var(--text-muted,#64748b);">
+                        <span>
                             <?= $__isPowerAdmin ? 'Klik pill untuk menyembunyikan/menampilkan kolom' : 'Status kolom terlihat/tersembunyi' ?>
                         </span>
                     </div>
-                    <div id="mrm-columns-container" style="display:flex;flex-wrap:wrap;gap:.4rem;padding:.75rem;border-radius:10px;background:var(--surface-2,#f8fafc);border:1px solid var(--border,#e2e8f0);">
+                    <div id="mrm-columns-container">
                         <!-- Pills kolom akan di-generate via JavaScript -->
                     </div>
                 </div>
@@ -226,25 +226,25 @@ $__userRole = (string) ($__user['role'] ?? 'observer');
         </div>
 
         <!-- Footer -->
-        <div class="sf-modal-foot" style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.35rem;border-top:1px solid var(--border,#e2e8f0);background:var(--surface-2,#f8fafc);flex-shrink:0;flex-wrap:wrap;gap:.65rem;">
-            <div style="display:flex;align-items:center;gap:.75rem;">
+        <div class="sf-modal-foot">
+            <div>
                 <?php if ($__isPowerAdmin): ?>
-                    <a href="<?= url('user-rules') ?>" style="font-size:.8rem;color:var(--brand-ink,#7c2d12);font-weight:600;display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;">
+                    <a href="<?= url('user-rules') ?>">
                         <?= icon('settings') ?> Kelola Matriks Semua Role &nearr;
                     </a>
                 <?php else: ?>
-                    <span style="font-size:.78rem;color:var(--text-muted,#64748b);">
+                    <span>
                         Hubungi Power Admin jika memerlukan hak akses tambahan.
                     </span>
                 <?php endif; ?>
             </div>
 
-            <div style="display:flex;align-items:center;gap:.65rem;">
-                <button type="button" class="btn btn-outline" id="mrm-btn-cancel" style="min-height:38px;padding:.45rem .95rem;font-size:.85rem;font-weight:600;">
+            <div>
+                <button type="button" class="btn btn-outline" id="mrm-btn-cancel">
                     Tutup
                 </button>
                 <?php if ($__isPowerAdmin): ?>
-                    <button type="button" class="btn btn-primary" id="mrm-btn-save" style="min-height:38px;padding:.45rem 1.15rem;font-size:.85rem;font-weight:700;display:inline-flex;align-items:center;gap:.45rem;cursor:pointer;">
+                    <button type="button" class="btn btn-primary" id="mrm-btn-save">
                         <?= icon('check') ?>
                         <span id="mrm-btn-save-text">Simpan Rule Role</span>
                     </button>
@@ -324,15 +324,15 @@ $__userRole = (string) ($__user['role'] ?? 'observer');
     user-select: none;
 }
 .mrm-tile:hover {
-    border-color: var(--brand-500, #f0b429) !important;
-    background: var(--surface-2, #f8fafc) !important;
+    border-color: var(--brand-500, #f0b429) ;
+    background: var(--surface-2, #f8fafc) ;
 }
 
 .mrm-role-tab.is-active {
-    background: #2563eb !important;
-    color: #ffffff !important;
-    border-color: #1d4ed8 !important;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3) !important;
+    background: #2563eb ;
+    color: #ffffff ;
+    border-color: #1d4ed8 ;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3) ;
 }
 .mrm-col-pill {
     display: inline-flex;
@@ -390,18 +390,18 @@ $__userRole = (string) ($__user['role'] ?? 'observer');
     color: #dc2626;
 }
 [data-theme="dark"] .mrm-tile {
-    background: #1e293b !important;
-    border-color: #334155 !important;
+    background: #1e293b ;
+    border-color: #334155 ;
 }
 [data-theme="dark"] .mrm-role-tab {
-    background: #1e293b !important;
-    border-color: #334155 !important;
-    color: #f8fafc !important;
+    background: #1e293b ;
+    border-color: #334155 ;
+    color: #f8fafc ;
 }
 [data-theme="dark"] .mrm-role-tab.is-active {
-    background: #2563eb !important;
-    color: #ffffff !important;
-    border-color: #1d4ed8 !important;
+    background: #2563eb ;
+    color: #ffffff ;
+    border-color: #1d4ed8 ;
 }
 @keyframes spin {
     to { transform: rotate(360deg); }

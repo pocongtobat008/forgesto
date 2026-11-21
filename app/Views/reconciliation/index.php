@@ -127,7 +127,7 @@ $isAdminUser     = in_array(\App\Core\Auth::role(), ['poweradmin', 'adminsto'], 
 <!-- ====================================================================== -->
 <div class="kpi-grid">
     <?php $netNeg = $canSeeStockQty && (float) $totals['net_diff_amount'] < 0; $netPos = $canSeeStockQty && (float) $totals['net_diff_amount'] > 0; ?>
-    <div class="stat is-brand" style="--i:0">
+    <div class="stat is-brand">
         <div class="stat-icon"><?= icon('chart') ?></div>
         <span class="stat-label"><?= __('Net Selisih Nilai') ?></span>
         <div class="stat-value kpi-amt <?= $netNeg ? 'is-neg' : ($netPos ? 'is-pos' : '') ?>" title="<?= $canSeeStockQty ? e(format_rupiah((float) $totals['net_diff_amount'], true)) : '***' ?>">
@@ -136,21 +136,21 @@ $isAdminUser     = in_array(\App\Core\Auth::role(), ['poweradmin', 'adminsto'], 
         <div class="stat-meta"><?php if ($canSeeStockQty): ?>Selisih Qty: <strong class="mono"><?= (int) $totals['total_diff_qty'] > 0 ? '+' : '' ?><?= (int) $totals['total_diff_qty'] ?> pcs</strong><?php else: ?>&nbsp;<?php endif; ?></div>
     </div>
 
-    <div class="stat is-success" style="--i:1">
+    <div class="stat is-success">
         <div class="stat-icon"><?= icon('trending-up') ?></div>
         <span class="stat-label"><?= __('Surplus / Plus (+)') ?></span>
         <div class="stat-value kpi-amt" title="<?= $canSeeStockQty ? e(format_rupiah((float) $totals['total_plus_amount'], true)) : '***' ?>"><?= $canSeeStockQty ? format_rupiah_compact((float) $totals['total_plus_amount'], true) : '***' ?></div>
         <div class="stat-meta"><?= (int) $totals['plus_items'] ?> item dengan fisik lebih dari stok buku</div>
     </div>
 
-    <div class="stat is-danger" style="--i:2">
+    <div class="stat is-danger">
         <div class="stat-icon"><?= icon('trending-down') ?></div>
         <span class="stat-label"><?= __('Defisit / Minus (-)') ?></span>
         <div class="stat-value kpi-amt" title="<?= $canSeeStockQty ? e(format_rupiah((float) $totals['total_minus_amount'], true)) : '***' ?>"><?= $canSeeStockQty ? format_rupiah_compact((float) $totals['total_minus_amount'], true) : '***' ?></div>
         <div class="stat-meta"><?= (int) $totals['minus_items'] ?> item dengan fisik kurang dari stok buku</div>
     </div>
 
-    <div class="stat is-info" style="--i:3">
+    <div class="stat is-info">
         <div class="stat-icon"><?= icon('check-circle') ?></div>
         <span class="stat-label"><?= __('Kesesuaian Stok') ?></span>
         <div class="stat-value"><?= (int) $totals['total_items'] > 0 ? round(((int) $totals['match_items'] / (int) $totals['total_items']) * 100, 1) : 0 ?>%</div>
@@ -181,12 +181,12 @@ foreach (($rows['items'] ?? []) as $mr) {
 asort($matGroups);
 ?>
 <div class="card mb-lg sf-materiality" id="sf-materiality">
-    <div class="flex flex-wrap gap-md items-center justify-between" style="margin-bottom:1rem;">
+    <div class="flex flex-wrap gap-md items-center justify-between">
         <div>
-            <h2 style="font-size:1.05rem;font-weight:600;margin:0;"><?= icon('spark') ?> Analisis Materialitas</h2>
-            <p class="text-xs muted mt-1" style="margin-bottom:0;">Geser ambang nilai untuk melihat berapa item yang benar-benar material. Item yang menanggung porsi terbesar selisih nilai.</p>
+            <h2><?= icon('spark') ?> Analisis Materialitas</h2>
+            <p class="text-xs muted mt-1">Geser ambang nilai untuk melihat berapa item yang benar-benar material. Item yang menanggung porsi terbesar selisih nilai.</p>
         </div>
-        <div class="flex items-center gap-sm" style="flex-wrap:wrap;">
+        <div class="flex items-center gap-sm">
             <span class="badge badge-brand"><?= __('Fokus nilai selisih') ?></span>
             <?php if ($isAdminUser): ?>
                 <button type="button" class="btn btn-outline btn-sm" id="sf-mat-send"
@@ -217,7 +217,7 @@ asort($matGroups);
                 <?php endif; ?>
                 <span class="text-xs uppercase font-bold tracking-wider muted"><?= __('Ambang materialitas') ?></span>
                 <div class="sf-mat-readout" id="sf-mat-readout"><?= format_rupiah($matDefault, true) ?></div>
-                <p class="text-xs muted" style="margin:.15rem 0 .2rem;">Geser untuk memfilter tabel di bawah. Item di atas ambang tetap tampil.</p>
+                <p class="text-xs muted">Geser untuk memfilter tabel di bawah. Item di atas ambang tetap tampil.</p>
                 <input type="range" class="sf-mat-slider" id="sf-mat-slider" min="0" max="100000000"
                        value="<?= (int) $matDefault ?>" data-default="<?= (int) $matDefault ?>"
                        aria-label="<?= __('Ambang materialitas selisih nilai') ?>">
@@ -229,7 +229,7 @@ asort($matGroups);
                 </div>
                 <div class="sf-mat-count" id="sf-mat-count"></div>
                 <div class="sf-mat-track"><span id="sf-mat-bar"></span></div>
-                <p class="text-xs muted" style="margin:.5rem 0 0;">Nilai selisih di atas ambang: <strong class="mono" id="sf-mat-value"><?= __('Rp 0') ?></strong></p>
+                <p class="text-xs muted">Nilai selisih di atas ambang: <strong class="mono" id="sf-mat-value"><?= __('Rp 0') ?></strong></p>
             </div>
             <div>
                 <span class="text-xs uppercase font-bold tracking-wider muted"><?= __('Kontributor teratas (Pareto)') ?></span>
@@ -242,7 +242,7 @@ asort($matGroups);
                  sf-mat.js sebelum submit. -->
             <form method="post" action="<?= url('reconciliation/bulk-recheck') ?>"
                   id="sf-mat-send-form" data-confirm="<?= e(__('Kirim semua item yang tampil di analisis materialitas ke petugas untuk dicek ulang? Status akan kembali ke Draft.')) ?>"
-                  style="display:none;">
+                 >
                 <?= csrf_field() ?>
                 <input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
                 <input type="hidden" name="bulk_scope" value="ids">
@@ -279,12 +279,12 @@ $stageTiles = [
 ];
 ?>
 <div class="card mb-lg" id="stage-card">
-    <div class="flex flex-wrap gap-md items-center justify-between" style="margin-bottom:1rem;">
+    <div class="flex flex-wrap gap-md items-center justify-between">
         <div>
-            <h2 style="font-size:1.05rem;font-weight:600;margin:0;"><?= icon('activity') ?> Alur &amp; Kemajuan Stock Take</h2>
-            <p class="text-xs muted mt-1" style="margin-bottom:0;">Klik salah satu tahapan untuk menyaring tabel di bawah. Alur: <strong><?= __('Belum Dihitung &rarr; Sudah Dihitung &rarr; Selesai') ?></strong>. Item dengan selisih masuk tahapan <em><?= __('Ada Selisih') ?></em> dulu untuk ditindaklanjuti.</p>
+            <h2><?= icon('activity') ?> Alur &amp; Kemajuan Stock Take</h2>
+            <p class="text-xs muted mt-1">Klik salah satu tahapan untuk menyaring tabel di bawah. Alur: <strong><?= __('Belum Dihitung &rarr; Sudah Dihitung &rarr; Selesai') ?></strong>. Item dengan selisih masuk tahapan <em><?= __('Ada Selisih') ?></em> dulu untuk ditindaklanjuti.</p>
         </div>
-        <div class="flex items-center gap-sm" style="flex-wrap:wrap;">
+        <div class="flex items-center gap-sm">
             <?php if ($curStage !== null): ?>
                 <a href="<?= url('reconciliation') . ($baseQuery ? '?' . http_build_query($baseQuery) : '') ?>" class="btn btn-outline btn-xs"><?= icon('x') ?> Hapus Filter Tahapan</a>
             <?php endif; ?>
@@ -301,11 +301,11 @@ $stageTiles = [
                     <span class="sf-stage-num mono"><?= $cnt ?></span>
                     <span class="sf-stage-label"><?= e($label) ?></span>
                     <span class="sf-stage-hint text-xs muted"><?= e($hint) ?></span>
-                    <span class="sf-stage-bar"><span style="width:<?= round($cnt / $ssTotal * 100, 1) ?>%"></span></span>
+                    <span class="sf-stage-bar"><span></span></span>
                 </a>
             <?php endforeach; ?>
         </div>
-        <p class="text-xs muted" style="margin:.75rem 0 0;">
+        <p class="text-xs muted">
             Total <strong><?= (int) $stageSummary['total'] ?></strong> item dipantau.
             Tahapan diambil dari status hitung &amp; status audit tiap item, jadi selalu ikut ter-update saat petugas menghitung atau audit.
         </p>
@@ -329,7 +329,7 @@ $stageTiles = [
                         <li><?= icon('clipboard-check') ?> <b><?= __('Petugas / Audit') ?></b>. Isi &amp; koreksi hasil hitung; perubahan masuk <em><?= __('Menunggu Verifikasi') ?></em>.</li>
                         <li><?= icon('shield-check') ?> <b><?= __('Admin STO / Power Admin') ?></b>. Lihat nilai penuh, verifikasi, dan bisa mengubah item <em><?= __('terkunci') ?></em>.</li>
                     </ul>
-                    <p class="text-xs muted" style="margin:.4rem 0 0;">Tombol yang tidak bisa Anda tekan biasanya karena item <b><?= __('terkunci') ?></b> atau statusnya sudah <b><?= __('Terverifikasi') ?></b>. Hubungi Admin STO bila perlu.</p>
+                    <p class="text-xs muted">Tombol yang tidak bisa Anda tekan biasanya karena item <b><?= __('terkunci') ?></b> atau statusnya sudah <b><?= __('Terverifikasi') ?></b>. Hubungi Admin STO bila perlu.</p>
                 </div>
             </div>
         </details>
@@ -356,30 +356,30 @@ foreach ($summaryGroups as $sg) {
 $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match');
 ?>
 <div class="card mb-lg" id="summary-card">
-    <div class="flex flex-wrap gap-md items-center justify-between" style="margin-bottom:1rem;">
+    <div class="flex flex-wrap gap-md items-center justify-between">
         <div>
-            <h2 style="font-size:1.05rem;font-weight:600;margin:0;"><?= icon('layers') ?> Summary Rekonsiliasi per Group</h2>
-            <p class="text-xs muted mt-1" style="margin-bottom:0;">Ringkasan kondisi selisih fisik vs sistem dan total nominal per group. <strong><?= __('Selalu total keseluruhan') ?></strong>, tidak ikut filter kolom tabel.</p>
+            <h2><?= icon('layers') ?> Summary Rekonsiliasi per Group</h2>
+            <p class="text-xs muted mt-1">Ringkasan kondisi selisih fisik vs sistem dan total nominal per group. <strong><?= __('Selalu total keseluruhan') ?></strong>, tidak ikut filter kolom tabel.</p>
         </div>
-        <div class="flex items-center gap-sm" style="flex-wrap:wrap;">
-            <div class="flex items-center gap-xs" style="position:relative;min-width:210px;">
-                <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;"><?= icon('search') ?></span>
+        <div class="flex items-center gap-sm">
+            <div class="flex items-center gap-xs">
+                <span><?= icon('search') ?></span>
                 <input type="search" id="group-search" aria-label="<?= __("Cari group atau lokasi dalam daftar") ?>" placeholder="<?= __('Cari group / lokasi...') ?>"
                        autocomplete="off"
-                       style="width:100%;padding:.4rem .7rem .4rem 2.1rem;font-size:.82rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
+                      >
             </div>
-            <span id="group-search-count" class="text-xs muted" style="white-space:nowrap;"></span>
+            <span id="group-search-count" class="text-xs muted"></span>
             <?php if (! empty($filters['group_id'])): ?>
                 <a href="<?= url('reconciliation') ?>" class="btn btn-outline btn-xs"><?= icon('x') ?> Reset Filter Group</a>
             <?php endif; ?>
         </div>
     </div>
-    <div class="card-body" style="padding:1rem;">
+    <div class="card-body">
         <!-- Grand total -->
         <div class="group-total-card" data-group-card data-group-name="total keseluruhan semua group">
             <div class="group-total-left">
                 <span class="text-xs uppercase font-bold tracking-wider muted"><?= __('Total Keseluruhan') ?></span>
-                <strong class="mono" style="font-size:1.2rem;color:var(--text);">
+                <strong class="mono">
                     <?= $canSeeStockQty ? format_rupiah($gt['diff_amt'], true) : '***' ?>
                 </strong>
                 <span class="text-xs muted">
@@ -447,11 +447,11 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
 <!-- 3. Toolbar & Live Search Filter                                        -->
 <!-- ====================================================================== -->
 <div>
-    <div class="flex flex-wrap gap-md items-center justify-between" style="margin-bottom:1rem;" >
-        <form method="get" action="<?= url('reconciliation') ?>#recon-table-wrap" class="flex flex-wrap gap-sm items-center" style="margin:0;" id="recon-filter">
+    <div class="flex flex-wrap gap-md items-center justify-between" >
+        <form method="get" action="<?= url('reconciliation') ?>#recon-table-wrap" class="flex flex-wrap gap-sm items-center" id="recon-filter">
             <?php foreach (($filters['col'] ?? []) as $ck => $cvals): ?><?php foreach ((array) $cvals as $cv): ?><input type="hidden" name="col[<?= e($ck) ?>][]" value="<?= e($cv) ?>" class="col-hidden"><?php endforeach; ?><?php endforeach; ?>
-            <div class="form-group" style="margin:0;">
-                <select name="group_id" onchange="this.form.submit()" aria-label="<?= __('Filter Group') ?>" style="font-size:.82rem;padding:.35rem .6rem;">
+            <div class="form-group">
+                <select name="group_id" onchange="this.form.submit()" aria-label="<?= __('Filter Group') ?>">
                     <option value=""><?= __('Semua Group') ?></option>
                     <?php foreach ($groups as $g): ?>
                         <option value="<?= (int) $g['id'] ?>" <?= ($filters['group_id'] ?? null) === (int) $g['id'] ? 'selected' : '' ?>>
@@ -461,8 +461,8 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
                 </select>
             </div>
 
-            <div class="form-group" style="margin:0;">
-                <select name="direction" onchange="this.form.submit()" aria-label="<?= __('Filter Arah Selisih') ?>" style="font-size:.82rem;padding:.35rem .6rem;">
+            <div class="form-group">
+                <select name="direction" onchange="this.form.submit()" aria-label="<?= __('Filter Arah Selisih') ?>">
                     <option value=""><?= __('Semua Arah Selisih') ?></option>
                     <option value="minus" <?= ($filters['direction'] ?? null) === 'minus' ? 'selected' : '' ?>><?= __('Defisit / Minus (-)') ?></option>
                     <option value="plus" <?= ($filters['direction'] ?? null) === 'plus' ? 'selected' : '' ?>><?= __('Surplus / Plus (+)') ?></option>
@@ -470,8 +470,8 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
                 </select>
             </div>
 
-            <div class="form-group" style="margin:0;">
-                <select name="status" onchange="this.form.submit()" aria-label="<?= __('Filter Status') ?>" style="font-size:.82rem;padding:.35rem .6rem;">
+            <div class="form-group">
+                <select name="status" onchange="this.form.submit()" aria-label="<?= __('Filter Status') ?>">
                     <option value=""><?= __('Semua Status') ?></option>
                     <option value="draft" <?= ($filters['status'] ?? null) === 'draft' ? 'selected' : '' ?>><?= __('Draft') ?></option>
                     <option value="pending_verify" <?= ($filters['status'] ?? null) === 'pending_verify' ? 'selected' : '' ?>><?= __('Menunggu Verifikasi') ?></option>
@@ -480,8 +480,8 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
                 </select>
             </div>
 
-            <div class="form-group" style="margin:0;">
-                <select name="stage" class="sf-filter-stage" onchange="this.form.submit()" aria-label="<?= __('Filter Tahapan Stock Take') ?>" style="font-size:.82rem;padding:.35rem .6rem;">
+            <div class="form-group">
+                <select name="stage" class="sf-filter-stage" onchange="this.form.submit()" aria-label="<?= __('Filter Tahapan Stock Take') ?>">
                     <option value=""><?= __('Semua Tahapan') ?></option>
                     <option value="pending" <?= ($filters['stage'] ?? null) === 'pending' ? 'selected' : '' ?>><?= __('Belum Dihitung') ?></option>
                     <option value="counted" <?= ($filters['stage'] ?? null) === 'counted' ? 'selected' : '' ?>><?= __('Sudah Dihitung') ?></option>
@@ -494,8 +494,8 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
                 <a href="<?= url('reconciliation') ?>#recon-table-wrap" class="btn btn-outline btn-xs" title="<?= __('Reset filter') ?>"><?= icon('x') ?> Reset</a>
             <?php endif; ?>
 
-            <div class="form-group" style="margin:0;">
-                <select name="sort" onchange="this.form.submit()" aria-label="<?= __('Urutkan hasil selisih') ?>" style="font-size:.82rem;padding:.35rem .6rem;">
+            <div class="form-group">
+                <select name="sort" onchange="this.form.submit()" aria-label="<?= __('Urutkan hasil selisih') ?>">
                     <?php foreach ($sortLabels as $sk => $slabel): ?>
                         <option value="<?= e($sk) ?>" <?= $activeSort === $sk ? 'selected' : '' ?>><?= e($slabel) ?></option>
                     <?php endforeach; ?>
@@ -504,15 +504,15 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
         </form>
 
         <!-- Live Search Box (Client-side instant filter + Enter to server search) -->
-        <div class="flex items-center gap-xs" style="min-width:260px;max-width:360px;position:relative;">
-            <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;">
+        <div class="flex items-center gap-xs">
+            <span>
                 <?= icon('search') ?>
             </span>
             <input type="search" id="live-search-input" aria-label="<?= __("Pencarian langsung kode, nama, atau lokasi") ?>" value="<?= e($filters['search'] ?? '') ?>"
                    placeholder="<?= __('Pencarian langsung (kode, nama, lokasi)...') ?>"
-                   style="width:100%;padding:.4rem .7rem .4rem 2.2rem;font-size:.82rem;border-radius:var(--radius-sm);border:1px solid var(--border);"
+                  
                    autocomplete="off">
-            <span id="live-search-count" class="text-xs muted" style="white-space:nowrap;"></span>
+            <span id="live-search-count" class="text-xs muted"></span>
         </div>
     </div>
 
@@ -603,7 +603,7 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
     <?php
     $__reconHasFilter = ! empty($filters['group_id']) || ! empty($filters['direction']) || ! empty($filters['status']) || ! empty($filters['search']) || ! empty($filters['col']) || ! empty($filters['adv']) || ! empty($activeHighlight) || ! empty($activeMinDiff) || ! empty($filters['stage']);
     ?>
-    <div class="table-toolbar" style="display:flex;gap:.55rem;margin-bottom:.75rem;margin-left:auto;justify-content:flex-end;align-items:center;">
+    <div class="table-toolbar">
         <button type="button" class="btn btn-info btn-icon-only" id="recon-adv-btn" aria-label="<?= __('Buka pencarian lanjutan') ?>" title="<?= __('Pencarian lanjutan') ?>"><?= icon('filter') ?></button>
         <?php if ($__reconHasFilter): ?>
             <a class="btn btn-ghost btn-icon-only col-clear-all" href="<?= url('reconciliation') ?>#recon-table-wrap" aria-label="<?= __('Hapus semua filter') ?>" title="<?= __('Hapus semua filter') ?>"><?= icon('x') ?></a>
@@ -620,8 +620,8 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
 <thead>
                 <tr>
                     <?php if (empty($isReadOnly) && $isAdminUser): ?>
-                        <th class="t-center recon-check-col" style="width:34px;">
-                            <input type="checkbox" id="recon-check-all" aria-label="<?= __('Pilih semua baris') ?>" style="width:16px;height:16px;">
+                        <th class="t-center recon-check-col">
+                            <input type="checkbox" id="recon-check-all" aria-label="<?= __('Pilih semua baris') ?>">
                         </th>
                     <?php endif; ?>
                     <th data-col="kode" class="xf-th"><span class="xf-label"><?= __('Kode') ?></span><?= $xfBtn('kode', 'Kode') ?></th>
@@ -750,7 +750,7 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
                                     <?php if ($stg !== null): ?>
                                         <div class="cell-sub text-xs muted mt-1"><?= e($stg['stage_label']) ?></div>
                                         <?php if (($stg['is_locked'] ?? 0) === 1): ?>
-                                            <div class="text-xs mt-1" style="color:var(--text-muted);" title="<?= __('Item terkunci: hanya Power Admin / Admin STO yang bisa mengubah') ?>">
+                                            <div class="text-xs mt-1" title="<?= __('Item terkunci: hanya Power Admin / Admin STO yang bisa mengubah') ?>">
                                                 <?= icon('lock') ?> Terkunci
                                             </div>
                                         <?php elseif (! empty($stg['counted_by_name'])): ?>
@@ -790,7 +790,7 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
                                           action="<?= url('reconciliation/' . (int) $r['id'] . '/recheck') ?>"
                                           class="js-row-recheck"
                                           data-confirm="<?= e(__('Kirim :code ke petugas untuk dicek ulang? Status akan kembali ke Draft.', ['code' => $r['item_code']])) ?>"
-                                          style="margin:0;display:inline;">
+                                         >
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
                                         <button type="submit" class="btn-icon btn-icon-recheck"
@@ -803,7 +803,7 @@ $gtCond = $gt['diff_qty'] > 0 ? 'plus' : ($gt['diff_qty'] < 0 ? 'minus' : 'match
                                           action="<?= url('reconciliation/' . (int) $r['id'] . '/recalculate') ?>"
                                           class="js-row-recalc"
                                           data-confirm="<?= e(__('Hitung ulang angka :code dari master item?', ['code' => $r['item_code']])) ?>"
-                                          style="margin:0;display:inline;">
+                                         >
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
                                         <button type="submit" class="btn-icon btn-icon-calc"
@@ -1215,7 +1215,7 @@ document.addEventListener('sf:ready', initRowActions);
             <?= csrf_field() ?>
             <input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
             <div class="modal-body">
-                <div class="recon-hint-strip" id="row-correct-context" style="margin-top:0;margin-bottom:.85rem;"></div>
+                <div class="recon-hint-strip" id="row-correct-context"></div>
 
                 <div class="form-group mb-md">
                     <label for="row-input-qty" class="font-semibold text-xs uppercase tracking-wider">
@@ -1223,7 +1223,7 @@ document.addEventListener('sf:ready', initRowActions);
                     </label>
                     <input type="number" id="row-input-qty" name="counted_qty" min="0" step="1" required
                            inputmode="numeric"
-                           style="font-size:1.25rem;font-weight:700;padding:.65rem .8rem;font-family:monospace;">
+                          >
                 </div>
 
                 <?php if ($canSeeStockQty): ?>
@@ -1232,7 +1232,7 @@ document.addEventListener('sf:ready', initRowActions);
                             <?= __('Harga Satuan (Rp)') ?>
                         </label>
                         <input type="number" id="row-input-price" name="unit_price" min="0" step="1000"
-                               style="font-size:1rem;padding:.6rem .8rem;font-family:monospace;">
+                              >
                     </div>
                 <?php else: ?>
                     <!-- Non-admin: JANGAN kirim unit_price sama sekali, agar
@@ -1251,13 +1251,13 @@ document.addEventListener('sf:ready', initRowActions);
                     </span>
                 </label>
 
-                <div class="form-group" style="margin:.75rem 0 0;">
+                <div class="form-group">
                     <label for="row-input-reason" class="font-semibold text-xs uppercase tracking-wider">
                         Alasan Perubahan / Catatan <span class="text-danger">*</span>
                     </label>
                     <textarea id="row-input-reason" name="reason" rows="2" required
                               placeholder="Contoh: Ditemukan 2 unit tambahan di rak bawah B-04 saat hitung ulang..."
-                              style="width:100%;padding:.6rem .8rem;font-size:.85rem;border-radius:var(--radius-sm);border:1px solid var(--border);"></textarea>
+                             ></textarea>
                 </div>
             </div>
             <div class="modal-footer">

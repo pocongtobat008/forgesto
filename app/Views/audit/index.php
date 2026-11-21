@@ -12,6 +12,7 @@
  * @var string $tab
  */
 use App\Core\View;
+use App\Core\Request;
 
 $sumTotal   = array_sum(array_map(static fn ($r) => (int) $r['total'], $progress));
 $sumPosted  = array_sum(array_map(static fn ($r) => (int) $r['posted'], $progress));
@@ -161,12 +162,98 @@ $__rechCount = (int) $recheck['total'];
     </div>
 </div>
 
-<div class="card mt-2">
-    <div class="card-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.85rem 1.15rem;border-bottom:1px solid var(--border);">
-        <h2 style="font-size:1.05rem;font-weight:700;margin:0;display:flex;align-items:center;gap:.5rem;"><?= icon('chart') ?> Cakupan Audit per Group</h2>
-        <div class="spacer"></div>
-        <span class="badge badge-brand">Target minimal <?= (int) $minPercent ?>%</span>
+<style>
+.coverage-toolbar { gap: 0.75rem !important; padding: 0.75rem 1.15rem !important; }
+.coverage-filters { display: flex; align-items: center; gap: 0.75rem; flex: 0 0 auto; }
+.coverage-search-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 240px;
+    max-width: 340px;
+}
+.coverage-search-group svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: #94a3b8;
+    pointer-events: none;
+}
+.coverage-search-group .coverage-search {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    position: relative;
+}
+.coverage-search-group input {
+    width: 100%;
+    min-height: 40px;
+    padding: .5rem .8rem .5rem 2.1rem;
+    font-size: .9rem;
+    border: 1px solid var(--slate-200, #e2e8f0);
+    border-radius: 11px;
+    background: var(--surface, #fff);
+    color: inherit;
+}
+.coverage-search-group input:focus {
+    outline: none;
+    border-color: #f2620f;
+    box-shadow: 0 0 0 3px rgba(242, 98, 15, .13);
+}
+.coverage-status {
+    min-height: 40px;
+    min-width: 130px;
+    padding: .5rem .8rem;
+    font-size: .9rem;
+    border: 1px solid var(--slate-200, #e2e8f0);
+    border-radius: 11px;
+    background: var(--surface, #fff);
+    color: inherit;
+}
+@media (max-width: 820px) {
+    .coverage-heading p { display: none; }
+}
+@media (max-width: 600px) {
+    .coverage-toolbar { flex-direction: column; align-items: stretch !important; gap: 0.75rem !important; }
+    .coverage-filters { flex-direction: column; gap: 0.75rem; width: 100%; }
+    .coverage-search-group { width: 100%; max-width: none; min-width: 0; }
+    .coverage-status { width: 100%; min-width: 0; }
+}
+</style>
+<div class="card mt-2 coverage-card">
+    <div class="card-toolbar coverage-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.9rem 1.15rem;border-bottom:1px solid var(--border);">
+        <div class="coverage-heading" style="min-width:220px;flex:1 1 260px;">
+            <h2 style="font-size:1.05rem;font-weight:700;margin:0;display:flex;align-items:center;gap:.5rem;"><?= icon('chart') ?> Cakupan Audit per Group</h2>
+            <p style="margin:.25rem 0 0;color:var(--muted);font-size:.78rem;">Pantau pencapaian target audit setiap group.</p>
+        </div>
+        <form method="get" action="<?= Request::path() ?>" id="cov-filter-form" data-v="1795249839" class="coverage-filters" style="display:flex;align-items:center;gap:.75rem;flex:0 1 auto;min-width:0;margin:0;">
+            <label class="sr-only" for="cov-search">Cari group</label>
+            <div class="coverage-search-group">
+                <label class="coverage-search" for="cov-search">
+                    <?= icon('search') ?>
+                    <input id="cov-search" type="search" name="cov_q" value="<?= e($__covQ ?? '') ?>" placeholder="<?= __('Cari nama atau kode group') ?>" autocomplete="off">
+                </label>
+            </div>
+            <label class="sr-only" for="cov-status">Filter status cakupan</label>
+            <select id="cov-status" name="cov_f" class="coverage-status" style="padding:0 0.75rem;border-radius:var(--radius-sm);font-size:0.82rem;">
+                <option value="all" <?= ($__covF ?? 'all') === 'all' ? 'selected' : '' ?>><?= __('Semua status') ?></option>
+                <option value="ok" <?= ($__covF ?? 'all') === 'ok' ? 'selected' : '' ?>><?= __('Target OK') ?></option>
+                <option value="below" <?= ($__covF ?? 'all') === 'below' ? 'selected' : '' ?>><?= __('Di bawah target') ?></option>
+            </select>
+            <?php foreach ($_GET as $k => $v_get): ?>
+                <?php if (!in_array($k, ['cov_q', 'cov_f', 'cov_page'])): ?>
+                    <input type="hidden" name="<?= e($k) ?>" value="<?= e($v_get) ?>">
+                <?php endif; ?>
+            <?php endforeach; ?>
+
+        </form>
+
+        <span class="badge badge-brand" style="white-space:nowrap;">Target minimal <?= (int) $minPercent ?>%</span>
     </div>
+    <div data-cov-wrapper>
     <div class="table-wrap">
         <table class="data" id="audit-coverage-table" data-colmgr-key="audit-cov-v1" data-colmgr-prefix="audit-cov"><caption class="sr-only">Cakupan audit per group</caption>
             <thead>
@@ -181,10 +268,38 @@ $__rechCount = (int) $recheck['total'];
                 </tr>
             </thead>
             <tbody>
-                <?php if ($progress === []): ?>
+                <?php
+                    $__covQ = trim((string)($_GET['cov_q'] ?? ''));
+                    $__covF = (string)($_GET['cov_f'] ?? 'all');
+                    
+                    $__filteredProgress = $progress;
+                    if ($__covQ !== '' || $__covF !== 'all') {
+                        $__filteredProgress = array_filter($progress, function($r) use ($__covQ, $__covF, $minPercent) {
+                            $matchQ = ($__covQ === '' || stripos((string)$r['name'], $__covQ) !== false || stripos((string)$r['code'], $__covQ) !== false);
+                            
+                            $needed = (int)$r['needed'];
+                            $audited = (int)$r['audited'];
+                            $ok = ($needed > 0 && $audited >= $needed);
+                            
+                            $matchF = true;
+                            if ($__covF === 'ok') $matchF = $ok;
+                            elseif ($__covF === 'below') $matchF = !$ok;
+                            
+                            return $matchQ && $matchF;
+                        });
+                    }
+
+                    $__covPage = max(1, (int) ($_GET['cov_page'] ?? 1));
+                    $__covPer = 10;
+                    $__covTotal = count($__filteredProgress);
+                    $__covLast = max(1, (int) ceil($__covTotal / $__covPer));
+                    $__covOffset = ($__covPage - 1) * $__covPer;
+                    $__covRows = array_slice($__filteredProgress, $__covOffset, $__covPer);
+                ?>
+                <?php if ($__covTotal === 0): ?>
                     <tr><td colspan="7" class="text-center faint" style="padding:1.5rem;"><?= __('Belum ada group.') ?></td></tr>
                 <?php else: ?>
-                    <?php foreach ($progress as $row): ?>
+                    <?php foreach ($__covRows as $row): ?>
                         <?php
                         $needed = (int) $row['needed'];
                         $audited = (int) $row['audited'];
@@ -218,20 +333,63 @@ $__rechCount = (int) $recheck['total'];
             </tbody>
         </table>
     </div>
+    <?php if ($__covTotal > $__covPer): ?>
+    <div class="pg-bar">
+        <div class="pg-mode">
+            <span class="pg-mode-info">Menampilkan <?= (int)($__covOffset + 1) ?>&ndash;<?= min($__covOffset + $__covPer, $__covTotal) ?> dari <?= $__covTotal ?> group</span>
+        </div>
+        <nav class="pagination" aria-label="Navigasi halaman">
+            <?php
+            $__covLink = function (int $target) {
+                $params = array_merge($_GET, ['cov_page' => $target]);
+                return Request::path() . '?' . http_build_query(array_filter($params, fn($v) => $v !== ''));
+            };
+            ?>
+            <?php if ($__covPage > 1): ?>
+                <a href="<?= e($__covLink($__covPage - 1)) ?>" aria-label="Halaman sebelumnya"><?= icon('chev-left') ?></a>
+            <?php else: ?>
+                <span class="is-disabled"><?= icon('chev-left') ?></span>
+            <?php endif; ?>
+            <?php $__start = max(1, $__covPage - 2); $__end = min($__covLast, $__covPage + 2); ?>
+            <?php if ($__start > 1): ?>
+                <a href="<?= e($__covLink(1)) ?>">1</a>
+                <?php if ($__start > 2): ?><span class="is-disabled">&hellip;</span><?php endif; ?>
+            <?php endif; ?>
+            <?php for ($i = $__start; $i <= $__end; $i++): ?>
+                <?php if ($i === $__covPage): ?>
+                    <span class="is-active"><?= $i ?></span>
+                <?php else: ?>
+                    <a href="<?= e($__covLink($i)) ?>"><?= $i ?></a>
+                <?php endif; ?>
+            <?php endfor; ?>
+            <?php if ($__end < $__covLast): ?>
+                <?php if ($__end < $__covLast - 1): ?><span class="is-disabled">&hellip;</span><?php endif; ?>
+                <a href="<?= e($__covLink($__covLast)) ?>"><?= $__covLast ?></a>
+            <?php endif; ?>
+            <?php if ($__covPage < $__covLast): ?>
+                <a href="<?= e($__covLink($__covPage + 1)) ?>" aria-label="Halaman berikutnya"><?= icon('chev-right') ?></a>
+            <?php else: ?>
+                <span class="is-disabled"><?= icon('chev-right') ?></span>
+            <?php endif; ?>
+        </nav>
+    </div>
+    <?php endif; ?>
+    </div>
 </div>
 
 <div class="sf-tabs audit-tabs" style="margin:1.25rem 0 .75rem;" role="tablist" aria-label="<?= __('Kelompok audit') ?>">
-    <a class="tab-pill<?= $__at === 'sample' ? ' is-active' : '' ?>" role="tab" aria-selected="<?= $__at === 'sample' ? 'true' : 'false' ?>" href="<?= e($__tabLink('sample')) ?>">
+    <a class="tab-pill<?= $__at === 'sample' ? ' is-active' : '' ?>" role="tab" aria-selected="<?= $__at === 'sample' ? 'true' : 'false' ?>" href="<?= e($__tabLink('sample')) ?>" data-tab-id="sample">
         <?= icon('info') ?> Rekomendasi <?= (int) $minPercent ?>% <span class="tab-count"><?= $__recCount ?></span>
     </a>
-    <a class="tab-pill<?= $__at === 'posted' ? ' is-active' : '' ?>" role="tab" aria-selected="<?= $__at === 'posted' ? 'true' : 'false' ?>" href="<?= e($__tabLink('posted')) ?>">
+    <a class="tab-pill<?= $__at === 'posted' ? ' is-active' : '' ?>" role="tab" aria-selected="<?= $__at === 'posted' ? 'true' : 'false' ?>" href="<?= e($__tabLink('posted')) ?>" data-tab-id="posted">
         <?= icon('send') ?> Semua diposting <span class="tab-count"><?= $__postCount ?></span>
     </a>
-    <a class="tab-pill<?= $__at === 'recheck' ? ' is-active' : '' ?>" role="tab" aria-selected="<?= $__at === 'recheck' ? 'true' : 'false' ?>" href="<?= e($__tabLink('recheck')) ?>">
+    <a class="tab-pill<?= $__at === 'recheck' ? ' is-active' : '' ?>" role="tab" aria-selected="<?= $__at === 'recheck' ? 'true' : 'false' ?>" href="<?= e($__tabLink('recheck')) ?>" data-tab-id="recheck">
         <?= icon('refresh') ?> Cek ulang Admin STO <span class="tab-count"><?= $__rechCount ?></span>
     </a>
 </div>
 
+<div id="audit-tab-content">
 <?php if ($__at === 'sample'): ?>
 <!-- ====================================================================== -->
 <!-- Tab 1: Rekomendasi sampel 10%                                          -->
@@ -286,14 +444,19 @@ $__rechCount = (int) $recheck['total'];
                             <?php if (can_see_stock_qty()): ?><td data-label="<?= __('Selisih') ?>" class="t-center mono tabular qcell qcell-diff <?= $__qcls($__d) ?>"><span class="qcell-lbl"><?= __('Selisih') ?></span><span class="qcell-val"><?= $__qtxt($__d) ?></span></td><?php endif; ?>
                             <td data-label="" class="t-right">
                                 <?php if (empty($isReadOnly)): ?>
-                                <button type="button" class="btn btn-sm js-audit-open"
-                                        data-action="<?= url('audit/' . (int) $item['id'] . '/check') ?>"
-                                        data-code="<?= e($item['code']) ?>" data-name="<?= e($item['name']) ?>"
-                                        data-group="<?= e($item['group_name']) ?>"
-                                        data-expected="<?= can_see_stock_qty() ? (int) $item['expected_qty'] : '—' ?>"
-                                        data-counted="<?= $item['counted_qty'] === null ? '—' : (int) $item['counted_qty'] ?>">
-                                    <?= icon('clipboard-check') ?> Audit
-                                </button>
+                                <form method="post" action="<?= url('audit/' . (int) $item['id'] . '/check') ?>" class="form-count-action form-audit-action">
+                                    <?= csrf_field() ?>
+                                    <input type="number" name="audited_qty" min="0" value="<?= $item['counted_qty'] === null ? '' : (int) $item['counted_qty'] ?>" placeholder="0"
+                                           class="input-counted-qty input-audit-qty" aria-label="<?= __('Jumlah hasil audit fisik') ?>" required>
+                                    <button type="button" class="btn btn-outline btn-xs btn-count-action btn-audit-action" aria-label="<?= __('Simpan hasil audit') ?>" title="<?= __('Simpan hasil audit') ?>"><?= icon('check') ?></button>
+                                    <button type="button" class="btn btn-ghost btn-xs js-audit-open"
+                                            data-action="<?= url('audit/' . (int) $item['id'] . '/check') ?>"
+                                            data-code="<?= e($item['code']) ?>" data-name="<?= e($item['name']) ?>"
+                                            data-group="<?= e($item['group_name']) ?>"
+                                            data-expected="<?= can_see_stock_qty() ? (int) $item['expected_qty'] : '—' ?>"
+                                            data-counted="<?= $item['counted_qty'] === null ? '—' : (int) $item['counted_qty'] ?>"
+                                            aria-label="<?= __('Buka form audit lengkap') ?>" title="<?= __('Buka form audit lengkap (catatan)') ?>"><?= icon('clipboard-check') ?></button>
+                                </form>
                                 <?php else: ?>
                                     <span class="badge badge-subtle"><?= icon('lock') ?> Terkunci</span>
                                 <?php endif; ?>
@@ -366,14 +529,19 @@ $__rechCount = (int) $recheck['total'];
                             </td>
                             <td data-label="" class="t-right">
                                 <?php if ($__as === 'pending'): ?>
-                                    <button type="button" class="btn btn-sm js-audit-open"
-                                            data-action="<?= url('audit/' . (int) $item['id'] . '/check') ?>"
-                                            data-code="<?= e($item['code']) ?>" data-name="<?= e($item['name']) ?>"
-                                            data-group="<?= e($item['group_name']) ?>"
-                                            data-expected="<?= can_see_stock_qty() ? (int) $item['expected_qty'] : '—' ?>"
-                                            data-counted="<?= $item['counted_qty'] === null ? '—' : (int) $item['counted_qty'] ?>">
-                                        <?= icon('clipboard-check') ?> Audit
-                                    </button>
+                                    <form method="post" action="<?= url('audit/' . (int) $item['id'] . '/check') ?>" class="form-count-action form-audit-action">
+                                        <?= csrf_field() ?>
+                                        <input type="number" name="audited_qty" min="0" value="<?= $item['counted_qty'] === null ? '' : (int) $item['counted_qty'] ?>" placeholder="0"
+                                               class="input-counted-qty input-audit-qty" aria-label="<?= __('Jumlah hasil audit fisik') ?>" required>
+                                        <button type="button" class="btn btn-outline btn-xs btn-count-action btn-audit-action" aria-label="<?= __('Simpan hasil audit') ?>" title="<?= __('Simpan hasil audit') ?>"><?= icon('check') ?></button>
+                                        <button type="button" class="btn btn-ghost btn-xs js-audit-open"
+                                                data-action="<?= url('audit/' . (int) $item['id'] . '/check') ?>"
+                                                data-code="<?= e($item['code']) ?>" data-name="<?= e($item['name']) ?>"
+                                                data-group="<?= e($item['group_name']) ?>"
+                                                data-expected="<?= can_see_stock_qty() ? (int) $item['expected_qty'] : '—' ?>"
+                                                data-counted="<?= $item['counted_qty'] === null ? '—' : (int) $item['counted_qty'] ?>"
+                                                aria-label="<?= __('Buka form audit lengkap') ?>" title="<?= __('Buka form audit lengkap (catatan)') ?>"><?= icon('clipboard-check') ?></button>
+                                    </form>
                                 <?php else: ?>
                                     <a class="btn btn-outline btn-xs" href="<?= url('items/' . (int) $item['id']) ?>"><?= icon('eye') ?> Detail</a>
                                 <?php endif; ?>
@@ -450,14 +618,19 @@ $__rechCount = (int) $recheck['total'];
                             <td data-label="" class="t-right">
                                 <div class="btn-group" style="justify-content:flex-end;gap:8px;">
                                     <a class="btn btn-outline btn-xs" href="<?= url('reconciliation/' . (int) $item['recon_id']) ?>"><?= icon('eye') ?> Detail</a>
-                                    <button type="button" class="btn btn-sm js-audit-open"
-                                            data-action="<?= url('audit/' . (int) $item['id'] . '/check') ?>"
-                                            data-code="<?= e($item['code']) ?>" data-name="<?= e($item['name']) ?>"
-                                            data-group="<?= e($item['group_name']) ?>"
-                                            data-expected="<?= can_see_stock_qty() ? (int) $item['expected_qty'] : '—' ?>"
-                                            data-counted="<?= $item['recon_counted'] === null ? '—' : (int) $item['recon_counted'] ?>">
-                                        <?= icon('clipboard-check') ?> Audit
-                                    </button>
+                                    <form method="post" action="<?= url('audit/' . (int) $item['id'] . '/check') ?>" class="form-count-action form-audit-action">
+                                        <?= csrf_field() ?>
+                                        <input type="number" name="audited_qty" min="0" value="<?= $item['recon_counted'] === null ? '' : (int) $item['recon_counted'] ?>" placeholder="0"
+                                               class="input-counted-qty input-audit-qty" aria-label="<?= __('Jumlah hasil audit fisik') ?>" required>
+                                        <button type="button" class="btn btn-outline btn-xs btn-count-action btn-audit-action" aria-label="<?= __('Simpan hasil audit') ?>" title="<?= __('Simpan hasil audit') ?>"><?= icon('check') ?></button>
+                                        <button type="button" class="btn btn-ghost btn-xs js-audit-open"
+                                                data-action="<?= url('audit/' . (int) $item['id'] . '/check') ?>"
+                                                data-code="<?= e($item['code']) ?>" data-name="<?= e($item['name']) ?>"
+                                                data-group="<?= e($item['group_name']) ?>"
+                                                data-expected="<?= can_see_stock_qty() ? (int) $item['expected_qty'] : '—' ?>"
+                                                data-counted="<?= $item['recon_counted'] === null ? '—' : (int) $item['recon_counted'] ?>"
+                                                aria-label="<?= __('Buka form audit lengkap') ?>" title="<?= __('Buka form audit lengkap (catatan)') ?>"><?= icon('clipboard-check') ?></button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -469,6 +642,7 @@ $__rechCount = (int) $recheck['total'];
     <?= View::partial('partials/pagination', ['paginator' => $recheck, 'query' => array_filter(['tab' => $__at, 'group_id' => $filters['group_id'][0] ?? ''])]) ?>
 </div>
 <?php endif; ?>
+</div>
 
 <!-- ====================================================================== -->
 <!-- Riwayat Audit Terakhir                                                 -->
@@ -657,6 +831,228 @@ document.addEventListener('DOMContentLoaded', function () {
             if (typeof showToast === 'function') showToast('Gagal memuat item ' + code, 'danger');
         });
     };
+
+    function auditToast(msg, type) {
+        if (typeof sfToast === 'function') sfToast(msg, type || 'info');
+        else if (typeof showToast === 'function') showToast(msg, type || 'info');
+    }
+
+    function saveAuditDirect(form, btn) {
+        var row = form.closest('tr');
+        var input = form.querySelector('input[name="audited_qty"]');
+        var qty = parseInt(input.value, 10);
+        if (isNaN(qty) || qty < 0) { auditToast('Masukkan jumlah valid', 'error'); input.focus(); return; }
+        if (btn.disabled) return;
+        btn.disabled = true;
+
+        fetch(form.getAttribute('action'), {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: new FormData(form)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (!data.success) throw data;
+            auditToast(data.message, data.is_match ? 'success' : 'warning');
+            
+            var table = row.closest('table');
+            if (table.id === 'audit-sample-table') {
+                row.style.opacity = '0'; row.style.transform = 'translateX(20px)';
+                setTimeout(() => { row.remove(); window.dispatchEvent(new Event('sf:refresh-motion')); }, 300);
+                var link = document.querySelector('.tab-pill[href*="tab=sample"] .tab-count');
+                if (link) link.textContent = Math.max(0, parseInt(link.textContent, 10) - 1);
+            } else {
+                var badge = row.querySelector('td[data-label="Status audit"] .badge') || row.querySelector('td[data-label="Status"] .badge');
+                if (badge) {
+                    badge.className = 'badge ' + (data.is_match ? 'badge-success' : 'badge-danger');
+                    badge.textContent = data.is_match ? 'Sesuai' : 'Selisih';
+                }
+                form.parentNode.innerHTML = '<a class="btn btn-outline btn-xs" href="<?= url("items") ?>/' + data.item_id + '"><?= icon("eye") ?> Detail</a>';
+            }
+        })
+        .catch(err => { btn.disabled = false; auditToast(err.message || 'Gagal menyimpan', 'error'); });
+    }
+
+    document.addEventListener('click', function(e) {
+        var btn = e.target.closest('.btn-audit-action');
+        if (btn) { e.preventDefault(); saveAuditDirect(btn.closest('form'), btn); }
+    });
+
+    // Cegah reload saat tekan Enter di input qty
+    document.addEventListener('submit', function(e) {
+        var form = e.target.closest('.form-audit-action');
+        if (form) {
+            e.preventDefault();
+            var btn = form.querySelector('.btn-audit-action');
+            saveAuditDirect(form, btn);
+        }
+    });
+
+    // ===== AJAX Tab Switching =====
+    var tabContent = document.getElementById('audit-tab-content');
+    var tabPills = document.querySelectorAll('.tab-pill[data-tab-id]');
+    var basePath = document.body.getAttribute('data-base-url') || '';
+    
+    function buildUrl(path) {
+        return basePath + '/' + path.replace(/^\//, '');
+    }
+
+    // Keep the user's viewport anchored to the table when Audit tabs or
+    // coverage filters replace only a partial via AJAX.
+    function auditScrollY() {
+        return window.scrollY || window.pageYOffset || 0;
+    }
+    function restoreAuditScroll(y) {
+        var restore = function() {
+            var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            window.scrollTo(0, Math.min(y, maxY));
+        };
+        if (window.requestAnimationFrame) window.requestAnimationFrame(restore);
+        else restore();
+    }
+    
+    function switchTab(tabId, pushUrl) {
+        var previousScrollY = auditScrollY();
+        // Update active states
+        tabPills.forEach(function(pill) {
+            var isActive = pill.getAttribute('data-tab-id') === tabId;
+            pill.classList.toggle('is-active', isActive);
+            pill.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        
+        // Build query string preserving current params
+        var params = new URLSearchParams(window.location.search);
+        params.set('tab', tabId);
+        params.delete('page');
+        var queryString = params.toString();
+        var fetchUrl = buildUrl('audit/partial/' + tabId) + '?' + queryString;
+        
+        if (pushUrl !== false) {
+            var newUrl = buildUrl('audit') + '?' + queryString;
+            history.pushState({tab: tabId, ajax: true}, '', newUrl);
+        }
+        
+        // Fetch partial content
+        if (tabContent) {
+            tabContent.style.opacity = '0.5';
+            fetch(fetchUrl, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            })
+            .then(function(res) { return res.text(); })
+            .then(function(html) {
+                tabContent.innerHTML = html;
+                tabContent.style.opacity = '1';
+                restoreAuditScroll(previousScrollY);
+                // Re-bind audit actions in new content
+                window.dispatchEvent(new Event('sf:refresh-motion'));
+            })
+            .catch(function() {
+                tabContent.style.opacity = '1';
+                auditToast('Gagal memuat tab', 'error');
+            });
+        }
+    }
+    
+    tabPills.forEach(function(pill) {
+        pill.addEventListener('click', function(e) {
+            e.preventDefault();
+            var tabId = pill.getAttribute('data-tab-id');
+            switchTab(tabId, true);
+        });
+    });
+    
+    // Handle back/forward
+    window.addEventListener('popstate', function(e) {
+        var params = new URLSearchParams(window.location.search);
+        var tabId = params.get('tab') || 'sample';
+        switchTab(tabId, false);
+    });
+    
+    // ===== AJAX Coverage Table =====
+    var covForm = document.getElementById('cov-filter-form');
+    var covWrapper = document.querySelector('[data-cov-wrapper]');
+    
+    function refreshCoverage() {
+        if (!covWrapper) return;
+        var previousScrollY = auditScrollY();
+        var params = new URLSearchParams(window.location.search);
+        var fetchUrl = buildUrl('audit/coverage-partial') + '?' + params.toString();
+        
+        covWrapper.style.opacity = '0.5';
+        
+        fetch(fetchUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin'
+        })
+        .then(function(res) { return res.text(); })
+        .then(function(html) {
+            covWrapper.innerHTML = html;
+            covWrapper.style.opacity = '1';
+            restoreAuditScroll(previousScrollY);
+            bindCoveragePagination();
+        })
+        .catch(function() {
+            covWrapper.style.opacity = '1';
+            auditToast('Gagal memuat cakupan', 'error');
+        });
+    }
+    
+    function bindCoveragePagination() {
+        if (!covWrapper) return;
+        var covPagination = covWrapper.querySelectorAll('.pagination a');
+        covPagination.forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                var href = link.getAttribute('href');
+                var url2 = new URL(href, window.location.origin);
+                var params = new URLSearchParams(window.location.search);
+                url2.searchParams.forEach(function(val, key) {
+                    params.set(key, val);
+                });
+                var newUrl = buildUrl('audit') + '?' + params.toString();
+                history.pushState({cov: true}, '', newUrl);
+                refreshCoverage();
+            });
+        });
+    }
+    
+    // Coverage search/filter form
+    if (covForm) {
+        covForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(covForm);
+            var params = new URLSearchParams(window.location.search);
+            params.set('cov_q', formData.get('cov_q') || '');
+            params.set('cov_f', formData.get('cov_f') || 'all');
+            params.delete('cov_page');
+            var newUrl = buildUrl('audit') + '?' + params.toString();
+            history.pushState({cov: true}, '', newUrl);
+            refreshCoverage();
+        });
+        
+        // Auto-submit on filter change
+        var covSelect = covForm.querySelector('select[name="cov_f"]');
+        if (covSelect) {
+            covSelect.addEventListener('change', function() {
+                covForm.dispatchEvent(new Event('submit'));
+            });
+        }
+        
+        // Debounced search
+        var covSearch = covForm.querySelector('input[name="cov_q"]');
+        if (covSearch) {
+            var covTimer = null;
+            covSearch.addEventListener('input', function() {
+                clearTimeout(covTimer);
+                covTimer = setTimeout(function() {
+                    covForm.dispatchEvent(new Event('submit'));
+                }, 400);
+            });
+        }
+    }
+    
+    bindCoveragePagination();
 });
 </script>
 
@@ -673,3 +1069,5 @@ $cfForm = 'audit-filter';
 $cfDistinct = url('items/distinct');
 require __DIR__ . '/../partials/colfilter.php';
 ?>
+
+

@@ -107,32 +107,32 @@ $curAuditStatus = is_array($filters['audit_status'] ?? null)
 <!-- 1. KPI Cards Ringkasan (Harmonisasi dengan Menu Lain)                  -->
 <!-- ====================================================================== -->
 <div class="grid <?= $canSeeStockQty ? 'grid-5 grid-tablet-3' : 'grid-4 grid-tablet-4' ?> mb-3">
-    <div class="stat is-brand" style="--i:0">
+    <div class="stat is-brand">
         <div class="stat-icon"><?= icon('package') ?></div>
         <span class="stat-label"><?= __('Total Barang') ?></span>
         <div class="stat-value mono tabular"><?= number_format((int) ($summary['total'] ?? 0), 0, ',', '.') ?></div>
         <div class="stat-meta"><?= __('Semua data terdaftar') ?></div>
     </div>
-    <div class="stat is-danger" style="--i:1">
+    <div class="stat is-danger">
         <div class="stat-icon"><?= icon('alert-circle') ?></div>
         <span class="stat-label"><?= __('Belum Dihitung') ?></span>
         <div class="stat-value mono tabular"><?= number_format((int) ($summary['not_counted'] ?? 0), 0, ',', '.') ?></div>
         <div class="stat-meta"><?= percent((int) ($summary['not_counted'] ?? 0), (int) ($summary['total'] ?? 1)) ?>% <?= __('menunggu fisik') ?></div>
     </div>
-    <div class="stat is-success" style="--i:2">
+    <div class="stat is-success">
         <div class="stat-icon"><?= icon('check') ?></div>
         <span class="stat-label"><?= __('Sudah Dihitung') ?></span>
         <div class="stat-value mono tabular"><?= number_format((int) (($summary['counted'] ?? 0) + ($summary['posted'] ?? 0)), 0, ',', '.') ?></div>
         <div class="stat-meta"><?= (int) ($summary['counted'] ?? 0) ?> hitung &bull; <?= (int) ($summary['posted'] ?? 0) ?> terposting</div>
     </div>
-    <div class="stat is-info" style="--i:3">
+    <div class="stat is-info">
         <div class="stat-icon"><?= icon('clipboard-check') ?></div>
         <span class="stat-label"><?= __('Diaudit / Selesai') ?></span>
         <div class="stat-value mono tabular"><?= number_format((int) (($summary['audited'] ?? 0) + ($summary['resolved'] ?? 0)), 0, ',', '.') ?></div>
         <div class="stat-meta"><?= (int) ($summary['audited'] ?? 0) ?> diaudit &bull; <?= (int) ($summary['resolved'] ?? 0) ?> tuntas</div>
     </div>
     <?php if ($canSeeStockQty): ?>
-    <div class="stat is-warning" style="--i:4">
+    <div class="stat is-warning">
         <div class="stat-icon"><?= icon('coins') ?></div>
         <span class="stat-label"><?= __('Nilai Stok Sistem') ?></span>
         <div class="stat-value mono tabular" title="<?= e(format_rupiah($totalSystemValue)) ?>">
@@ -146,7 +146,7 @@ $curAuditStatus = is_array($filters['audit_status'] ?? null)
 <!-- ====================================================================== -->
 <!-- 2. Quick Filter Chips & Toolbar                                        -->
 <!-- ====================================================================== -->
-<div class="tab-pills-wrap mb-3" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+<div class="tab-pills-wrap mb-3">
     <a href="<?= url('master-data') ?>#master-table-wrap" class="tab-pill <?= empty($filters['count_status']) && empty($filters['audit_status']) ? 'is-active' : '' ?>">
         <?= __('Semua Data') ?> <span class="tab-count"><?= (int) ($summary['total'] ?? 0) ?></span>
     </a>
@@ -166,19 +166,19 @@ $curAuditStatus = is_array($filters['audit_status'] ?? null)
         <?= __('Selesai') ?> <span class="tab-count"><?= (int) ($summary['resolved'] ?? 0) ?></span>
     </a>
     <?php if ((int) ($summary['discrepancy'] ?? 0) > 0): ?>
-    <a href="<?= url('master-data?audit_status[]=discrepancy') ?>#master-table-wrap" class="tab-pill <?= $curAuditStatus === 'discrepancy' ? 'is-active' : '' ?>" style="color:var(--danger,#e53e3e);">
+    <a href="<?= url('master-data?audit_status[]=discrepancy') ?>#master-table-wrap" class="tab-pill <?= $curAuditStatus === 'discrepancy' ? 'is-active' : '' ?>">
         <?= __('Ada Selisih') ?> <span class="tab-count"><?= (int) $summary['discrepancy'] ?></span>
     </a>
     <?php endif; ?>
 </div>
 
-<div class="card mb-3" style="padding:1rem;">
-    <form method="get" action="<?= url('master-data') ?>#master-table-wrap" id="master-filter" class="table-toolbar" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;">
-        <div class="search-input-wrap" style="flex:1;min-width:220px;max-width:360px;">
+<div class="card mb-3">
+    <form method="get" action="<?= url('master-data') ?>#master-table-wrap" id="master-filter" class="table-toolbar">
+        <div class="search-input-wrap">
             <input type="search" name="search" class="input" placeholder="<?= __('Cari kode, nama, kategori...') ?>" value="<?= e((string) ($filters['search'] ?? '')) ?>" aria-label="<?= __('Pencarian') ?>">
         </div>
 
-        <select name="group_id[]" class="select" style="min-width:140px;" aria-label="<?= __('Filter Group') ?>" onchange="this.form.submit()">
+        <select name="group_id[]" class="select" aria-label="<?= __('Filter Group') ?>" onchange="this.form.submit()">
             <option value=""><?= __('Semua Group') ?></option>
             <?php foreach ($groups as $g): ?>
                 <?php $sel = in_array((int) $g['id'], array_map('intval', (array) ($filters['group_id'] ?? [])), true); ?>
@@ -186,14 +186,14 @@ $curAuditStatus = is_array($filters['audit_status'] ?? null)
             <?php endforeach; ?>
         </select>
 
-        <select name="count_status[]" class="select" style="min-width:140px;" aria-label="<?= __('Status Hitung') ?>" onchange="this.form.submit()">
+        <select name="count_status[]" class="select" aria-label="<?= __('Status Hitung') ?>" onchange="this.form.submit()">
             <option value=""><?= __('Semua Status Hitung') ?></option>
             <?php foreach (['pending' => 'Belum dihitung', 'counted' => 'Sudah dihitung', 'posted' => 'Terposting', 'submitted' => 'Di audit', 'audited' => 'Diaudit', 'reconciled' => 'Selesai'] as $st => $lbl): ?>
                 <option value="<?= $st ?>" <?= $curCountStatus === $st ? 'selected' : '' ?>><?= e(__($lbl)) ?></option>
             <?php endforeach; ?>
         </select>
 
-        <select name="audit_status[]" class="select" style="min-width:140px;" aria-label="<?= __('Status Audit') ?>" onchange="this.form.submit()">
+        <select name="audit_status[]" class="select" aria-label="<?= __('Status Audit') ?>" onchange="this.form.submit()">
             <option value=""><?= __('Semua Status Audit') ?></option>
             <?php foreach (['pending' => 'Belum diaudit', 'audited' => 'Diaudit', 'discrepancy' => 'Ada selisih', 'resolved' => 'Selesai', 'recount' => 'Cek ulang'] as $st => $lbl): ?>
                 <option value="<?= $st ?>" <?= $curAuditStatus === $st ? 'selected' : '' ?>><?= e(__($lbl)) ?></option>
@@ -204,7 +204,7 @@ $curAuditStatus = is_array($filters['audit_status'] ?? null)
 
 
         <!-- Toolbar Rata Kanan: Filter, Clear, Kolom & Export (Konsisten Data STO) -->
-        <div class="table-toolbar" style="margin-left:auto;display:flex;gap:.55rem;align-items:center;">
+        <div class="table-toolbar">
             <button type="button" class="btn btn-info btn-icon-only" id="master-adv-btn" aria-label="<?= __('Buka pencarian lanjutan') ?>" title="<?= __('Pencarian lanjutan') ?>"><?= icon('filter') ?></button>
             <?php if (! empty($filters['search']) || ! empty($filters['group_id']) || ! empty($filters['count_status']) || ! empty($filters['audit_status']) || ! empty($filters['col']) || ! empty($filters['adv'])): ?>
                 <a href="<?= url('master-data') ?>#master-table-wrap" class="btn btn-ghost btn-icon-only col-clear-all" aria-label="<?= __('Hapus semua filter') ?>" title="<?= __('Hapus semua filter') ?>"><?= icon('x') ?></a>
@@ -237,7 +237,7 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
         <table class="data" id="master-table" data-colmgr-key="master-data-v1" data-colmgr-prefix="master"><caption class="sr-only">Data master</caption>
             <thead>
                 <tr>
-                    <th style="width:44px;" class="t-center" data-col="no">#</th>
+                    <th class="t-center" data-col="no">#</th>
                     <th data-col="code" class="xf-th"><span class="xf-label"><?= __('Kode') ?></span><?= $xfBtn('code', 'Kode') ?></th>
                     <th data-col="name" class="xf-th"><span class="xf-label"><?= __('Nama Item') ?></span><?= $xfBtn('name', 'Nama Item') ?></th>
                     <th data-col="group" class="xf-th"><span class="xf-label"><?= __('Group') ?></span><?= $xfBtn('group', 'Group') ?></th>
@@ -254,16 +254,16 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
                     <?php endif; ?>
                     <th data-col="count" class="t-center xf-th"><span class="xf-label"><?= __('Status Hitung') ?></span><?= $xfBtn('count', 'Status Hitung') ?></th>
                     <th data-col="audit" class="t-center xf-th"><span class="xf-label"><?= __('Status Audit') ?></span><?= $xfBtn('audit', 'Status Audit') ?></th>
-                    <th data-col="locked" class="t-center xf-th" style="width:75px;"><span class="xf-label"><?= __('Kunci') ?></span><?= $xfBtn('locked', 'Kunci') ?></th>
-                    <th data-col="aksi" class="t-right" style="width:80px;"><?= __('Aksi') ?></th>
+                    <th data-col="locked" class="t-center xf-th"><span class="xf-label"><?= __('Kunci') ?></span><?= $xfBtn('locked', 'Kunci') ?></th>
+                    <th data-col="aksi" class="t-right"><?= __('Aksi') ?></th>
                 </tr>
             </thead>
             <tbody>
                 <?php if ($items['items'] === []): ?>
                     <tr>
                         <td colspan="<?= 13 + ($canSeeStockQty ? 2 : 0) ?>">
-                            <div class="empty-state" style="padding:2.5rem;text-align:center;">
-                                <div class="empty-icon" style="margin:0 auto .75rem;"><?= icon('package') ?></div>
+                            <div class="empty-state">
+                                <div class="empty-icon"><?= icon('package') ?></div>
                                 <h3><?= __('Tidak ada data') ?></h3>
                                 <p class="text-secondary"><?= __('Tidak ditemukan barang sesuai kriteria filter saat ini.') ?></p>
                             </div>
@@ -283,7 +283,7 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
                         <tr class="master-row">
                             <td class="t-center text-secondary mono" data-col="no"><?= $rowNo ?></td>
                             <td data-label="<?= __('Kode') ?>" data-col="code">
-                                <a href="<?= url('items/' . (int) $row['id']) ?>" class="code-badge mono" style="text-decoration:none;" title="<?= e($row['code']) ?>">
+                                <a href="<?= url('items/' . (int) $row['id']) ?>" class="code-badge mono" title="<?= e($row['code']) ?>">
                                     <span class="code-badge-val"><?= e($row['code']) ?></span>
                                 </a>
                             </td>
@@ -327,11 +327,11 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
                             <td data-label="<?= __('Selisih') ?>" class="t-center mono tabular" data-col="diff">
                                 <?php if ($cnt !== null): ?>
                                     <?php if ($diff === 0): ?>
-                                        <span class="badge badge-success" style="font-size:.75rem;padding:2px 6px;">0</span>
+                                        <span class="badge badge-success">0</span>
                                     <?php elseif ($diff < 0): ?>
-                                        <span class="badge badge-danger" style="font-size:.75rem;padding:2px 6px;"><?= $diff ?></span>
+                                        <span class="badge badge-danger"><?= $diff ?></span>
                                     <?php else: ?>
-                                        <span class="badge badge-info" style="font-size:.75rem;padding:2px 6px;">+<?= $diff ?></span>
+                                        <span class="badge badge-info">+<?= $diff ?></span>
                                     <?php endif; ?>
                                 <?php else: ?>
                                     <span class="faint">—</span>
@@ -352,7 +352,7 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
                             <!-- Status Kunci -->
                             <td data-label="<?= __('Kunci') ?>" class="t-center" data-col="locked">
                                 <?php if ($isLocked): ?>
-                                    <span title="<?= __('Terkunci untuk input') ?>" style="color:var(--warning,#dd6b20);"><?= icon('lock') ?></span>
+                                    <span title="<?= __('Terkunci untuk input') ?>"><?= icon('lock') ?></span>
                                 <?php else: ?>
                                     <span class="faint" title="<?= __('Terbuka') ?>"><?= icon('unlock') ?></span>
                                 <?php endif; ?>
@@ -374,13 +374,13 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
     <!-- ================================================================== -->
     <!-- 4. Pagination / Footer                                             -->
     <!-- ================================================================== -->
-    <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1rem;">
+    <div class="card-footer">
         <div class="text-secondary text-sm">
             <?= __('Menampilkan') ?> <?= (int) ($items['from'] ?? 0) ?> &ndash; <?= (int) ($items['to'] ?? 0) ?> <?= __('dari') ?> <?= (int) ($items['total'] ?? 0) ?> <?= __('data') ?>
         </div>
 
         <?php if (! $showAll && (int) ($items['last_page'] ?? 1) > 1): ?>
-        <nav class="pagination" aria-label="<?= __('Paginasi') ?>" style="display:flex;gap:.25rem;align-items:center;">
+        <nav class="pagination" aria-label="<?= __('Paginasi') ?>">
             <?php
             $curPage  = (int) ($items['page'] ?? 1);
             $lastPage = (int) ($items['last_page'] ?? 1);
@@ -394,7 +394,7 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
                 <a href="<?= $pageUrl($curPage - 1) ?>" class="btn btn-ghost btn-sm" aria-label="<?= __('Sebelumnya') ?>">&laquo; <?= __('Prev') ?></a>
             <?php endif; ?>
 
-            <span class="text-sm mono tabular px-2" style="padding:0 .5rem;">
+            <span class="text-sm mono tabular px-2">
                 <?= $curPage ?> / <?= $lastPage ?>
             </span>
 

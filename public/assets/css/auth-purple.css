@@ -220,6 +220,41 @@
 }
 .pp-error svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; }
 
+/* password toggle */
+.pp-pwd-wrap { position: relative; }
+.pp-pwd-wrap input { padding-right: 48px; }
+.pp-pwd-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    background: transparent;
+    border-radius: 8px;
+    color: var(--pp-muted);
+    cursor: pointer;
+    transition: color .15s ease, background .15s ease;
+}
+.pp-pwd-toggle:hover {
+    color: var(--pp-primary);
+    background: var(--pp-primary-soft);
+}
+.pp-pwd-toggle:focus-visible {
+    outline: 2px solid var(--pp-primary);
+    outline-offset: 2px;
+}
+.pp-pwd-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+}
+.pp-pwd-icon.pp-pwd-eye-off { display: none; }
+
 .pp-hint {
     margin: 8px 0 0;
     font-size: 12px;

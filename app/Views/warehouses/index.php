@@ -22,18 +22,18 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
 ?>
 
 <div class="card">
-    <div class="card-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.85rem 1.15rem;border-bottom:1px solid var(--border);">
-        <form method="get" action="<?= url('warehouses') ?>" id="wh-filter" style="display:flex;align-items:center;flex:1;min-width:240px;gap:.65rem;margin:0;" autocomplete="off">
+    <div class="card-toolbar">
+        <form method="get" action="<?= url('warehouses') ?>" id="wh-filter" autocomplete="off">
             <?php foreach (($filters['col'] ?? []) as $ck => $cvals): ?><?php foreach ((array) $cvals as $cv): ?><input type="hidden" name="col[<?= e($ck) ?>][]" value="<?= e($cv) ?>" class="col-hidden"><?php endforeach; ?><?php endforeach; ?>
-            <div class="form-group is-search" style="flex:1;max-width:380px;margin:0;">
+            <div class="form-group is-search">
                 <input type="search" id="w-search" name="search" value="<?= e($filters['search'] ?? '') ?>"
                        placeholder="<?= __('Cari kode, nama gudang, atau kota...') ?>"
-                       data-filter-live autocomplete="off" enterkeyhint="search" style="width:100%;min-height:38px;">
+                       data-filter-live autocomplete="off" enterkeyhint="search">
             </div>
             <span class="sf-filter-count" aria-live="polite"></span>
         </form>
 
-        <div class="table-toolbar" style="margin-left:auto;display:flex;gap:.55rem;align-items:center;">
+        <div class="table-toolbar">
             <button type="button" class="btn btn-info btn-icon-only" id="warehouses-adv-btn" aria-label="<?= __('Buka pencarian lanjutan') ?>" title="<?= __('Pencarian lanjutan') ?>"><?= icon('filter') ?></button>
             <?php if ($__whHasFilter): ?>
                 <a class="btn btn-ghost btn-icon-only col-clear-all" href="<?= url('warehouses') ?>" aria-label="<?= __('Hapus semua filter') ?>" title="<?= __('Hapus semua filter') ?>"><?= icon('x') ?></a>
@@ -67,16 +67,16 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
         <table class="data" id="wh-table" data-colmgr-key="warehouses-v1" data-colmgr-prefix="warehouses"><caption class="sr-only">Daftar gudang</caption>
             <thead>
                 <tr>
-                    <th class="xf-th" data-col="code" style="width:105px;"><span class="xf-label"><?= __('Kode') ?></span><?= $xfBtn('code', 'Kode') ?></th>
+                    <th class="xf-th" data-col="code"><span class="xf-label"><?= __('Kode') ?></span><?= $xfBtn('code', 'Kode') ?></th>
                     <th class="xf-th" data-col="name"><span class="xf-label"><?= __('Nama Gudang') ?></span><?= $xfBtn('name', 'Nama Gudang') ?></th>
-                    <th class="xf-th" data-col="city" style="width:115px;"><span class="xf-label"><?= __('Kota') ?></span><?= $xfBtn('city', 'Kota') ?></th>
-                    <th class="col-hide-tablet xf-th" data-col="address" style="max-width:180px;"><span class="xf-label"><?= __('Alamat') ?></span><?= $xfBtn('address', 'Alamat') ?></th>
-                    <th class="t-center xf-th" data-col="groups" style="width:65px;"><span class="xf-label"><?= __('Group') ?></span><?= $xfBtn('groups', 'Group') ?></th>
-                    <th class="t-center xf-th" data-col="racks" style="width:55px;"><span class="xf-label"><?= __('Rak') ?></span><?= $xfBtn('racks', 'Rak') ?></th>
-                    <th class="t-center xf-th" data-col="items" style="width:55px;"><span class="xf-label"><?= __('Item') ?></span><?= $xfBtn('items', 'Item') ?></th>
-                    <th class="t-center xf-th" data-col="status" style="width:105px;"><span class="xf-label"><?= __('Status') ?></span><?= $xfBtn('status', 'Status') ?></th>
+                    <th class="xf-th" data-col="city"><span class="xf-label"><?= __('Kota') ?></span><?= $xfBtn('city', 'Kota') ?></th>
+                    <th class="col-hide-tablet xf-th" data-col="address"><span class="xf-label"><?= __('Alamat') ?></span><?= $xfBtn('address', 'Alamat') ?></th>
+                    <th class="t-center xf-th" data-col="groups"><span class="xf-label"><?= __('Group') ?></span><?= $xfBtn('groups', 'Group') ?></th>
+                    <th class="t-center xf-th" data-col="racks"><span class="xf-label"><?= __('Rak') ?></span><?= $xfBtn('racks', 'Rak') ?></th>
+                    <th class="t-center xf-th" data-col="items"><span class="xf-label"><?= __('Item') ?></span><?= $xfBtn('items', 'Item') ?></th>
+                    <th class="t-center xf-th" data-col="status"><span class="xf-label"><?= __('Status') ?></span><?= $xfBtn('status', 'Status') ?></th>
                     <?php if (can('manage_warehouses')): ?>
-                        <th data-col="actions" class="t-right" style="width:85px;min-width:85px;"><?= __('Aksi') ?></th>
+                        <th data-col="actions" class="t-right"><?= __('Aksi') ?></th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -122,10 +122,10 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
                             </td>
                             <?php if (can('manage_warehouses')): ?>
                                 <td class="t-right" data-label="<?= __('Aksi') ?>">
-                                    <div class="btn-group" style="justify-content:flex-end;">
+                                    <div class="btn-group">
                                         <a class="btn btn-outline btn-xs" href="<?= url('warehouses/edit/' . (int) $w['id']) ?>" aria-label="Edit gudang <?= e($w['name']) ?>"><?= icon('edit') ?></a>
                                         <form method="post" action="<?= url('warehouses/' . (int) $w['id'] . '/delete') ?>"
-                                              data-confirm="<?= e(__('Hapus gudang :name?', ['name' => $w['name']])) ?>" style="display:inline;">
+                                              data-confirm="<?= e(__('Hapus gudang :name?', ['name' => $w['name']])) ?>">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-danger btn-xs" aria-label="Hapus gudang <?= e($w['name']) ?>"><?= icon('trash') ?></button>
                                         </form>

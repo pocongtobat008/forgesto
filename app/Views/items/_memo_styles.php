@@ -5,7 +5,7 @@
 //
 // PENTING: di halaman app biasa (memo_index, memo preview) CSS sudah dimuat oleh
 // layouts/app dengan urutan tokens -> app -> sf-ui. Memuat ulang app.css DI SINI
-// (setelah sf-ui.css) akan menurunkan kembali aturan !important lama app.css
+// (setelah sf-ui.css) akan menurunkan kembali aturan  lama app.css
 // (.sidebar{top:0;z-index:100} + .topbar{z-index:50}) sehingga SIDEBAR MENUTUPI
 // HEADER. Karena itu link di bawah hanya dirender pada mode standalone/PDF.
 $standalone = $standalone ?? false;
@@ -95,7 +95,7 @@ $standalone = $standalone ?? false;
     .memo-toolbar .spacer{flex:1 1 auto;}
     @page{size:A4;margin:0;}
     @media print{
-        .no-print{display:none !important;}
+        .no-print{display:none ;}
         .memo-stage{background:#fff;padding:0;min-height:0;}
         .memo-sheet{box-shadow:none;border-radius:0;margin:0;width:210mm;min-height:297mm;break-after:page;page-break-after:always;}
         .memo-sheet:last-child{break-after:auto;page-break-after:auto;}

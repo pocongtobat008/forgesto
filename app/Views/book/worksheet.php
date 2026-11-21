@@ -39,19 +39,19 @@ $isSto   = $tab === 'sto';
         <p>Periode ditutup <?= e((string) ($period['closed_at'] ?? '-')) ?> &middot; data historis <strong><?= __('read-only') ?></strong> dari snapshot.</p>
     </div>
     <div class="spacer"></div>
-    <div class="flex gap-sm items-center" style="flex-wrap:wrap;">
-        <a class="btn btn-outline" href="<?= url('tahun-buku/' . (int) ($period['id'] ?? 0)) ?>" style="min-height:44px;"><?= icon('arrow-left') ?> Ringkasan selisih</a>
+    <div class="flex gap-sm items-center">
+        <a class="btn btn-outline" href="<?= url('tahun-buku/' . (int) ($period['id'] ?? 0)) ?>"><?= icon('arrow-left') ?> Ringkasan selisih</a>
         <?php if (can('export_data')): ?>
-            <a class="btn btn-primary" href="<?= url('tahun-buku/' . (int) ($period['id'] ?? 0) . '/export') ?>" style="min-height:44px;"><?= icon('download') ?> Export</a>
+            <a class="btn btn-primary" href="<?= url('tahun-buku/' . (int) ($period['id'] ?? 0) . '/export') ?>"><?= icon('download') ?> Export</a>
         <?php endif; ?>
     </div>
 </div>
 
-<div class="sf-alert sf-alert-info mb-3" style="display:flex;align-items:center;gap:.85rem;padding:.9rem 1.15rem;border-radius:8px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);">
-    <div style="font-size:1.4rem;line-height:1;color:var(--brand);"><?= icon('shield-check') ?></div>
-    <div style="font-size:.875rem;line-height:1.45;">
+<div class="sf-alert sf-alert-info mb-3">
+    <div><?= icon('shield-check') ?></div>
+    <div>
         <strong>Mode Arsip Historis (Read-Only) &mdash; Periode <?= e($label) ?></strong>
-        <p class="muted" style="margin:.15rem 0 0;font-size:.825rem;">
+        <p class="muted">
             Seluruh data di menu <strong>Data STO</strong>, <strong>Audit</strong>, dan <strong>Rekonsiliasi</strong> di bawah ini adalah data historis tahun lalu / periode <?= e($label) ?> yang terkunci dalam mode baca saja.
         </p>
     </div>
@@ -81,7 +81,7 @@ $isSto   = $tab === 'sto';
         <span class="badge"><?= __('read-only') ?></span>
     </div>
 
-    <p class="text-sm muted" style="padding:0 1.1rem .6rem;margin:0;">
+    <p class="text-sm muted">
         <?php if ($isAudit): ?>
             Menampilkan item yang <strong><?= __('sudah diposting observer') ?></strong> pada periode ini (siap diaudit).
         <?php elseif ($isRecon): ?>
@@ -97,15 +97,15 @@ $isSto   = $tab === 'sto';
             <?= icon('search') ?>
             <input type="search" name="q" value="<?= e($q) ?>" autocomplete="off" placeholder="<?= __('Cari kode atau nama item...') ?>" aria-label="<?= __('Cari item periode') ?>">
         </div>
-        <select name="group_id" class="btn" aria-label="<?= __('Group') ?>" style="min-height:44px;max-width:220px;">
+        <select name="group_id" class="btn" aria-label="<?= __('Group') ?>">
             <option value="0"><?= __('Semua group') ?></option>
             <?php foreach ($groups as $g): ?>
                 <option value="<?= (int) $g['id'] ?>" <?= $groupId === (int) $g['id'] ? 'selected' : '' ?>><?= e($g['name']) ?></option>
             <?php endforeach; ?>
         </select>
-        <button type="submit" class="btn btn-brand" style="min-height:44px;"><?= icon('filter') ?> Terapkan</button>
+        <button type="submit" class="btn btn-brand"><?= icon('filter') ?> Terapkan</button>
         <?php if ($q !== '' || $groupId > 0): ?>
-            <a class="btn btn-ghost" style="min-height:44px;" href="<?= e($__tabLink($tab)) ?>"><?= icon('x') ?> Hapus</a>
+            <a class="btn btn-ghost" href="<?= e($__tabLink($tab)) ?>"><?= icon('x') ?> Hapus</a>
         <?php endif; ?>
     </form>
 
@@ -158,5 +158,5 @@ $isSto   = $tab === 'sto';
             </tbody>
         </table>
     </div>
-    <p class="text-sm muted" style="padding:.7rem 1.1rem 0;margin:0;">Ditampilkan maksimal 2.000 baris. Gunakan pencarian / filter group untuk mempersempit.</p>
+    <p class="text-sm muted">Ditampilkan maksimal 2.000 baris. Gunakan pencarian / filter group untuk mempersempit.</p>
 </section>

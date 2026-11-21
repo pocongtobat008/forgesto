@@ -49,19 +49,19 @@ $__tabs = [
 </div>
 
 <div class="grid grid-4 grid-tablet-4 memo-stats">
-    <div class="stat is-brand" style="--i:0">
+    <div class="stat is-brand">
         <div class="stat-icon"><?= icon('file-text') ?></div>
         <div class="stat-label"><?= __('Memo tercetak') ?></div>
         <div class="stat-value"><?= (int) $stats['printed'] ?></div>
         <div class="stat-meta"><?= __('lembar memo yang diunduh PDF') ?></div>
     </div>
-    <div class="stat is-info" style="--i:1">
+    <div class="stat is-info">
         <div class="stat-icon"><?= icon('check') ?></div>
         <div class="stat-label"><?= __('Item sudah pernah dicetak') ?></div>
         <div class="stat-value"><?= (int) $stats['unique'] ?></div>
         <div class="stat-meta">dari <?= (int) $stats['total'] ?> item</div>
     </div>
-    <div class="stat is-warning" style="--i:2">
+    <div class="stat is-warning">
         <div class="stat-icon"><?= icon('x') ?></div>
         <div class="stat-label"><?= __('Belum pernah dicetak') ?></div>
         <div class="stat-value"><?= (int) $stats['never'] ?></div>
@@ -77,7 +77,7 @@ $__tabs = [
             <a class="btn btn-outline btn-sm" href="<?= e($sampleUrl) ?>" target="_blank" rel="noopener"><?= icon('printer') ?> Cetak contoh</a>
         <?php endif; ?>
     </div>
-    <div class="by-body" style="padding:1rem;">
+    <div class="by-body">
         <?php if ($sample === []): ?>
             <div class="empty-state">
                 <div class="empty-icon"><?= icon('file-text') ?></div>
@@ -129,7 +129,7 @@ $__tabs = [
         <table class="data"><caption class="sr-only">Daftar barang untuk memo</caption>
             <thead>
                 <tr>
-                    <th style="width:44px"><span class="sr-only"><?= __('Pilih') ?></span></th>
+                    <th><span class="sr-only"><?= __('Pilih') ?></span></th>
                     <th><?= __('Kode') ?></th>
                     <th><?= __('Nama barang') ?></th>
                     <th class="col-hide-tablet"><?= __('Group') ?></th>

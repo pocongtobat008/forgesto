@@ -48,18 +48,18 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
 </div>
 
 <div class="card">
-    <div class="card-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.85rem 1.15rem;border-bottom:1px solid var(--border);">
-        <form method="get" action="<?= url('groups') ?>" id="groups-filter" style="display:flex;align-items:center;flex:1;min-width:240px;gap:.65rem;margin:0;" autocomplete="off">
+    <div class="card-toolbar">
+        <form method="get" action="<?= url('groups') ?>" id="groups-filter" autocomplete="off">
             <?php foreach (($filters['col'] ?? []) as $ck => $cvals): ?><?php foreach ((array) $cvals as $cv): ?><input type="hidden" name="col[<?= e($ck) ?>][]" value="<?= e($cv) ?>" class="col-hidden"><?php endforeach; ?><?php endforeach; ?>
-            <div class="form-group is-search" style="flex:1;max-width:380px;margin:0;">
+            <div class="form-group is-search">
                 <input type="search" id="groups-search" name="search" value="<?= e($filters['search'] ?? '') ?>"
                        placeholder="<?= __('Cari kode, nama group, gudang, atau petugas...') ?>"
-                       data-filter-live autocomplete="off" enterkeyhint="search" style="width:100%;min-height:38px;">
+                       data-filter-live autocomplete="off" enterkeyhint="search">
             </div>
             <span class="sf-filter-count" aria-live="polite"></span>
         </form>
 
-        <div class="table-toolbar" style="margin-left:auto;display:flex;gap:.55rem;align-items:center;">
+        <div class="table-toolbar">
             <button type="button" class="btn btn-info btn-icon-only" id="groups-adv-btn" aria-label="<?= __('Buka pencarian lanjutan') ?>" title="<?= __('Pencarian lanjutan') ?>"><?= icon('filter') ?></button>
             <?php if ($__hasFilter): ?>
                 <a class="btn btn-ghost btn-icon-only col-clear-all" href="<?= url('groups') ?>" aria-label="<?= __('Hapus semua filter') ?>" title="<?= __('Hapus semua filter') ?>"><?= icon('x') ?></a>
@@ -129,7 +129,7 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
                             data-search="<?= e($searchBlob) ?>">
                             <td data-col="code" data-label="<?= __('Kode') ?>"><span class="kbd"><?= e($group['code']) ?></span></td>
                             <td data-col="name" data-label="<?= __('Nama Group') ?>">
-                                <div class="cell-title"><a href="<?= url('groups/' . (int) $group['id']) ?>" style="color:inherit;text-decoration:none;"><?= e($group['name']) ?></a></div>
+                                <div class="cell-title"><a href="<?= url('groups/' . (int) $group['id']) ?>"><?= e($group['name']) ?></a></div>
                                 <div class="cell-sub"><?= e($group['description'] ?: '-') ?></div>
                                 <?php if (! empty($group['pic_name']) || ! empty($group['pic_employee_id'])): ?>
                                     <div class="cell-sub"><?= __('PIC') ?>: <?= e($group['pic_name'] ?: $group['pic_employee_id']) ?><?= ! empty($group['pic_name']) && ! empty($group['pic_employee_id']) ? ' <span class="mono">(' . e($group['pic_employee_id']) . ')</span>' : '' ?></div>
@@ -179,12 +179,12 @@ $xfBtn = static fn (string $k, string $lbl): string => '<button type="button" cl
                                 </span>
                             </td>
                             <td data-col="actions" class="t-right" data-label="<?= __('Aksi') ?>">
-                                <div class="btn-group" style="justify-content:flex-end;">
+                                <div class="btn-group">
                                     <a class="btn btn-outline btn-xs" href="<?= url('groups/' . (int) $group['id']) ?>" aria-label="Lihat detail <?= e($group['name']) ?>"><?= icon('eye') ?></a>
                                 <?php if (can('manage_groups')): ?>
                                     <a class="btn btn-outline btn-xs" href="<?= url('groups/edit/' . (int) $group['id']) ?>" aria-label="Edit group <?= e($group['name']) ?>"><?= icon('edit') ?></a>
                                     <form method="post" action="<?= url('groups/' . (int) $group['id'] . '/delete') ?>"
-                                          data-confirm="<?= e(__('Hapus group :name? Semua data terkait akan ikut terhapus.', ['name' => $group['name']])) ?>" style="display:inline;">
+                                          data-confirm="<?= e(__('Hapus group :name? Semua data terkait akan ikut terhapus.', ['name' => $group['name']])) ?>">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="btn btn-danger btn-xs" aria-label="Hapus group <?= e($group['name']) ?>"><?= icon('trash') ?></button>
                                     </form>

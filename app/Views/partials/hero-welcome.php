@@ -160,7 +160,7 @@ if ($hHasWh) {
         <?php if ($hProgress !== null): ?>
             <span class="sf-hero-progress" role="progressbar" aria-valuenow="<?= (int) $hProgress['pct'] ?>" aria-valuemin="0" aria-valuemax="100"
                   aria-label="<?= e(__('Progres penghitungan')) ?>">
-                <span class="sf-hero-progress-bar"><i style="width: <?= (int) $hProgress['pct'] ?>%"></i></span>
+                <span class="sf-hero-progress-bar"><i></i></span>
                 <span class="sf-hero-progress-txt"><?= e((string) ($hProgress['text'] ?? '')) ?></span>
             </span>
         <?php endif; ?>

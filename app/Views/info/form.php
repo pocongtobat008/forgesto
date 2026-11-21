@@ -31,7 +31,7 @@ $roleLabel = static fn (string $r): string => match ($r) {
     </div>
 </div>
 
-<div class="card" style="max-width:820px;">
+<div class="card">
     <div class="card-header"><h2><?= __('Isi Informasi') ?></h2></div>
     <div class="card-body">
         <form method="post" action="<?= $action ?>">

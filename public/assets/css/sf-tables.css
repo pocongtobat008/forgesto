@@ -870,3 +870,4 @@ html:not([data-view="cards"]) #users-table .cell-sub {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.table-wrap, .table { content-visibility: auto; }

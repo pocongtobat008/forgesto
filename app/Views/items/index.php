@@ -61,7 +61,7 @@ foreach ($__keepKeys as $__k) {
     <div class="spacer"></div>
     <div class="btn-group">
         <?php if (! empty($isReadOnly)): ?>
-            <span class="badge badge-warning" style="font-size:.875rem;padding:.45rem .85rem;display:inline-flex;align-items:center;gap:.4rem;">
+            <span class="badge badge-warning">
                 <?= icon('lock') ?> <?= __('Mode Read-Only') ?> &middot; <?= e($currentPeriod['audit_month'] ?? '') ?>
             </span>
         <?php else: ?>
@@ -78,25 +78,25 @@ foreach ($__keepKeys as $__k) {
 <?= \App\Core\View::partial('partials/process-trail', ['trail' => $trail ?? [], 'trailGroupId' => $trailGroupId ?? null]) ?>
 <!-- Ringkasan cepat -->
 <div class="grid grid-4 grid-tablet-4">
-    <div class="stat is-brand" style="--i:0">
+    <div class="stat is-brand">
         <div class="stat-icon"><?= icon('package') ?></div>
         <span class="stat-label"><?= __('Total') ?></span>
         <div class="stat-value"><?= (int) $summary['total'] ?></div>
         <div class="stat-meta"><?= __('item sesuai filter') ?></div>
     </div>
-    <div class="stat is-success" style="--i:1">
+    <div class="stat is-success">
         <div class="stat-icon"><?= icon('check') ?></div>
         <span class="stat-label"><?= __('status.counted') ?></span>
         <div class="stat-value"><?= (int) $summary['counted'] ?></div>
         <div class="stat-meta"><?= percent((int) $summary['counted'], (int) $summary['total']) ?>%</div>
     </div>
-    <div class="stat is-info" style="--i:2">
+    <div class="stat is-info">
         <div class="stat-icon"><?= icon('clipboard-check') ?></div>
         <span class="stat-label"><?= __('status.audited') ?></span>
         <div class="stat-value"><?= (int) $summary['audited'] ?></div>
         <div class="stat-meta"><?= percent((int) $summary['audited'], (int) $summary['total']) ?>%</div>
     </div>
-    <div class="stat is-danger" style="--i:3">
+    <div class="stat is-danger">
         <div class="stat-icon"><?= icon('alert-circle') ?></div>
         <span class="stat-label"><?= __('status.not_counted') ?></span>
         <div class="stat-value"><?= (int) $summary['not_counted'] ?></div>
@@ -135,7 +135,7 @@ foreach ($__keepKeys as $__k) {
       window.addEventListener('pageshow', hide);
     })();
     </script>
-    <form method="get" action="<?= url('items') ?>" class="filters items-filters" id="items-filter" style="border:none;box-shadow:none;">
+    <form method="get" action="<?= url('items') ?>" class="filters items-filters" id="items-filter">
         <div class="filter-bar">
             <div class="form-group is-search">
                 <label for="search"><?= __('label.quick_search') ?></label>
@@ -212,7 +212,7 @@ foreach ($__keepKeys as $__k) {
     }
     ?>
     <?php if (can_action('items', 'post') && can('post_data') && count((array) ($filters['group_id'] ?? [])) === 1 && $__tab === 'counted'): ?>
-        <div class="card-body" style="padding:.85rem 1.1rem;border-bottom:1px solid var(--border);">
+        <div class="card-body">
             <form method="post" action="<?= url('items/bulk-post') ?>" class="flex items-center gap wrap"
                   data-confirm="<?= e(__('Posting semua data yang sudah dihitung pada group ini ke audit?')) ?>">
                 <?= csrf_field() ?>
@@ -297,12 +297,12 @@ foreach ($__keepKeys as $__k) {
     <table class="data" id="items-table" data-rowdetail data-colmgr-key="items-v1" data-colmgr-prefix="items" data-colmgr-preset="<?= e(implode(',', $__preset)) ?>"><caption class="sr-only">Daftar barang</caption>
             <thead>
                 <tr>
-                    <th data-col="select" style="width:44px" class="t-center th-select-all" title="<?= __('Pilih semua item tampil') ?>">
+                    <th data-col="select" class="t-center th-select-all" title="<?= __('Pilih semua item tampil') ?>">
                         <?php if (empty($isReadOnly)): ?>
                         <input type="checkbox" id="memo-all" class="memo-all-table" aria-label="<?= __('Pilih semua item tampil') ?>">
                         <?php endif; ?>
                     </th>
-                    <th data-col="actions" style="width:140px" class="t-center"><?= __('Aksi') ?></th>
+                    <th data-col="actions" class="t-center"><?= __('Aksi') ?></th>
                     <?php
                     // REORDERED: Aksi + Status Hitung di kiri, HAPUS Sistem & Selisih (petugas tidak boleh lihat qty sistem)
                     $XF_COLS = [
@@ -399,15 +399,15 @@ foreach ($__keepKeys as $__k) {
                             data-count-status="<?= e($item['count_status']) ?>"
                             data-audit-status="<?= e($item['audit_status']) ?>"
                             data-is-locked="<?= $isLocked ? '1' : '0' ?>">
-                            <td class="memo-pick"><?php if (empty($isReadOnly)): ?><input type="checkbox" class="memo-check" value="<?= (int) ($item['item_id'] ?? $item['id']) ?>" aria-label="Pilih item <?= e($item['code']) ?>"><?php else: ?><span class="muted" style="font-size:.8rem;">-</span><?php endif; ?></td>
+                            <td class="memo-pick"><?php if (empty($isReadOnly)): ?><input type="checkbox" class="memo-check" value="<?= (int) ($item['item_id'] ?? $item['id']) ?>" aria-label="Pilih item <?= e($item['code']) ?>"><?php else: ?><span class="muted">-</span><?php endif; ?></td>
                             <td data-label="<?= __('Aksi') ?>" class="t-center cell-action">
                                 <?php if ($canCount): ?>
-                                    <form method="post" action="<?= url('items/' . (int) $item['id'] . '/count') ?>" class="flex gap-sm items-center form-count-action" style="justify-content:center;">
+                                    <form method="post" action="<?= url('items/' . (int) $item['id'] . '/count') ?>" class="flex gap-sm items-center form-count-action">
                                         <?= csrf_field() ?>
                                         <input type="number" name="counted_qty" min="0" value="<?= $item['counted_qty'] === null ? '' : (int) $item['counted_qty'] ?>" placeholder="0"
                                                class="input-counted-qty"
-                                               style="width:84px;padding:.3rem .5rem;font-size:.8rem;" aria-label="<?= __('Jumlah hitung') ?>" required>
-                                        <button type="button" class="btn btn-outline btn-xs btn-count-action" aria-label="<?= __('Simpan hitung') ?>" title="<?= __('Konfirmasi simpan hitungan') ?>"><?= icon('check') ?></button>
+                                               aria-label="<?= __('Jumlah hitung') ?>" required>
+                                        <button type="button" class="btn btn-outline btn-xs btn-count-action" aria-label="<?= __('Simpan hitung') ?>" title="<?= __('Simpan hitung') ?>"><?= icon('check') ?></button>
                                     </form>
                                 <?php else: ?>
                                     <a class="btn btn-outline btn-xs" href="<?= url('items/' . (int) $item['id']) ?>"><?= icon('eye') ?> Detail</a>
@@ -707,10 +707,10 @@ foreach ($__keepKeys as $__k) {
 
 <!-- Bottom Action Bar (Mobile/Tablet) -->
 <div class="bottom-action-bar">
-    <button type="button" class="btn btn-primary" data-scan-open style="flex: 1;">
+    <button type="button" class="btn btn-primary" data-scan-open>
         <?= icon('scan') ?> Scan Barcode
     </button>
-    <button type="button" class="btn btn-outline" onclick="document.querySelector('#search').focus()" style="flex: 0 0 auto;">
+    <button type="button" class="btn btn-outline" onclick="document.querySelector('#search').focus()">
         <?= icon('search') ?> Cari
     </button>
 </div>

@@ -63,10 +63,10 @@ foreach ($rows as $r) {
 
 <?php $warnings = is_array($out['warnings'] ?? null) ? $out['warnings'] : []; ?>
 <?php if ($warnings !== []): ?>
-<div class="alert alert-warning" style="margin-bottom:1rem;">
+<div class="alert alert-warning">
     <div>
         <strong>Perhatian — data tidak masuk ke sistem:</strong>
-        <ul style="margin:.4rem 0 0;padding-left:1.1rem;font-size:.88rem;">
+        <ul>
             <?php foreach ($warnings as $w): ?><li><?= e($w) ?></li><?php endforeach; ?>
         </ul>
     </div>
@@ -74,7 +74,7 @@ foreach ($rows as $r) {
 <?php endif; ?>
 
 <?php if (! $dryRun && $tot['created'] + $tot['updated'] === 0): ?>
-<div class="alert alert-error" style="margin-bottom:1rem;">
+<div class="alert alert-error">
     <div>
         <strong>Mode SIMPAN dijalankan, tetapi 0 baris tersimpan.</strong>
         Tidak ada data baru di database — periksa pesan kesalahan di bawah.
@@ -86,7 +86,7 @@ foreach ($rows as $r) {
     <div class="card-header"><h2><?= __('Ringkasan per sheet') ?></h2></div>
     <?php if ($rows === []): ?>
         <div class="card-body">
-            <p class="muted" style="margin:0;">
+            <p class="muted">
                 Tidak ada baris data yang terbaca dari file ini. Pastikan nama sheet sesuai
                 (<?= e(implode(', ', array_keys($labels))) ?>) dan baris pertama berisi header kolom.
             </p>
@@ -130,7 +130,7 @@ foreach ($rows as $r) {
 <div class="card mt-2">
     <div class="card-header"><h2>Pesan kesalahan (<?= count($allErr) ?>)</h2></div>
     <div class="card-body">
-        <ul style="margin:0;padding-left:1.1rem;font-size:.85rem;">
+        <ul>
             <?php foreach ($allErr as $err): ?><li><?= e($err) ?></li><?php endforeach; ?>
         </ul>
     </div>
@@ -140,7 +140,7 @@ foreach ($rows as $r) {
 <?php if ($dryRun): ?>
 <div class="card mt-2">
     <div class="card-body">
-        <p class="text-sm muted" style="margin:0 0 .75rem;">
+        <p class="text-sm muted">
             Mode simpan butuh file diunggah ulang. Kembali ke halaman Import, pilih file yang sama,
             lalu klik "Simpan Master".
         </p>

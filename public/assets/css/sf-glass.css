@@ -221,7 +221,6 @@ html, body {
   border-radius: 50%;
   filter: blur(var(--sf-g-blob-blur));
   opacity: 0.9;
-  will-change: transform;
   transform: translate3d(0, 0, 0);
 }
 .sf-aurora-blob.b1 { background: var(--sf-g-aur-1); top: -22vw; left: -12vw; animation: sf-aurora-a var(--sf-g-dur-drift) var(--sf-g-ease-io) infinite alternate; }
@@ -1206,3 +1205,4 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, .nav-item:focus
   position: relative;
   z-index: 210;
 }
+@media (prefers-reduced-motion: reduce) { .sf-aurora-blob, .sf-aurora-waves path { animation: none !important; } }
