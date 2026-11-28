@@ -1,216 +1,551 @@
 <?php
-/**
- * Main application layout — Mantine AppShell & Enterprise SaaS Architecture.
- * Topbar spans 100% full-width at the top, sidebar sits below header.
- *
- * @var string $content
- * @var string $title
- */
 
-use App\Core\View;
+declare(strict_types=1);
 
-$user = auth();
+namespace App\Controllers;
 
-// Sidebar counters. Guarded so a navigation query never breaks the page.
-session_start();
-$unread = $_SESSION['sidebar_unread'] ?? null;
-$openDiscrepancies = $_SESSION['sidebar_open_discrepancies'] ?? null;
-$activeBookPeriod = $_SESSION['sidebar_active_book_period'] ?? null;
+use App\Core\Auth;
+use App\Core\Controller;
+use App\Core\Request;
+use App\Models\ActivityLog;
+use App\Models\Audit;
+use App\Models\Device;
+use App\Models\Discrepancy;
+use App\Models\Group;
+use App\Models\Item;
+use App\Models\Location;
+use App\Models\Notification;
 
-if ($unread === null) {
-    $unread = (new \App\Models\Notification())->unreadCount();
-    $_SESSION['sidebar_unread'] = $unread;
-}
-if ($openDiscrepancies === null) {
-    $openDiscrepancies = (new \App\Models\Discrepancy())->openCount();
-    $_SESSION['sidebar_open_discrepancies'] = $openDiscrepancies;
-}
-if ($activeBookPeriod === null) {
-    $activeBookPeriod = (new \App\Models\AuditPeriod())->active();
-    $_SESSION['sidebar_active_book_period'] = $activeBookPeriod;
-}
-?>
-<!DOCTYPE html>
-<html lang="<?= e(current_locale()) ?>" data-theme="light">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#228be6">
-    <meta name="csrf-token" content="<?= csrf_token() ?>">
-    <meta name="sf-base" content="<?= e(rtrim(App\Core\Request::basePath(), '/')) ?>">
-    <title><?= e($pageTitle) ?> &middot; <?= e(config('app.name')) ?></title>
+class ItemController extends Controller
+{
+    use BookPeriodActions;
+    use ItemMemoActions;
+    use ItemMemoPdfActions;
 
-    <link rel="icon" type="image/svg+xml" href="<?= asset_v('img/logo.svg') ?>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..800&display=swap">
-    <!-- Semua CSS digabung & minify untuk performa (1 request) -->
-    <link rel="stylesheet" href="<?= asset_v('css/combined.min.css') ?>">
-    <style id="progress-controls-layer-fix">
-        #main-content .prg-toolbar { position:relative; z-index:20; isolation:isolate; overflow:visible; }
-        #main-content .prg-sort,
-        #main-content .prg-sort .sf-select { position:relative; z-index:30; }
-        #main-content .prg-sort .sf-select-panel { z-index:1000 !important; }
-        #main-content .prg-grid { position:relative; z-index:1; }
-        #main-content .pg-bar { position:relative; z-index:10; overflow:visible; }
-        #main-content .pg-switch { position:relative; z-index:11; }
-        @media (max-width:640px) {
-            #main-content .prg-toolbar,
-            #main-content .prg-sort { z-index:20; }
+    public function index(): string
+    {
+        $itemModel = new Item();
+        $filters = $itemModel->normaliseFilters($_GET);
+        $page = max(1, Request::int('page', 1));
+        $perPage = (int) config('app.per_page', 15);
+        $showAll = Request::string('all', '') === '1';
+        if ($showAll) {
+            $page = 1;
+            $perPage = 2000;
         }
-    </style>
-    <script>try{var __v=localStorage.getItem('sf:viewmode'),__q=new URLSearchParams(location.search).get('view');if(__q==='cards'||__q==='table'||__q==='auto')__v=__q;if(__v==='cards'||__v==='table')document.documentElement.setAttribute('data-view',__v);}catch(e){}</script>
-    <?= $headExtra ?? '' ?>
 
-    <script>
-        (function () {
-            try {
-                var saved = localStorage.getItem('sf-theme');
-                // Default theme = LIGHT. Dark hanya bila user memilihnya sendiri.
-                if (saved === 'dark') {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                } else {
-                    document.documentElement.setAttribute('data-theme', 'light');
-                }
-                // Persistent collapsed desktop rail
-                if (window.innerWidth >= 1024 && localStorage.getItem('stockforge-sidebar') === 'collapsed') {
-                    document.documentElement.classList.add('sidebar-collapsed');
-                }
-            } catch (e) {}
-        })();
-    </script>
-</head>
-<body
-    data-user-role="<?= e((string) \App\Core\Auth::role()) ?>"
-    data-user-id="<?= (int) \App\Core\Auth::id() ?>"
-    data-can-see-qty="<?= can_see_stock_qty() ? '1' : '0' ?>"
-    data-pic-groups="<?= e(implode(',', array_map('intval', $picGroups ?? []))) ?>"
-    data-active-group="<?= isset($activeGroup) && $activeGroup !== null ? (int) $activeGroup : '' ?>"
-    data-group-pending="<?= (int) ($groupPending ?? 0) ?>"
-    data-base-url="<?= e(\App\Core\Request::basePath()) ?>">
+        $itemsPage = $itemModel->listDetailed($filters, $page, $perPage);
+        if ($page > (int) $itemsPage['last_page']) {
+            $page = (int) $itemsPage['last_page'];
+            $itemsPage = $itemModel->listDetailed($filters, $page, $perPage);
+        }
 
-    <a class="sf-skip-link" href="#main-content">Lewati ke konten utama</a>
+        // Jumlah tab dihitung TANPA filter status hitung, agar angkanya absolut
+        // (tidak ikut berubah saat salah satu tab aktif).
+        $tabFilters = $filters;
+        $tabFilters['count_status'] = [];
+        $tabCounts = $itemModel->summary($tabFilters);
 
-    <!-- Layer 0: ambient Aurora Glass + wave (dekoratif, tidak diakses AT) -->
-    <div class="sf-aurora" aria-hidden="true">
-        <span class="sf-aurora-blob b1"></span><span class="sf-aurora-blob b2"></span>
-        <span class="sf-aurora-blob b3"></span><span class="sf-aurora-blob b4"></span>
-        <svg class="sf-aurora-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path class="sf-w3" d="M0,250 C240,206 480,290 720,254 C960,218 1200,268 1440,232 L1440,320 L0,320 Z"/>
-            <path class="sf-w2" d="M0,272 C260,236 520,300 780,266 C1040,232 1220,286 1440,252 L1440,320 L0,320 Z"/>
-            <path class="sf-w1" d="M0,292 C240,268 500,314 760,290 C1020,266 1220,306 1440,282 L1440,320 L0,320 Z"/>
-        </svg>
-    </div>
-    <div class="app-shell">
-        <?= View::partial('partials/topbar', [
-            'user'              => $user,
-            'title'             => $pageTitle,
-            'subtitle'          => $subtitle ?? (string) config('app.tagline'),
-            'unread'            => $unread,
-            'activeBookPeriod'  => $activeBookPeriod,
-        ]) ?>
+        // --- Konteks Posting: PIC group + gate penghitungan ---
+        // Group aktif = satu-satunya group yang difilter; kalau kosong, pakai
+        // group pertama yang boleh diposting oleh user.
+        $activeGroup = count((array) ($filters['group_id'] ?? [])) === 1
+            ? (int) ((array) $filters['group_id'])[0]
+            : null;
 
-        <div class="app-body">
-            <?= View::partial('partials/sidebar', [
-                'user'              => $user,
-                'unread'            => $unread,
-                'openDiscrepancies' => $openDiscrepancies,
-                'activeBookPeriod'  => $activeBookPeriod,
-            ]) ?>
+        $picGroups = (new \App\Models\GroupObserver())->groupIdsForPic((int) Auth::id());
+        if (Auth::allGroups()) {
+            // poweradmin/adminsto melihat semua group (bisa posting untuk semua).
+            $picGroups = array_map(static fn ($g) => (int) $g['id'], (new Group())->forActiveUser());
+        }
+        $picGroups = array_values(array_unique(array_map('intval', $picGroups)));
 
-            <div class="sidebar-backdrop" data-sidebar-backdrop></div>
+        $groupPending = 0;
+        $readiness = ['pending' => 0, 'counted' => 0, 'posted' => 0, 'total' => 0, 'ready' => false];
+        if ($activeGroup !== null) {
+            $readiness = $itemModel->postingReadiness($activeGroup, 'default');
+            $groupPending = (int) $readiness['pending'];
+        }
 
-            <div class="main">
-                <main class="content" id="main-content" tabindex="-1">
-                    <?= View::partial('partials/flash') ?>
-                    <?php
-                    $__bp = $activeBookPeriod ?? null;
-                    $__isReadOnly = $__bp !== null && (($__bp['status'] ?? 'open') === 'closed' || ! empty($__bp['is_archive_view']));
-                    if ($__isReadOnly):
-                        $__bpMonths = ['01'=>'Januari','02'=>'Februari','03'=>'Maret','04'=>'April','05'=>'Mei','06'=>'Juni',
-                                       '07'=>'Juli','08'=>'Agustus','09'=>'September','10'=>'Oktober','11'=>'November','12'=>'Desember'];
-                        $__bpParts = explode('-', (string) ($__bp['audit_month'] ?? ''));
-                        $__bpLabel = trim(($__bpMonths[$__bpParts[1] ?? ''] ?? ($__bp['audit_month'] ?? '')) . ' ' . ($__bpParts[0] ?? ''));
-                    ?>
-                    <div class="sf-archive-banner">
-                        <div>
-                            <span class="sf-archive-icon" aria-hidden="true"><?= icon('lock') ?></span>
-                            <div>
-                                <strong><?= __('Mode Read-Only') ?>:</strong> <?= __('Anda sedang membuka') ?> <strong>Tahun Buku <?= e($__bpLabel) ?></strong> (<?= __('Periode Ditutup') ?>). <?= __('Seluruh data terkunci dan hanya untuk ditinjau.') ?>
-                            </div>
-                        </div>
-                        <a href="<?= url('tahun-buku/kembali') ?>" class="btn btn-outline btn-xs">
-                            <?= icon('corner-up-left') ?> <?= __('Kembali ke Periode Berjalan') ?>
-                        </a>
-                    </div>
-                    <?php endif; ?>
+        return $this->view('items/index', [
+            'title'         => __('Data STO'),
+            'showAll'       => $showAll,
+            'items'         => $itemsPage,
+            'filters'       => $filters,
+            'groups'        => (new Group())->forActiveUser(),
+            'locations'     => (new Location())->forActiveUser(),
+            'summary'       => $itemModel->summary($filters),
+            'tabCounts'     => $tabCounts,
+            'countStatuses' => Item::COUNT_STATUSES,
+            'auditStatuses' => Item::AUDIT_STATUSES,
+            'activeGroup'   => $activeGroup,
+            'picGroups'     => $picGroups,
+            'readiness'     => $readiness,
+            'groupPending'  => $groupPending,
+        ]);
+    }
 
-                    <?php
-                    $currentPath = trim(App\Core\Request::path(), '/');
-                    $pathTitles = [
-                        'dashboard'            => __('Dashboard'),
-                        'items'                => __('Observer'),
-                        'items/create'         => __('Tambah Data STO'),
-                        'items/memo'           => __('Marking Memo'),
-                        'items/memo_index'     => __('Marking Memo'),
-                        'audit'                => __('Audit'),
-                        'discrepancies'        => __('Selisih'),
-                        'reconciliation'       => __('Rekonsiliasi'),
-                        'reconciliation/audit' => __('Audit Rekonsiliasi'),
-                        'tahun-buku'           => __('Tahun Buku'),
-                        'reports'              => __('Report'),
-                        'groups'               => __('Group & Tim'),
-                        'master-data'          => __('Data Master'),
-                        'warehouses'           => __('Gudang'),
-                        'locations'            => __('Lokasi'),
-                        'devices'              => __('Device'),
-                        'users'                => __('Pengguna'),
-                        'employee-ids'         => __('ID Karyawan'),
-                        'user-rules'           => __('Aturan Menu'),
-                        'activity'             => __('Aktivitas'),
-                        'import'               => __('Impor Data'),
-                        'exports'              => __('Ekspor Data'),
-                        'notifications'        => __('Notifikasi'),
-                        'profile'              => __('Profil & Akses'),
-                    ];
-                    $pageLabel = $pathTitles[$currentPath] ?? ($pageTitle ?? '');
-                    if ($currentPath !== '' && $currentPath !== 'dashboard'):
-                    ?>
-                    <nav class="sf-breadcrumb" aria-label="Breadcrumb">
-                        <a href="<?= url('dashboard') ?>" class="sf-bc-link"><?= __('Beranda') ?></a>
-                        <span class="sf-bc-sep">/</span>
-                        <span class="sf-bc-current"><?= e($pageLabel) ?></span>
-                    </nav>
-                    <?php endif; ?>
+    /**
+     * JSON: cari satu item berdasarkan kode untuk scan barcode.
+     *
+     * Endpoint ini membuat scan tetap bekerja walau item berada di tab atau
+     * halaman lain — pencarian dilakukan di database, bukan di DOM yang aktif.
+     */
+    public function lookup(): never
+    {
+        if (! Auth::check()) {
+            header('Content-Type: application/json; charset=utf-8');
+            http_response_code(401);
+            echo json_encode(['found' => false, 'message' => 'Sesi berakhir. Muat ulang halaman.']);
+            exit;
+        }
 
-                    <?= $content ?>
-                </main>
-            </div>
-        </div>
-    </div>
+        $code = trim((string) ($_GET['code'] ?? ''));
+        if ($code === '') {
+            header('Content-Type: application/json; charset=utf-8');
+            http_response_code(400);
+            echo json_encode(['found' => false, 'message' => 'Kode kosong.']);
+            exit;
+        }
 
-    <?= View::partial('partials/palette') ?>
-    <?= View::partial('partials/menu-rule-modal') ?>
+        $itemModel = new Item();
+        $item = $itemModel->findByCode($code);
 
-    <script src="<?= asset_v('js/app.js') ?>"></script>
-    <script src="<?= asset_v('js/sf-fast-nav.js') ?>" defer></script>
-    <script src="<?= asset_v('js/spotlight.js') ?>"></script>
-    <script src="<?= asset_v('js/palette-scan.js') ?>"></script>
-    <script src="<?= asset_v('js/sf-ui.js') ?>"></script>
-    <script src="<?= asset_v('js/notif-popup.js') ?>"></script>
-    <script src="<?= asset_v('js/wh-modal.js') ?>"></script>
-    <script src="<?= asset_v('js/sf-mat.js') ?>"></script>
-    <script src="<?= asset_v('js/sf-motion.js') ?>" defer></script>
-    <script src="<?= asset_v('js/sf-motion-x.js') ?>" defer></script>
-    <script src="<?= asset_v('js/money-fit.js') ?>" defer></script>
-    <script src="<?= asset_v('js/table-colmgr.js') ?>"></script>
-    <script src="<?= asset_v('js/sf-viewmode.js') ?>" defer></script>
-    <script src="<?= asset_v('js/sf-scrollkeep.js') ?>" defer></script>
-    <!-- Expand/collapse + detail baris untuk semua tabel data -->
-    <script src="<?= asset_v('js/sf-tables-expand.js') ?>" defer></script>
-    <!-- Muat ulang Informasi/notifikasi di tempat (tanpa logout) -->
-    <script src="<?= asset_v('js/info-refresh.js') ?>" defer></script>
-    <?= $bodyExtra ?? '' ?>
-</body>
-</html>
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+
+        if ($item === null) {
+            echo json_encode([
+                'found'   => false,
+                'message' => 'Barang dengan kode "' . $code . '" tidak ditemukan' . (Auth::allGroups() ? '.' : ' pada gudang/group Anda.'),
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $isLocked = (int) $item['is_locked'] === 1;
+        $canCount = Auth::can('count_data') && (! $isLocked || Auth::can('unlock_data'));
+
+        echo json_encode([
+            'found' => true,
+            'item'  => [
+                'id'            => (int) $item['id'],
+                'code'          => $item['code'],
+                'name'          => $item['name'],
+                'group'         => $item['group_name'] ?: '-',
+                'group_code'    => $item['group_code'] ?? '',
+                'location'      => $item['location_name'] ?: '-',
+                'device'        => $item['device_name'] ?: '-',
+                'unit'          => $item['unit'] ?: 'UNIT',
+                'category'      => $item['category'] ?: '-',
+                'sub_inventory' => $item['sub_inventory'] ?? '',
+                'expected_qty'  => (can_see_stock_qty() && $item['expected_qty'] !== null) ? (int) $item['expected_qty'] : null,
+                'can_see_qty'   => can_see_stock_qty(),
+                'counted_qty'   => $item['counted_qty'] === null ? null : (int) $item['counted_qty'],
+                'count_status'  => $item['count_status'],
+                'audit_status'  => $item['audit_status'],
+                'is_locked'     => $isLocked,
+                'needs_recount' => (int) ($item['needs_recount'] ?? 0) === 1,
+                'condition_note'=> $item['condition_note'] ?? '',
+            ],
+            'can_count' => $canCount,
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /** JSON: nilai unik untuk dropdown filter Excel satu kolom. */
+    public function distinct(array $params = []): never
+    {
+        $itemModel = new Item();
+        $filters = $itemModel->normaliseFilters($_GET);
+        $key = (string) ($_GET['key'] ?? '');
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['values' => $itemModel->distinctValues($key, $filters)], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /** Export xlsx: hanya baris yang lolos filter aktif (tanpa pagination). */
+    public function exportFiltered(array $params = []): never
+    {
+        if (! can('export_data')) {
+            http_response_code(403);
+            echo 'Forbidden';
+            exit;
+        }
+
+        $itemModel = new Item();
+        $filters = $itemModel->normaliseFilters($_GET);
+        $rows = $itemModel->exportRows($filters);
+
+        $dir = dirname(__DIR__, 2) . "/storage/exports";
+        if (! is_dir($dir)) @mkdir($dir, 0775, true);
+        $fileName = 'data_sto_filter_' . date('Ymd_His') . '.xlsx';
+        $outPath = $dir . '/' . $fileName;
+
+        $script = dirname(__DIR__, 2) . '/scripts/export_items_xlsx.py';
+        $json = json_encode(['out' => $outPath, 'rows' => $rows, 'meta' => [
+            'Dibuat oleh' => (string) (Auth::user()['name'] ?? ''),
+            'Waktu export' => date('Y-m-d H:i:s'),
+            'Jumlah baris' => count($rows),
+        ]], JSON_UNESCAPED_UNICODE);
+
+        $proc = proc_open(['python3', $script], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        $stdout = '';
+        if (is_resource($proc)) {
+            fwrite($pipes[0], (string) $json);
+            fclose($pipes[0]);
+            $stdout = stream_get_contents($pipes[1]);
+            fclose($pipes[1]);
+            fclose($pipes[2]);
+            proc_close($proc);
+        }
+        $res = json_decode(trim($stdout), true);
+        if (! is_array($res) || empty($res['ok']) || ! is_file($outPath)) {
+            http_response_code(500);
+            echo 'Export gagal.';
+            exit;
+        }
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="' . $fileName . '"');
+        header('Content-Length: ' . filesize($outPath));
+        readfile($outPath);
+        @unlink($outPath);
+        exit;
+    }
+    public function create(): string
+    {
+        $this->authorize('manage_data');
+
+        return $this->view('items/form', [
+            'title'     => __('Tambah Data'),
+            'item'      => null,
+            'groups'    => (new Group())->forActiveUser(),
+            'locations' => (new Location())->forActiveUser(),
+            'devices'   => [],
+        ]);
+    }
+
+    public function store(): string
+    {
+        $this->authorize('manage_data');
+        $this->verifyCsrf();
+        $this->guardOpenPeriod("/items");
+
+        $this->validate([
+            'group_id'     => 'required|integer|exists:groups,id',
+            'code'         => 'required|max:80',
+            'name'         => 'required|max:200',
+            'expected_qty' => 'required|integer|min_value:0',
+        ], [
+            'group_id' => 'Group', 'code' => 'Kode', 'name' => 'Nama', 'expected_qty' => 'Qty sistem',
+        ]);
+
+        $groupId = Request::int('group_id');
+        $this->ensureGroupAccess($groupId);
+
+        $item = new Item();
+        $code = Request::string('code');
+        if ($item->first('SELECT id FROM items WHERE group_id = ? AND code = ?', [$groupId, $code]) !== null) {
+            return $this->back('/items/create', Request::all(), ['code' => 'Kode sudah dipakai pada group tersebut.']);
+        }
+
+        $id = $item->insert([
+            'group_id'     => $groupId,
+            'location_id'  => Request::int('location_id') ?: null,
+            'device_id'    => Request::int('device_id') ?: null,
+            'code'         => $code,
+            'name'         => Request::string('name'),
+            'category'     => Request::string('category') ?: null,
+            'unit'         => Request::string('unit') ?: null,
+            'expected_qty' => Request::int('expected_qty'),
+            'count_status' => Item::COUNT_PENDING,
+            'audit_status' => Item::AUDIT_PENDING,
+            'created_by'   => Auth::id(),
+        ]);
+
+        (new ActivityLog())->record('create', 'item', $id, 'Menambah data ' . $code, $groupId);
+
+        return $this->redirectWith('/items/' . $id, 'success', 'Data berhasil ditambahkan.');
+    }
+
+    public function show(array $params): string
+    {
+        $id = (int) $params['id'];
+        $item = (new Item())->findDetailed($id);
+        if ($item === null) {
+            $this->notFound('Data tidak ditemukan.');
+        }
+        $this->ensureGroupAccess($item['group_id']);
+
+        return $this->view('items/show', [
+            'title'        => __('Detail ') . $item['code'],
+            'item'         => $item,
+            'audits'       => (new Audit())->recentForItem($id),
+            'discrepancy'  => (new Discrepancy())->findByItem($id),
+        ]);
+    }
+
+    public function edit(array $params): string
+    {
+        $this->authorize('manage_data');
+
+        $id = (int) $params['id'];
+        $item = (new Item())->findDetailed($id);
+        if ($item === null) {
+            $this->notFound('Data tidak ditemukan.');
+        }
+        $this->ensureGroupAccess($item['group_id']);
+
+        return $this->view('items/form', [
+            'title'     => __('Edit Data'),
+            'item'      => $item,
+            'groups'    => (new Group())->forActiveUser(),
+            'locations' => (new Location())->forActiveUser(),
+            'devices'   => (new Device())->listDetailed(['group_id' => $item['group_id']], 1, 100)['items'],
+        ]);
+    }
+
+    public function update(array $params): string
+    {
+        $this->guardOpenPeriod("/items");
+        $this->authorize('manage_data');
+        $this->verifyCsrf();
+
+        $id = (int) $params['id'];
+        $item = new Item();
+        $row = $item->find($id);
+        if ($row === null) {
+            $this->notFound('Data tidak ditemukan.');
+        }
+        $this->ensureGroupAccess($row['group_id']);
+
+        if ((int) $row['is_locked'] === 1 && ! Auth::can('unlock_data')) {
+            return $this->redirectWith('/items/' . $id, 'error', 'Data terkunci. Ajukan unlock ke Admin STO untuk mengubah.');
+        }
+
+        $this->validate([
+            'group_id'     => 'required|integer|exists:groups,id',
+            'code'         => 'required|max:80',
+            'name'         => 'required|max:200',
+            'expected_qty' => 'required|integer|min_value:0',
+        ], [
+            'group_id' => 'Group', 'code' => 'Kode', 'name' => 'Nama', 'expected_qty' => 'Qty sistem',
+        ]);
+
+        $groupId = Request::int('group_id');
+        $this->ensureGroupAccess($groupId);
+        $code = Request::string('code');
+
+        $duplicate = $item->first(
+            'SELECT id FROM items WHERE group_id = ? AND code = ? AND id <> ?',
+            [$groupId, $code, $id]
+        );
+        if ($duplicate !== null) {
+            return $this->back('/items/' . $id . '/edit', Request::all(), ['code' => 'Kode sudah dipakai pada group tersebut.']);
+        }
+
+        $item->updateById($id, [
+            'group_id'     => $groupId,
+            'location_id'  => Request::int('location_id') ?: null,
+            'device_id'    => Request::int('device_id') ?: null,
+            'code'         => $code,
+            'name'         => Request::string('name'),
+            'category'     => Request::string('category') ?: null,
+            'unit'         => Request::string('unit') ?: null,
+            'expected_qty' => Request::int('expected_qty'),
+        ]);
+
+        (new ActivityLog())->record('update', 'item', $id, 'Mengubah data ' . $code, $groupId);
+
+        return $this->redirectWith('/items/' . $id, 'success', 'Data berhasil diperbarui.');
+    }
+
+    /**
+     * Observer enters the counted quantity.
+     */
+    public function count(array $params): string
+    {
+        $this->guardOpenPeriod("/items");
+        $this->authorize('count_data');
+        $this->verifyCsrf();
+
+        $id = (int) $params['id'];
+        $itemModel = new Item();
+        $item = $itemModel->find($id);
+        if ($item === null) {
+            if (Request::isAjax()) {
+                return $this->json(['success' => false, 'message' => 'Data tidak ditemukan.'], 404);
+            }
+            $this->notFound('Data tidak ditemukan.');
+        }
+        $this->ensureGroupAccess($item['group_id']);
+
+        if ((int) $item['is_locked'] === 1 && ! Auth::can('unlock_data')) {
+            if (Request::isAjax()) {
+                return $this->json(['success' => false, 'message' => 'Data terkunci (sudah diposting). Ajukan unlock untuk mengubah.'], 403);
+            }
+            return $this->redirectWith('/items/' . $id, 'error', 'Data terkunci (sudah diposting). Ajukan unlock untuk mengubah.');
+        }
+
+        $qty = Request::int('counted_qty');
+        $note = Request::string('condition_note') ?: null;
+        $itemModel->markCounted($id, $qty, (int) Auth::id(), $note);
+
+        (new ActivityLog())->record('count', 'item', $id, 'Menghitung ' . $item['code'] . ' = ' . $qty, (int) $item['group_id']);
+
+        if (Request::isAjax()) {
+            return $this->json([
+                'success' => true,
+                'message' => 'Hasil hitung ' . $item['code'] . ' berhasil disimpan (' . $qty . ').',
+                'item' => [
+                    'id' => $id,
+                    'code' => $item['code'],
+                    'name' => $item['name'],
+                    'counted_qty' => $qty,
+                    'count_status' => Item::COUNT_COUNTED,
+                    'condition_note' => $note,
+                ],
+                'redirect' => '/items?count_status[]=counted&highlight=' . $id,
+            ]);
+        }
+
+        $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+        $target = ($referer !== '' && str_contains($referer, '/items')) ? ('/items?count_status[]=counted&highlight=' . $id) : ('/items/' . $id);
+        return $this->redirectWith($target, 'success', 'Hasil hitung tersimpan. Masuk ke tab Sudah Dihitung.');
+    }
+
+    /**
+     * Post counted data to the audit queue and lock it.
+     */
+    public function post(array $params): string
+    {
+        $this->guardOpenPeriod("/items");
+        $this->authorize('post_data');
+        $this->verifyCsrf();
+
+        $id = (int) $params['id'];
+        $itemModel = new Item();
+        $item = $itemModel->find($id);
+        if ($item === null) {
+            $this->notFound('Data tidak ditemukan.');
+        }
+        $this->ensureGroupAccess($item['group_id']);
+
+        if ($item['count_status'] === Item::COUNT_PENDING) {
+            return $this->redirectWith('/items/' . $id, 'error', 'Data belum dihitung, tidak bisa diposting.');
+        }
+
+        $itemModel->markPosted($id, (int) Auth::id());
+
+        (new Notification())->toRole(
+            'audit',
+            'Data siap diaudit',
+            $item['code'] . ' (' . $item['name'] . ') telah diposting dan menunggu audit.',
+            'info',
+            '/audit',
+            (int) $item['group_id']
+        );
+        (new ActivityLog())->record('post', 'item', $id, 'Posting data ' . $item['code'] . ' ke audit', (int) $item['group_id']);
+
+        return $this->redirectWith('/items/' . $id, 'success', 'Data berhasil diposting ke audit. Data kini terkunci.');
+    }
+
+    /**
+     * Admin STO opens a locked record for correction.
+     */
+    public function unlock(array $params): string
+    {
+        $this->guardOpenPeriod("/items");
+        $this->authorize('unlock_data');
+        $this->verifyCsrf();
+
+        $id = (int) $params['id'];
+        $itemModel = new Item();
+        $item = $itemModel->find($id);
+        if ($item === null) {
+            $this->notFound('Data tidak ditemukan.');
+        }
+        $this->ensureGroupAccess($item['group_id']);
+
+        $itemModel->unlock($id);
+
+        (new Notification())->toRole(
+            'observer',
+            'Data dibuka (unlock)',
+            $item['code'] . ' dibuka oleh ' . (auth()['name'] ?? 'Admin') . ', silakan perbarui bila perlu.',
+            'warning',
+            '/items/' . $id,
+            (int) $item['group_id']
+        );
+        (new ActivityLog())->record('unlock', 'item', $id, 'Unlock data ' . $item['code'], (int) $item['group_id']);
+
+        return $this->redirectWith('/items/' . $id, 'success', 'Data berhasil dibuka untuk pembaruan.');
+    }
+
+    /**
+     * Post every counted item of a group at once.
+     */
+    public function bulkPost(): string
+    {
+        $this->guardOpenPeriod("/items");
+        $this->authorize('post_data');
+        $this->verifyCsrf();
+
+        $groupId = Request::int('group_id');
+        if ($groupId === 0) {
+            return $this->redirectWith('/items', 'error', 'Pilih group terlebih dahulu.');
+        }
+        $this->ensureGroupAccess($groupId);
+
+        $itemModel = new Item();
+        $rows = $itemModel->query(
+            "SELECT id, code FROM items
+             WHERE group_id = ? AND count_status = 'counted'",
+            [$groupId]
+        );
+
+        foreach ($rows as $row) {
+            $itemModel->markPosted((int) $row['id'], (int) Auth::id());
+        }
+
+        if ($rows !== []) {
+            $group = (new Group())->find($groupId);
+            (new Notification())->toRole(
+                'audit',
+                'Batch data siap diaudit',
+                count($rows) . ' item dari ' . ($group['name'] ?? 'group') . ' diposting dan menunggu audit.',
+                'info',
+                '/audit',
+                $groupId
+            );
+            (new ActivityLog())->record('post', 'item', null, 'Posting massal ' . count($rows) . ' item', $groupId);
+        }
+
+        return $this->redirectWith('/items?group_id=' . $groupId, 'success', count($rows) . ' data berhasil diposting ke audit.');
+    }
+
+    public function destroy(array $params): string
+    {
+        $this->guardOpenPeriod("/items");
+        $this->authorize('manage_data');
+        $this->verifyCsrf();
+
+        $id = (int) $params['id'];
+        $itemModel = new Item();
+        $row = $itemModel->find($id);
+        if ($row === null) {
+            $this->notFound('Data tidak ditemukan.');
+        }
+        $this->ensureGroupAccess($row['group_id']);
+
+        if ((int) $row['is_locked'] === 1) {
+            return $this->redirectWith('/items/' . $id, 'error', 'Data terkunci. Unlock terlebih dahulu sebelum menghapus.');
+        }
+
+        $itemModel->deleteById($id);
+        (new ActivityLog())->record('delete', 'item', $id, 'Menghapus data ' . $row['code'], (int) $row['group_id']);
+
+        return $this->redirectWith('/items', 'success', 'Data berhasil dihapus.');
+    }
+}
+/* I18N5-CTRL */
