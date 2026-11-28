@@ -140,6 +140,7 @@ $router->post("/items", "ItemController@store");
 // Shared routes (work across all tabs)
 $router->get('/items/distinct', 'ItemController@distinct');
 $router->get('/items/lookup', 'ItemController@lookup');
+$router->get('/items/suggest', 'ItemController@suggest');
 $router->get('/users/distinct', 'UserController@distinct');
 $router->get('/items/pending/export.xlsx', 'ItemController@exportFiltered');
 $router->get('/items/counted/export.xlsx', 'ItemController@exportFiltered');

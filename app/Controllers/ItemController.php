@@ -152,6 +152,44 @@ class ItemController extends Controller
         exit;
     }
 
+    /**
+     * JSON: saran barang saat mengetik di palette Scan.
+     * Mengembalikan kode + nama + group/lokasi agar user bisa memilih cepat.
+     */
+    public function suggest(): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+
+        if (! Auth::check()) {
+            http_response_code(401);
+            echo json_encode(['results' => [], 'message' => 'Sesi berakhir. Muat ulang halaman.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $q = trim((string) ($_GET['q'] ?? ''));
+        if (mb_strlen($q) < 1) {
+            echo json_encode(['results' => []], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $rows = (new Item())->suggestByCodeOrName($q, 8);
+        $results = [];
+        foreach ($rows as $row) {
+            $results[] = [
+                'id'       => (int) $row['id'],
+                'code'     => (string) $row['code'],
+                'name'     => (string) $row['name'],
+                'group'    => $row['group_name'] ?: '-',
+                'location' => $row['location_name'] ?: '-',
+                'unit'     => $row['unit'] ?: 'UNIT',
+            ];
+        }
+
+        echo json_encode(['results' => $results], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     /** JSON: nilai unik untuk dropdown filter Excel satu kolom. */
     public function distinct(array $params = []): never
     {

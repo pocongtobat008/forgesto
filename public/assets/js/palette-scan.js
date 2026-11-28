@@ -88,8 +88,14 @@
         +   '</div>'
         +   '<div class="pscan-body">'
         +     '<div class="pscan-scanrow">'
-        +       '<input type="text" class="pscan-code" data-pscan-code autocomplete="off" spellcheck="false"'
-        +              ' placeholder="Scan / ketik kode barang…" aria-label="Kode barcode barang">'
+        +       '<div class="pscan-code-field">'
+        +         '<input type="text" class="pscan-code" data-pscan-code autocomplete="off" spellcheck="false"'
+        +                ' placeholder="Scan / ketik kode barang…" aria-label="Kode barcode barang"'
+        +                ' aria-autocomplete="list" aria-controls="pscan-suggest-list">'
+        +         '<div class="pscan-suggestions" data-pscan-suggest hidden>'
+        +           '<ul class="pscan-suggestions-list" id="pscan-suggest-list" data-pscan-suggest-list role="listbox" aria-label="Saran barang"></ul>'
+        +         '</div>'
+        +       '</div>'
         +       '<button type="button" class="btn btn-outline pscan-cam-btn" data-pscan-cam'
         +              ' aria-label="Scan pakai kamera" aria-pressed="false">'
         +         ICON_CAM + '<span class="pscan-cam-label">Kamera</span>'
@@ -145,6 +151,8 @@
     var els = {
         card:    wrap.querySelector('.pscan-card'),
         code:    wrap.querySelector('[data-pscan-code]'),
+        suggest: wrap.querySelector('[data-pscan-suggest]'),
+        suggestList: wrap.querySelector('[data-pscan-suggest-list]'),
         go:      wrap.querySelector('[data-pscan-go]'),
         camBtn:  wrap.querySelector('[data-pscan-cam]'),
         camPanel: wrap.querySelector('[data-pscan-cam-panel]'),
@@ -171,7 +179,7 @@
         reload:  wrap.querySelector('[data-pscan-reload]')
     };
 
-    var state = { item: null, canCount: true, busy: false };
+    var state = { item: null, canCount: true, busy: false, suggest: [], suggestIndex: -1, suggestTimer: null };
 
     /* ------------------------------------------------------------------
        3. Util
@@ -298,6 +306,7 @@
     function lookup() {
         var code = (els.code.value || '').trim();
         if (!code || state.busy) { return; }
+        hideSuggest();
 
         state.busy = true;
         els.go.disabled = true;
@@ -565,7 +574,142 @@
         });
     }
 
+    /* ------------------------------------------------------------------
+       4b. Saran pencarian (suggest) saat mengetik kode / nama
+       ------------------------------------------------------------------ */
+    var SUGGEST = '/items/suggest';
+
+    function escHtml(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function hideSuggest() {
+        if (!els.suggest) { return; }
+        els.suggest.hidden = true;
+        state.suggest = [];
+        state.suggestIndex = -1;
+        if (els.code) { els.code.removeAttribute('aria-activedescendant'); }
+    }
+
+    function paintSuggestActive() {
+        if (!els.suggestList) { return; }
+        var buttons = els.suggestList.querySelectorAll('.pscan-suggestion');
+        for (var i = 0; i < buttons.length; i++) {
+            var on = i === state.suggestIndex;
+            buttons[i].classList.toggle('is-active', on);
+            buttons[i].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+        var active = els.suggestList.querySelector('.pscan-suggestion.is-active');
+        if (active) {
+            active.scrollIntoView({ block: 'nearest' });
+            if (els.code) { els.code.setAttribute('aria-activedescendant', active.id || ''); }
+        }
+    }
+
+    function renderSuggest(list, term) {
+        if (!els.suggest || !els.suggestList) { return; }
+        state.suggest = list || [];
+        state.suggestIndex = state.suggest.length ? 0 : -1;
+
+        if (!state.suggest.length) {
+            els.suggestList.innerHTML = '<li class="pscan-suggestions-empty">Tidak ada barang cocok untuk “' + escHtml(term) + '”.</li>';
+            els.suggest.hidden = false;
+            return;
+        }
+
+        var html = '';
+        state.suggest.forEach(function (it, i) {
+            var meta = [it.name, it.group, it.location].filter(function (x) { return x && x !== '-'; }).join(' · ');
+            html += '<li role="presentation">'
+                + '<button type="button" class="pscan-suggestion' + (i === 0 ? ' is-active' : '') + '"'
+                + ' id="pscan-opt-' + i + '" role="option" aria-selected="' + (i === 0 ? 'true' : 'false') + '"'
+                + ' data-pscan-pick="' + i + '">'
+                + '<span class="pscan-suggestion-code">' + escHtml(it.code) + '</span>'
+                + '<span class="pscan-suggestion-meta">' + escHtml(meta) + '</span>'
+                + '</button></li>';
+        });
+        els.suggestList.innerHTML = html;
+        els.suggest.hidden = false;
+    }
+
+    function fetchSuggest(term) {
+        if (!els.suggest) { return; }
+        fetch(SUGGEST + '?q=' + encodeURIComponent(term), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin'
+        })
+        .then(function (r) { return r.json().catch(function () { return { results: [] }; }); })
+        .then(function (data) {
+            if ((els.code.value || '').trim() !== term) { return; }
+            renderSuggest((data && data.results) || [], term);
+        })
+        .catch(function () { hideSuggest(); });
+    }
+
+    function pickSuggest(idx) {
+        var it = state.suggest[idx];
+        if (!it) { return; }
+        els.code.value = it.code;
+        hideSuggest();
+        els.code.focus();
+        lookup();
+    }
+
+    function moveSuggest(delta) {
+        if (!state.suggest.length) { return; }
+        var next = state.suggestIndex + delta;
+        if (next < 0) { next = state.suggest.length - 1; }
+        if (next >= state.suggest.length) { next = 0; }
+        state.suggestIndex = next;
+        paintSuggestActive();
+    }
+
     els.go.addEventListener('click', lookup);
+
+    if (els.code && els.suggest) {
+        els.code.addEventListener('input', function () {
+            var term = (els.code.value || '').trim();
+            clearTimeout(state.suggestTimer);
+            if (term.length < 1) { hideSuggest(); return; }
+            state.suggestTimer = setTimeout(function () { fetchSuggest(term); }, 170);
+        });
+
+        els.code.addEventListener('blur', function () {
+            setTimeout(hideSuggest, 130);
+        });
+
+        els.suggest.addEventListener('mousedown', function (e) {
+            /* jangan sampai input kehilangan fokus sebelum klik diproses */
+            if (e.target && e.target.closest && e.target.closest('[data-pscan-pick]')) { e.preventDefault(); }
+        });
+
+        els.suggestList.addEventListener('click', function (e) {
+            var btn = e.target && e.target.closest ? e.target.closest('[data-pscan-pick]') : null;
+            if (!btn) { return; }
+            e.preventDefault();
+            pickSuggest(parseInt(btn.getAttribute('data-pscan-pick'), 10));
+        });
+
+        /* capture di document supaya jalan sebelum handler Enter milik input */
+        document.addEventListener('keydown', function (e) {
+            if (e.target !== els.code || !els.suggest || els.suggest.hidden) { return; }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                e.stopPropagation();
+                moveSuggest(e.key === 'ArrowDown' ? 1 : -1);
+            } else if (e.key === 'Enter' && state.suggestIndex >= 0) {
+                e.preventDefault();
+                e.stopPropagation();
+                pickSuggest(state.suggestIndex);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                hideSuggest();
+            }
+        }, true);
+    }
 
     els.code.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); lookup(); }

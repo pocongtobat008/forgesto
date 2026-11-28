@@ -44,6 +44,8 @@
         // Keep the current viewport position and clamp it after the new table
         // has been rendered (the result can be shorter than the previous one).
         var restoreScrollY = window.scrollY || window.pageYOffset || 0;
+        // Navigation must not change the desktop sidebar rail state.
+        var sidebarWasCollapsed = document.documentElement.classList.contains('sidebar-collapsed');
         syncTabState(url);
         busy = true;
         main.classList.add('is-loading');
@@ -56,6 +58,9 @@
                 if (doc.title) document.title = doc.title;
                 if (push) history.pushState({ sfFastNav: true }, '', url.href);
                 syncSidebar(url);
+                if (window.innerWidth >= 1024) {
+                    document.documentElement.classList.toggle('sidebar-collapsed', sidebarWasCollapsed);
+                }
                 if (url.hash) {
                     var anchor = document.getElementById(url.hash.slice(1));
                     if (anchor) anchor.scrollIntoView({ block: 'start' });
@@ -94,13 +99,20 @@
         // Only the most specific route is visually active. Parent routes may
         // still open their sidebar group, but must not appear selected too.
         links.forEach(function (item) {
-            item.classList.toggle('is-active', !!(best && best.item === item));
+            var itemPath = ''; try { itemPath = new URL(item.href, location.href).pathname.replace(/^\/+|\/+$/g, '') || 'dashboard'; } catch (e) {}
+            var activeState = itemPath === current || !!(best && best.item === item); if (item.closest('.sidebar')) { item.style.removeProperty('background-color'); item.style.removeProperty('color'); item.style.removeProperty('font-weight'); item.style.removeProperty('box-shadow'); } item.classList.toggle('is-active', activeState);
         });
+        var dashboardLink = document.querySelector('.topbar-brand');
+        var periodLink = document.querySelector('.tb-period-sub');
+        var isDashboard = current === 'dashboard' || current === '';
+        var isBookPeriod = current === 'tahun-buku' || current.indexOf('tahun-buku/') === 0;
+        if (dashboardLink) dashboardLink.classList.toggle('is-active', isDashboard);
+        if (periodLink) periodLink.classList.toggle('is-active', isBookPeriod);
         document.querySelectorAll('.sidebar-group').forEach(function (group) {
             var active = !!(best && best.item.closest('.sidebar-group') === group);
-            group.classList.toggle('is-open', active);
+            if (active) group.classList.add('is-open');
             var toggle = group.querySelector('.sidebar-group-toggle');
-            if (toggle) toggle.setAttribute('aria-expanded', active ? 'true' : 'false');
+            if (toggle) toggle.setAttribute('aria-expanded', group.classList.contains('is-open') ? 'true' : 'false');
         });
     }
 
@@ -196,5 +208,109 @@
         swap(url, true);
     }, true);
 
+    // Progress summary is rendered inside #main-content. Its inline script is
+    // discarded by innerHTML during fast navigation, so keep the controls
+    // alive through delegated handlers that resolve the current DOM each time.
+    function progressSummaryRows() {
+        var tbody = document.getElementById('sf-summary-tbody');
+        return tbody ? Array.prototype.slice.call(tbody.querySelectorAll('.sf-summary-row')) : [];
+    }
+    function updateProgressSummary() {
+        var search = document.getElementById('sf-summary-search');
+        var active = document.querySelector('.sf-summary-chip.is-active');
+        var filter = active ? (active.getAttribute('data-filter') || 'all') : 'all';
+        var term = search ? (search.value || '').trim().toLowerCase() : '';
+        var rows = progressSummaryRows();
+        var shown = 0;
+        rows.forEach(function (row) {
+            var name = row.getAttribute('data-group-name') || '';
+            var code = row.getAttribute('data-group-code') || '';
+            var amount = parseFloat(row.getAttribute('data-diff-amount') || '0');
+            var recount = row.getAttribute('data-is-recount') === '1';
+            var matches = !term || name.indexOf(term) !== -1 || code.indexOf(term) !== -1;
+            if (filter === 'diff') matches = matches && amount !== 0;
+            else if (filter === 'deficit') matches = matches && amount < 0;
+            else if (filter === 'surplus') matches = matches && amount > 0;
+            else if (filter === 'recount') matches = matches && recount;
+            row.style.display = matches ? '' : 'none';
+            if (matches) shown++;
+        });
+        var empty = document.getElementById('sf-summary-no-match');
+        if (empty) empty.style.display = shown === 0 ? '' : 'none';
+        var label = document.getElementById('sf-summary-visible-count');
+        if (label) label.innerHTML = 'Menampilkan <strong>' + shown + '</strong> group';
+    }
+    function sortProgressSummary(mode) {
+        var tbody = document.getElementById('sf-summary-tbody');
+        if (!tbody) return;
+        var rows = progressSummaryRows();
+        rows.sort(function (a, b) {
+            var an = a.getAttribute('data-group-name') || '';
+            var bn = b.getAttribute('data-group-name') || '';
+            var aa = parseFloat(a.getAttribute('data-diff-amount') || '0');
+            var ba = parseFloat(b.getAttribute('data-diff-amount') || '0');
+            if (mode === 'name_desc') return bn.localeCompare(an);
+            if (mode === 'diff_desc') return Math.abs(ba) - Math.abs(aa);
+            if (mode === 'neg_first') return aa - ba;
+            if (mode === 'pos_first') return ba - aa;
+            return an.localeCompare(bn);
+        });
+        rows.forEach(function (row) { tbody.appendChild(row); });
+        var empty = document.getElementById('sf-summary-no-match');
+        if (empty) tbody.appendChild(empty);
+        updateProgressSummary();
+    }
+    document.addEventListener('click', function (ev) {
+        var chip = ev.target && ev.target.closest ? ev.target.closest('.sf-summary-chip') : null;
+        if (chip) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            document.querySelectorAll('.sf-summary-chip').forEach(function (item) {
+                var on = item === chip;
+                item.classList.toggle('is-active', on);
+                item.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            updateProgressSummary();
+            return;
+        }
+        var sortName = ev.target && ev.target.closest ? ev.target.closest('#sf-btn-sort-name') : null;
+        var sortAmount = ev.target && ev.target.closest ? ev.target.closest('#sf-btn-sort-amt') : null;
+        if (sortName || sortAmount) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            var select = document.getElementById('sf-summary-sort');
+            var mode = sortName ? ((select && select.value === 'name_asc') ? 'name_desc' : 'name_asc') : ((select && select.value === 'neg_first') ? 'pos_first' : 'neg_first');
+            if (select) select.value = mode;
+            sortProgressSummary(mode);
+        }
+    }, true);
+    document.addEventListener('input', function (ev) {
+        if (!ev.target || ev.target.id !== 'sf-summary-search') return;
+        ev.stopImmediatePropagation();
+        updateProgressSummary();
+    }, true);
+    document.addEventListener('change', function (ev) {
+        if (!ev.target || ev.target.id !== 'sf-summary-sort') return;
+        ev.stopImmediatePropagation();
+        sortProgressSummary(ev.target.value);
+    }, true);
+
     window.addEventListener('popstate', function () { swap(new URL(location.href), false); });
 }());
+
+/* Keep the Rules User matrix wrapper aligned with its table height. */
+(function(){
+    function sizeRulesMatrix(){
+        var wrap=document.querySelector("main.content .table-wrap.sf-reveal");
+        var table=document.querySelector("main.content #table-user-rules");
+        if(!wrap||!table)return;
+        wrap.style.setProperty("height", Math.ceil(table.getBoundingClientRect().height)+"px", "important");
+        wrap.style.setProperty("min-height", "1px", "important");
+        wrap.style.setProperty("opacity", "1", "important");
+        wrap.style.setProperty("transform", "none", "important");
+    }
+    document.addEventListener("DOMContentLoaded",sizeRulesMatrix);
+    window.addEventListener("load",sizeRulesMatrix);
+    document.addEventListener("sf:navigation-complete",sizeRulesMatrix);
+    setTimeout(sizeRulesMatrix,300);
+})();

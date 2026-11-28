@@ -61,7 +61,8 @@ if ($activeBookPeriod === null) {
         }
     </style>
     <style id="palette-scan-suggestions">
-        .pscan-code-field { position: relative; z-index: 25; }
+        .pscan-code-field { position: relative; z-index: 25; flex: 1 1 auto; min-width: 0; display: flex; }
+        .pscan-code-field .pscan-code { width: 100%; }
         .pscan-suggestions {
             position: absolute;
             z-index: 20;

@@ -449,6 +449,39 @@ class Item extends Model
      * walaupun item berada di tab / halaman lain (tidak ikut di-render DOM).
      * Tetap menghormati group-scope + gudang aktif milik user.
      */
+    /**
+     * Saran pencarian untuk palette Scan (kode atau nama barang).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function suggestByCodeOrName(string $q, int $limit = 8): array
+    {
+        $q = trim($q);
+        if ($q === '') {
+            return [];
+        }
+
+        $limit = max(1, min(20, $limit));
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
+        $like = '%' . $escaped . '%';
+        $prefix = $escaped . '%';
+
+        [$scope, $scopeBindings] = Auth::groupScope('i.group_id');
+        $where = $scope === '' ? '1=1' : $scope;
+
+        return $this->query(
+            "SELECT i.id, i.code, i.name, i.unit,
+                    g.name AS group_name, l.name AS location_name
+             FROM items i
+             JOIN `groups` g ON g.id = i.group_id
+             LEFT JOIN locations l ON l.id = i.location_id
+             WHERE {$where} AND (i.code LIKE ? OR i.name LIKE ?)
+             ORDER BY (i.code = ?) DESC, (i.code LIKE ?) DESC, i.code ASC
+             LIMIT {$limit}",
+            array_merge($scopeBindings, [$like, $like, $q, $prefix])
+        );
+    }
+
     public function findByCode(string $code): ?array
     {
         $code = trim($code);
