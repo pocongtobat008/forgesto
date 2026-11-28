@@ -233,36 +233,45 @@ select.sf-native { position: absolute !important; opacity: 0; pointer-events: no
 [data-theme="dark"] .sf-mat-slider::-webkit-slider-thumb { background: #1a1f27; }
 
 /* ======================================================================
-   STAGE / PROGRESS TRACKER (Alur & Kemajuan Stock Take)  — sf-ui v2
+   STAGE / PROGRESS TRACKER — same summary card language as .kpi-grid
    ====================================================================== */
-.sf-stage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
-.sf-stage-tile {
-  position: relative; display: flex; flex-direction: column; gap: .5rem;
-  padding: 1.15rem 1.25rem 1.15rem; border: 1px solid var(--border);
-  border-radius: var(--radius-md, 12px); background: var(--surface);
-  text-decoration: none; color: var(--text); cursor: pointer;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
-  overflow: hidden;
+.sf-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
 }
-.sf-stage-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md, 0 6px 18px rgba(15,23,42,.10)); border-color: var(--border-strong, var(--border)); }
-.sf-stage-tile:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
-.sf-stage-tile.is-active { border-color: var(--brand-500); background: var(--brand-soft); box-shadow: 0 0 0 1px var(--brand-500) inset; }
-.sf-stage-tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--text-3); }
-.sf-stage-tile.is-idle::before  { background: var(--text-3); }
-.sf-stage-tile.is-doing::before { background: var(--info); }
-.sf-stage-tile.is-warn::before  { background: var(--warning); }
-.sf-stage-tile.is-done::before  { background: var(--success); }
-.sf-stage-num { font-size: 1.5rem; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
-.sf-stage-tile.is-doing .sf-stage-num { color: var(--info-text); }
-.sf-stage-tile.is-warn  .sf-stage-num { color: var(--warning-text); }
-.sf-stage-tile.is-done  .sf-stage-num { color: var(--success-text); }
-.sf-stage-label { font-size: .82rem; font-weight: 650; }
-.sf-stage-hint { line-height: 1.35; }
-.sf-stage-bar { display: block; height: 4px; margin-top: .65rem; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
-.sf-stage-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--brand-500); transition: width .3s ease; }
-.sf-stage-tile.is-doing .sf-stage-bar > span { background: var(--info); }
-.sf-stage-tile.is-warn  .sf-stage-bar > span { background: var(--warning); }
-.sf-stage-tile.is-done  .sf-stage-bar > span { background: var(--success); }
+.sf-stage-tile {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sf-stage-tile:hover {
+  color: inherit;
+  text-decoration: none;
+}
+.sf-stage-tile:focus-visible {
+  outline: 3px solid var(--info-text, #1971c2);
+  outline-offset: 3px;
+}
+.sf-stage-tile.is-active {
+  border-color: var(--accent, var(--brand-500));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, var(--brand-500)) 18%, transparent), var(--shadow-xs);
+}
+.sf-stage-tile .stat-value {
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sf-stage-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 767px) {
+  .sf-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 520px) {
+  .sf-stage-grid { grid-template-columns: 1fr; gap: 12px; }
+}
 
 /* Panduan singkat alur (accordion ringan) */
 
@@ -277,6 +286,36 @@ select.sf-native { position: absolute !important; opacity: 0; pointer-events: no
 @media (prefers-reduced-motion: reduce) {
   .sf-stage-tile, .sf-stage-bar > span { transition: none; }
 }
+
+/* Stage summary follows the same quiet KPI card language as the Observer cards. */
+.sf-stage-tile {
+  --stage-bg: var(--surface);
+  --stage-accent: var(--text-2);
+  background: var(--stage-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(15, 23, 42, .06));
+  min-height: 124px;
+  padding: 1rem 1.1rem .95rem;
+}
+.sf-stage-tile::before { display: none; }
+.sf-stage-tile.is-idle { --stage-bg: var(--surface-2); --stage-accent: var(--text-2); }
+.sf-stage-tile.is-doing { --stage-bg: var(--info-soft, var(--surface)); --stage-accent: var(--info-text, var(--info)); }
+.sf-stage-tile.is-warn { --stage-bg: var(--warning-soft, var(--surface)); --stage-accent: var(--warning-text, var(--warning)); }
+.sf-stage-tile.is-done { --stage-bg: var(--success-soft, var(--surface)); --stage-accent: var(--success-text, var(--success)); }
+.sf-stage-tile:hover { transform: translateY(-1px); box-shadow: var(--shadow-md, 0 6px 18px rgba(15,23,42,.10)); }
+.sf-stage-tile.is-active { border-color: var(--brand-500); background: var(--brand-soft); }
+.sf-stage-num { color: var(--stage-accent); font-size: 1.8rem; font-weight: 700; line-height: 1.05; }
+.sf-stage-tile.is-doing .sf-stage-num,
+.sf-stage-tile.is-warn .sf-stage-num,
+.sf-stage-tile.is-done .sf-stage-num { color: var(--stage-accent); }
+.sf-stage-label { color: var(--text); font-size: .82rem; font-weight: 650; }
+.sf-stage-hint { color: var(--text-2); line-height: 1.35; }
+.sf-stage-bar { background: var(--surface-3); }
+.sf-stage-bar > span { background: var(--stage-accent); }
+.sf-stage-tile.is-doing .sf-stage-bar > span,
+.sf-stage-tile.is-warn .sf-stage-bar > span,
+.sf-stage-tile.is-done .sf-stage-bar > span { background: var(--stage-accent); }
 
 /* Help accordion (panduan akses & alur) */
 .sf-help { margin-top: .9rem; border: 1px solid var(--border); border-radius: var(--radius-md,12px); background: var(--bg); }
@@ -737,27 +776,6 @@ select.sf-native { position: absolute !important; opacity: 0; pointer-events: no
   padding: .45rem .75rem !important;
 }
 
-/* Stage tile - already fixed in main section, this is reinforcement */
-.sf-stage-tile {
-  gap: .5rem !important;
-  padding: 1.15rem 1.25rem 1.15rem !important;
-}
-
-/* Stage bar margin top - prevent mepet ke bottom */
-.sf-stage-bar {
-  margin-top: .65rem !important;
-  margin-bottom: 0 !important;
-}
-
-/* Stage label spacing */
-.sf-stage-label {
-  margin-top: .35rem;
-}
-
-/* Stage hint spacing */
-.sf-stage-hint {
-  margin-top: .25rem;
-}
 
 /* Stat cards in reconciliation header */
 .stat-card {
@@ -802,10 +820,6 @@ select.sf-native { position: absolute !important; opacity: 0; pointer-events: no
   .group-card-chips,
   .group-total-chips {
     gap: .5rem !important;
-  }
-  
-  .sf-stage-tile {
-    padding: 1rem 1.15rem !important;
   }
 }
 
@@ -8773,3 +8787,169 @@ body.no-scroll .sf-vm-handle { display: none !important; }
 .app-shell { z-index: auto !important; }
 .sf-aurora { z-index: 0 !important; }
 
+/* PASS22 — Stage card follows the same flat card language as the cards above.
+   Keep the status accents inside the tiles, not on the outer container. */
+#stage-card {
+  background: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--card-shadow) !important;
+  overflow: hidden !important;
+}
+
+#stage-card > .flex:first-child {
+  padding: 20px 22px 12px !important;
+  gap: 16px !important;
+}
+
+#stage-card > .flex:first-child > div:first-child {
+  min-width: 0;
+}
+
+#stage-card > .flex:first-child h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+#stage-card > .flex:first-child h2 svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-faint);
+}
+
+#stage-card > .flex:first-child p {
+  max-width: 72ch;
+  margin: 8px 0 0 !important;
+  line-height: 1.45;
+}
+
+#stage-card > .card-body {
+  padding: 12px 22px 20px !important;
+}
+
+#stage-card .sf-stage-grid {
+  gap: 12px !important;
+}
+
+#stage-card .sf-stage-tile {
+  min-height: 125px;
+  padding: 18px 20px 16px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  background-image: none !important;
+  box-shadow: var(--card-shadow) !important;
+}
+
+#stage-card .sf-stage-tile:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(15,23,42,.08)) !important;
+}
+
+#stage-card .sf-stage-tile.is-active {
+  background: var(--brand-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--brand-500) !important;
+}
+
+#stage-card > .card-body > p.text-xs.muted {
+  margin: 16px 0 0 !important;
+  line-height: 1.45;
+}
+
+#stage-card .sf-help {
+  margin-top: 16px !important;
+  background: var(--surface-2) !important;
+}
+
+@media (max-width: 767px) {
+  #stage-card > .flex:first-child {
+    padding: 16px 20px 8px !important;
+  }
+
+  #stage-card > .card-body {
+    padding: 8px 20px 16px !important;
+  }
+
+  #stage-card .sf-stage-grid {
+    gap: 8px !important;
+  }
+
+  #stage-card .sf-stage-tile {
+    min-height: 112px;
+    padding: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #stage-card .sf-stage-tile:hover {
+    transform: none;
+  }
+}
+
+
+/* Stage KPI parity final guard: the tile is a .stat card, with no legacy tile spacing. */
+.sf-stage-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px!important}.sf-stage-tile{display:block!important;min-height:0!important;padding:1.05rem 1.1rem!important;gap:0!important;background:var(--surface)!important;border:1px solid var(--border)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow-xs)!important}.sf-stage-tile:hover{transform:translateY(-2px)!important;box-shadow:var(--shadow-md)!important;border-color:var(--color-line-2)!important}.sf-stage-tile.is-active{border-color:var(--accent,var(--brand-500))!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,var(--brand-500)) 18%,transparent),var(--shadow-xs)!important}.sf-stage-tile .stat-label{margin-top:0!important}.sf-stage-tile .stat-value{margin-top:.22rem!important}.sf-stage-tile .stat-meta{margin-top:0!important}.sf-stage-tile .stat-icon{top:.9rem!important;right:.9rem!important}@media (min-width:768px) and (max-width:1023px){.sf-stage-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}}@media (max-width:767px){.sf-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}.sf-stage-tile{padding:1rem!important}}@media (max-width:520px){.sf-stage-grid{grid-template-columns:1fr!important;gap:12px!important}}
+
+/* AUDIT-FIX 2026-11-28: stat metadata wraps inside every card. */
+.stat .stat-meta,
+.sf-stat .stat-meta {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip !important;
+  line-height: 1.35 !important;
+}
+.sf-stage-tile .stat-meta {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+/* AUDIT-FIX 2026-11-28: keep long stat metadata inside its rounded badge. */
+.stat .stat-meta,
+.sf-stat .stat-meta {
+  display: flex !important;
+  width: auto !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+.sf-stage-tile .stat-meta { width: 100% !important; max-width: 100% !important; }
+
+/* AUDIT-FIX 2026-11-28: keep summary metadata inside the card content box. */
+/* AUDIT-FIX 2026-11-28: keep summary metadata inside the card content box. */
+.stat,
+.sf-stat,
+.sf-stage-tile {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.stat .stat-meta,
+.sf-stat .stat-meta,
+.sf-stage-tile .stat-meta {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  line-height: 1.35 !important;
+}

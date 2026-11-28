@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Test Group Table</title>
+<link rel='stylesheet' href='/audit-style.css'>
+<script src='/audit-fetch.js'></script>
+</head>
+<body>
+<div><button id='test-pagination'>Test Pagination</button><span id='status'></span></div>
+
+<script>
+const fetchCoverageMock = (page = 1, limit = 5) => {
+    return fetch(`/audit/fetch-coverage?page=${page}&limit=${limit}&search=group`)
+        .then((res) => res.json())
+        .then((data) => console.log("Coverage Data", data));
+};
+
+document.getPlatformenden

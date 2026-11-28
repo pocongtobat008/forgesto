@@ -1,0 +1,10 @@
+STO sidebar active-state patch manifest
+Date: 2026-11-27
+Targets: public/assets/css/combined.min.css; public/assets/js/sf-fast-nav.js
+Backups: storage/rollback/sidebar-active-prepatch-20261127.css; storage/rollback/sidebar-active-before-specificity-fix-20261127.css; storage/rollback/sidebar-active-prejs-20261127.js
+Checksums (SHA-256):
+6e3b048f9c24c4bf0c34d7485f6f503c12060852592b1d9409ddcc9514f4bcaf  public/assets/css/combined.min.css
+681ac3e472de84c0393ffbebc7e8178aab7e9aa84daa0ee0a3f9249693df8352  public/assets/js/sf-fast-nav.js
+db3ec87cee7c58faae6d1467b4f8546b56040e898466d37287cec0c6ed899eda  storage/rollback/sidebar-active-prepatch-20261127.css
+de574d8f995f821b8b70d2df39bf14fc1227af358782391b187c67de8d0b3fb8  storage/rollback/sidebar-active-before-specificity-fix-20261127.css
+9f57f066565e65a7418d51d3f9d26ce072cc4039c90b2cc1fcec73c83d11b898  storage/rollback/sidebar-active-prejs-20261127.js

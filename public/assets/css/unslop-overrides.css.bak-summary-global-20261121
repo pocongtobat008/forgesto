@@ -1,0 +1,782 @@
+/* StockForge visual consolidation: quiet chrome, one operational accent. */
+:root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --surface-2: #e8eef5;
+    --surface-3: #d7e0eb;
+    --header-bg: #ffffff;
+    --text: #0f172a;
+    --text-2: #334155;
+    --text-3: #64748b;
+    --text-faint: #64748b;
+    --border: #d5dee9;
+    --border-soft: #e7edf4;
+    --accent: #b45309;
+    --accent-hover: #92400e;
+    --accent-ink: #92400e;
+    --accent-border: rgba(180, 83, 9, .28);
+    --brand-500: #d97706;
+    --brand-600: #b45309;
+    --brand-ink: #92400e;
+    --brand-soft: #fff7ed;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    --card-shadow: 0 10px 28px rgba(15, 23, 42, .07);
+    --shadow-soft: 0 4px 12px rgba(15, 23, 42, .05);
+    --shadow-sm: 0 2px 6px rgba(15, 23, 42, .05);
+    --shadow-md: 0 8px 20px rgba(15, 23, 42, .08);
+    --shadow-lg: 0 8px 20px rgba(15, 23, 42, .08);
+    --shadow-accent: none;
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-xl: 14px;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-3: #334155;
+    --header-bg: #111827;
+    --text: #f1f5f9;
+    --text-2: #cbd5e1;
+    --text-3: #94a3b8;
+    --text-faint: #94a3b8;
+    --border: #334155;
+    --border-soft: #1e293b;
+    --accent: #f59e0b;
+    --accent-hover: #fbbf24;
+    --accent-ink: #fbbf24;
+    --accent-border: rgba(245, 158, 11, .4);
+    --brand-soft: rgba(245, 158, 11, .14);
+}
+
+html, body { background: var(--bg); color: var(--text); }
+body { overflow-x: hidden; }
+body * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+body * { background-image: none !important; }
+:is(body, #sf-unslop-root) * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+:is(body, #sf-unslop-root) * { background-image: none !important; }
+body .topbar-search, body .icon-btn, body .notif-panel, body .sidebar-close,
+body .sidebar-backdrop, body .sf-breadcrumb, body .btn-group, body .process-trail,
+body .badge, body .btn-ghost, body .sf-stagger-in, body .sf-toast,
+body .dropdown-menu, body .sf-select-menu, body .sf-modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+:root:not([data-theme="dark"]) .badge,
+:root:not([data-theme="dark"]) .tabs,
+:root:not([data-theme="dark"]) .sf-tabs,
+:root:not([data-theme="dark"]) .tab-track,
+:root:not([data-theme="dark"]) .sf-mat-track,
+:root:not([data-theme="dark"]) .btn-group,
+.sidebar .nav-item.is-active,
+.sidebar a.nav-item[aria-current="page"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Remove ambient decoration and hero gradients; hierarchy comes from surfaces. */
+.sf-aurora, .sf-aurora-waves, .sf-aurora-blob,
+.sf-hero-wave, .sf-hero::before, .sf-hero::after,
+.topbar::before, .topbar::after { display: none !important; }
+.sf-hero, .sf-hero[data-sf-hero][data-tone], .sf-materiality, .sf-progress > span { background-image: none !important; }
+.sf-hero, .sf-hero[data-sf-hero][data-tone] { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--border) !important; box-shadow: none !important; }
+.sf-hero-name, .sf-hero-sub, .sf-hero-eyebrow { color: var(--text) !important; text-shadow: none !important; }
+.sf-hero-sub, .sf-hero-eyebrow { color: var(--text-2) !important; }
+.sf-hero-chip, .sf-hero-action, .sf-hero-progress { background: var(--surface-2) !important; border-color: var(--border) !important; color: var(--text-2) !important; box-shadow: none !important; }
+
+/* Quiet chrome and predictable depth. */
+.topbar, .sidebar, .card, .panel, .sf-card, .stat, .table-wrap,
+.dropdown-menu, .sf-select-menu, .sf-toast, .modal, .modal-content,
+.sf-modal, .sf-popover { background-image: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.topbar, .sidebar, .card, .panel, .sf-card, .stat, .table-wrap { box-shadow: none !important; border-color: var(--border) !important; }
+.topbar, .sidebar { background: var(--surface) !important; }
+.sidebar-nav .nav-item.is-active, .sidebar-group.is-active > .sidebar-group-toggle { background: var(--brand-soft) !important; color: var(--accent-ink) !important; box-shadow: inset 3px 0 0 var(--accent) !important; }
+
+/* Radius is reserved for controls; cards and data regions remain structured. */
+.btn, .tab-pill, .sf-tab, .filter-chip, .chip, .sf-chip, .badge,
+.sf-hero-action, .topbar-scan, .sf-vm { border-radius: 8px !important; }
+.card, .panel, .sf-card, .stat, .table-wrap, .modal, .sf-modal { border-radius: 12px !important; }
+.badge, .chip, .filter-chip { box-shadow: none !important; }
+.sf-compare .k, table.data thead th { text-transform: none !important; letter-spacing: .02em !important; }
+
+/* Keep labels readable and reduce typographic shouting. */
+h1, h2, h3, h4, .page-head h1, .card-title, .section-title { font-weight: 600 !important; letter-spacing: 0 !important; }
+.page-head p, .helper, .muted, .text-muted { color: var(--text-3) !important; }
+
+/* Filter/tab collections must wrap rather than clip. */
+.filters, .tabs, .tab-list, .sf-tabs, .filter-chips, .chip-list, .toolbar,
+.card-toolbar { flex-wrap: wrap !important; }
+.filter-chips, .chip-list { height: auto !important; overflow: visible !important; }
+
+/* Tables stay usable on narrow screens. */
+.table-wrap, .table-responsive, .table-scroll { max-width: 100%; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+@media (max-width: 767px) {
+    .content { padding-left: 16px !important; padding-right: 16px !important; }
+    .page-head { gap: 12px !important; }
+    .card, .panel, .sf-card { padding: 16px !important; }
+    .btn, .tab-pill, .sf-tab, select, input, textarea { min-height: 40px; }
+    .table-wrap table, .table-responsive table { min-width: max-content; }
+}
+
+/* Clear keyboard focus without layout shift. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid rgba(180, 83, 9, .42) !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+
+/* Motion serves feedback only; ambient loops and page theatrics are gone. */
+.sf-hero *, .sf-aurora *, .sf-reveal, .content.sf-enter { animation: none !important; }
+*, *::before, *::after { scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Final contrast pass: preserve the quiet neutral direction without making
+   cards disappear after the old gradient layers are disabled. */
+.card, .panel, .sf-card, .stat, .table-wrap,
+.card-header, .card-footer {
+    background-color: var(--surface) !important;
+}
+.card-footer { background-color: var(--surface-2) !important; }
+.card, .panel, .sf-card, .stat, .table-wrap {
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+
+/* Progress cards previously relied on a gradient for contrast. Keep the
+   card readable with a flat surface and one amber operational accent. */
+.sfp-hero, .prg-hero-main, .prg-d-hero {
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+.sfp-hero *, .prg-hero-main *, .prg-d-hero * { color: inherit; }
+.sfp-hero-glow, .prg-hero-glow, .prg-hero-deco { display: none !important; }
+.sfp-kicker, .prg-hero-kicker, .prg-d-hero-kicker { color: var(--text-3) !important; opacity: 1 !important; }
+.sfp-big-num, .prg-hero-num b, .prg-d-big { color: var(--text) !important; }
+.sfp-big-unit, .prg-hero-num i, .prg-hero-sub, .prg-d-hero-sub,
+.prg-hero-bar-label, .prg-hero-bar b, .prg-d-side-item span { color: var(--text-2) !important; opacity: 1 !important; }
+.prg-hero-track { background: var(--surface-3) !important; }
+.prg-hero-fill { background: var(--accent) !important; }
+.prg-hero-bar.is-audit .prg-hero-fill { background: var(--text-3) !important; }
+
+/* Profile/topbar avatars use a solid token so identity remains legible and
+   does not reintroduce the old blue-purple gradient. */
+.avatar, .sf-hero-avatar {
+    background: var(--brand-600) !important;
+    background-image: none !important;
+    color: #fff !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22) !important;
+}
+.content .avatar,
+.topbar .avatar,
+.user-chip .avatar,
+.topbar-actions .user-chip .avatar,
+.content > .sf-hero .sf-hero-avatar {
+    background: var(--brand-600) !important;
+    background-image: none !important;
+    color: #fff !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22) !important;
+}
+.content > .sf-hero .sf-hero-eyebrow,
+.content > .sf-hero .sf-hero-name,
+.content > .sf-hero .sf-hero-sub,
+.content > .sf-hero .sf-hero-progress,
+.content > .sf-hero .sf-hero-stat-label,
+.content > .sf-hero .sf-hero-stat-value {
+    color: var(--text) !important;
+    text-shadow: none !important;
+}
+.content > .sf-hero .sf-hero-sub,
+.content > .sf-hero .sf-hero-eyebrow { color: var(--text-2) !important; }
+[data-theme="dark"] .avatar, [data-theme="dark"] .sf-hero-avatar {
+    background: var(--accent) !important;
+    color: #2b1600 !important;
+}
+[data-theme="dark"] .content > .sf-hero .sf-hero-avatar { background: var(--accent) !important; color: #2b1600 !important; }
+
+/* Requested exception: a restrained neutral gradient belongs on cards only.
+   Heroes, avatars, sidebar, tables and controls remain flat. */
+.card, .panel, .sf-card, .stat, .stat-card,
+.compare-card, .chart-box, .group-card, .group-total-card,
+.recon-action-tile, .error-card {
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%) !important;
+    background-image: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%) !important;
+}
+[data-theme="dark"] .card, [data-theme="dark"] .panel, [data-theme="dark"] .sf-card,
+[data-theme="dark"] .stat, [data-theme="dark"] .stat-card,
+[data-theme="dark"] .compare-card, [data-theme="dark"] .chart-box,
+[data-theme="dark"] .group-card, [data-theme="dark"] .group-total-card,
+[data-theme="dark"] .recon-action-tile, [data-theme="dark"] .error-card {
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%) !important;
+    background-image: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%) !important;
+}
+:is(body, #sf-unslop-root) :is(.card, .panel, .sf-card, .stat, .stat-card,
+.compare-card, .chart-box, .group-card, .group-total-card,
+.recon-action-tile, .error-card) {
+    background-image: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%) !important;
+}
+
+/* Final startup-minimal pass: restore visible separation between the page,
+   shell, and content without bringing back glow or decorative gradients. */
+body { background: var(--bg) !important; }
+.topbar, .sidebar { background: var(--surface) !important; border-color: var(--border) !important; box-shadow: 0 1px 0 rgba(15,23,42,.05) !important; }
+.content { background: transparent !important; }
+.card, .panel, .sf-card, .stat, .stat-card, .table-wrap,
+.compare-card, .chart-box, .group-card, .group-total-card,
+.recon-action-tile, .error-card {
+    border: 1px solid var(--border) !important;
+    box-shadow: var(--card-shadow) !important;
+}
+.card-header, .card-footer { border-color: var(--border-soft) !important; }
+.sf-hero, .sf-hero[data-sf-hero][data-tone], .sfp-hero, .prg-hero-main, .prg-d-hero {
+    background: linear-gradient(135deg, #f8fafc 0%, #e9eff6 100%) !important;
+    border-color: var(--border) !important;
+    box-shadow: var(--card-shadow) !important;
+}
+.sidebar-nav .nav-item:hover, .sidebar-nav .nav-item:focus-visible { background: #f1f5f9 !important; }
+.sidebar-nav .nav-item.is-active, .sidebar-group.is-active > .sidebar-group-toggle {
+    background: #fff7ed !important; color: var(--accent-ink) !important;
+}
+.btn-primary, .button-primary, button[type="submit"] { box-shadow: 0 3px 8px rgba(180,83,9,.18) !important; }
+
+/* Progress uses its own card primitives; keep them visually aligned with
+   Observer cards while preserving the progress-specific status colors. */
+.prg-card {
+    background: linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(232,238,245,.86) 100%) !important;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(232,238,245,.86) 100%) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--card-shadow) !important;
+}
+.prg-card:hover { border-color: rgba(180,83,9,.32) !important; box-shadow: 0 12px 30px rgba(15,23,42,.10) !important; }
+
+/* The wave/summary card gets restrained glass depth: one neutral gradient,
+   no blur, no colored glow, and readable text on top. */
+.prg-hero-main, .prg-hero[data-wave], .prg-d-hero {
+    background: linear-gradient(135deg, rgba(255,255,255,.92) 0%, rgba(226,234,243,.82) 100%) !important;
+    background-image: linear-gradient(135deg, rgba(255,255,255,.92) 0%, rgba(226,234,243,.82) 100%) !important;
+    border: 1px solid rgba(203,213,225,.92) !important;
+    box-shadow: 0 12px 30px rgba(15,23,42,.08) !important;
+}
+.prg-hero-glow, .prg-hero-deco { opacity: .18 !important; }
+
+/* Summary KPI cards: use the same quiet Observer card language.  The earlier
+   global card gradient was too opaque here, which made these four cards read
+   as a separate component. Keep the status rail as the only color signal. */
+.content .stat,
+.prg-summary .stat,
+.progress-summary .stat,
+.summary-grid .stat,
+.prg-stat,
+.summary-card {
+    position: relative !important;
+    overflow: hidden !important;
+    min-height: 156px !important;
+    padding: 24px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(244,247,251,.88) 100%) !important;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(244,247,251,.88) 100%) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--card-shadow) !important;
+}
+.content .stat::before,
+.prg-summary .stat::before,
+.progress-summary .stat::before,
+.summary-grid .stat::before,
+.prg-stat::before,
+.summary-card::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 auto 0 0 !important;
+    width: 4px !important;
+    background: var(--text-3) !important;
+}
+.content .stat.is-brand::before, .content .stat.is-info::before,
+.prg-summary .stat.is-brand::before, .progress-summary .stat.is-brand::before,
+.summary-grid .stat.is-brand::before { background: #0f766e !important; }
+.content .stat.is-success::before,
+.prg-summary .stat.is-success::before, .progress-summary .stat.is-success::before,
+.summary-grid .stat.is-success::before { background: #059669 !important; }
+.content .stat.is-warning::before,
+.prg-summary .stat.is-warning::before, .progress-summary .stat.is-warning::before,
+.summary-grid .stat.is-warning::before { background: var(--brand-500) !important; }
+.content .stat .stat-icon { color: var(--text-3) !important; background: transparent !important; }
+.content .stat .stat-label,
+.content .stat .stat-meta { color: var(--text-2) !important; letter-spacing: 0 !important; }
+.content .stat .stat-label { text-transform: none !important; font-weight: 600 !important; }
+.content .stat .stat-value { color: var(--text) !important; font-variant-numeric: tabular-nums !important; }
+.content .stat:hover,
+.prg-summary .stat:hover, .progress-summary .stat:hover,
+.summary-grid .stat:hover, .prg-stat:hover, .summary-card:hover {
+    border-color: var(--accent-border) !important;
+    box-shadow: 0 12px 30px rgba(15,23,42,.10) !important;
+}
+
+/* Shared summary-card language across every menu.  These selectors cover the
+   existing summary variants without changing their markup or click behavior. */
+:where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card) {
+    position: relative !important;
+    overflow: hidden !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(241,245,249,.9) 100%) !important;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(241,245,249,.9) 100%) !important;
+    border: 1px solid #dbe4ee !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 12px rgba(15,23,42,.06) !important;
+}
+:where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card) > :first-child {
+    color: var(--text-2) !important;
+}
+:where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card) .stat-icon,
+:where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card) .card-icon,
+:where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card) .icon-wrap {
+    border-radius: 14px !important;
+    background: rgba(226,232,240,.72) !important;
+    color: var(--text-2) !important;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.62) !important;
+}
+:where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card) .stat-label,
+:where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card) .card-title {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-weight: 600 !important;
+    color: var(--text-2) !important;
+}
+:where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card) .stat-value,
+:where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card) .card-value {
+    color: var(--text) !important;
+    font-variant-numeric: tabular-nums !important;
+}
+:where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card):hover {
+    border-color: #cbd8e6 !important;
+    box-shadow: 0 10px 24px rgba(15,23,42,.09) !important;
+}
+[data-theme="dark"] :where(.stat-card, .summary-card, .group-card, .group-total-card,
+        .compare-card, .recon-action-tile, .error-card, .prg-card) {
+    background: linear-gradient(180deg, rgba(30,41,59,.96) 0%, rgba(15,23,42,.92) 100%) !important;
+    border-color: #334155 !important;
+}
+
+/* Progress summary has a legacy grid rule with higher specificity. Keep this
+   final block deliberately specific so all four KPI cards share one result. */
+.content .grid.grid-4 > .stat,
+.content .grid.grid-tablet-4 > .stat {
+    position: relative !important;
+    min-height: 156px !important;
+    padding: 24px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(241,245,249,.9) 100%) !important;
+    border: 1px solid #dbe4ee !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 12px rgba(15,23,42,.06) !important;
+}
+.content .grid.grid-4 > .stat::before,
+.content .grid.grid-tablet-4 > .stat::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 auto 0 0 !important;
+    width: 4px !important;
+    border-radius: 16px 0 0 16px !important;
+    background: #94a3b8 !important;
+}
+.content .grid.grid-4 > .stat.is-brand::before,
+.content .grid.grid-4 > .stat.is-info::before,
+.content .grid.grid-tablet-4 > .stat.is-brand::before,
+.content .grid.grid-tablet-4 > .stat.is-info::before { background: #10b981 !important; }
+.content .grid.grid-4 > .stat.is-success::before,
+.content .grid.grid-tablet-4 > .stat.is-success::before { background: #10b981 !important; }
+.content .grid.grid-4 > .stat.is-warning::before,
+.content .grid.grid-tablet-4 > .stat.is-warning::before { background: #f59e0b !important; }
+.content .grid.grid-4 > .stat .stat-label,
+.content .grid.grid-tablet-4 > .stat .stat-label {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    color: #475569 !important;
+    font-weight: 600 !important;
+}
+.content .grid.grid-4 > .stat .stat-value,
+.content .grid.grid-tablet-4 > .stat .stat-value {
+    color: #0f172a !important;
+    font-variant-numeric: tabular-nums !important;
+}
+.content .grid.grid-4 > .stat .stat-meta,
+.content .grid.grid-tablet-4 > .stat .stat-meta { color: #64748b !important; }
+.content .grid.grid-4 > .stat:hover,
+.content .grid.grid-tablet-4 > .stat:hover {
+    border-color: #cbd8e6 !important;
+    box-shadow: 0 10px 24px rgba(15,23,42,.09) !important;
+}
+
+/* Final Progress Summary redline: match Observer's compact KPI rhythm. */
+@media (min-width: 1024px) {
+    .content .grid.grid-4,
+    .content .grid.grid-tablet-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 16px !important;
+    }
+}
+.content .grid.grid-4 > .stat,
+.content .grid.grid-tablet-4 > .stat {
+    min-height: 132px !important;
+    padding: 20px 20px 18px 24px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(241,245,249,.92) 100%) !important;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(241,245,249,.92) 100%) !important;
+}
+.content .grid.grid-4 > .stat::before,
+.content .grid.grid-tablet-4 > .stat::before {
+    width: 3px !important;
+    border-radius: 14px 0 0 14px !important;
+}
+.content .grid.grid-4 > .stat .stat-label,
+.content .grid.grid-tablet-4 > .stat .stat-label {
+    display: block !important;
+    margin: 0 0 8px !important;
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-weight: 600 !important;
+    color: #475569 !important;
+}
+.content .grid.grid-4 > .stat .stat-value,
+.content .grid.grid-tablet-4 > .stat .stat-value {
+    display: block !important;
+    margin: 0 !important;
+    font-size: clamp(32px, 3vw, 42px) !important;
+    line-height: 1 !important;
+    letter-spacing: -.02em !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+}
+.content .grid.grid-4 > .stat .stat-meta,
+.content .grid.grid-tablet-4 > .stat .stat-meta {
+    display: block !important;
+    margin-top: 10px !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    color: #64748b !important;
+}
+@media (max-width: 767px) {
+    .content .grid.grid-4,
+    .content .grid.grid-tablet-4 { grid-template-columns: 1fr !important; }
+}
+
+/* Live Progress uses .prg-kpi rather than .stat. Keep this selector explicit
+   so the Summary cards receive the same material and type rhythm as Observer. */
+.content .prg-kpis {
+    gap: 16px !important;
+}
+.content .prg-kpi {
+    position: relative !important;
+    overflow: hidden !important;
+    min-height: 112px !important;
+    padding: 20px 20px 16px 24px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(241,245,249,.92) 100%) !important;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(241,245,249,.92) 100%) !important;
+    border: 1px solid #dbe4ee !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 12px rgba(15,23,42,.06) !important;
+}
+.content .prg-kpi::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 auto 0 0 !important;
+    width: 3px !important;
+    border-radius: 14px 0 0 14px !important;
+    background: #94a3b8 !important;
+}
+.content .prg-kpi:nth-child(2)::before { background: #10b981 !important; }
+.content .prg-kpi:nth-child(3)::before { background: #f59e0b !important; }
+.content .prg-kpi > span {
+    display: block !important;
+    margin: 0 0 8px !important;
+    color: #475569 !important;
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+.content .prg-kpi > b {
+    display: block !important;
+    margin: 0 !important;
+    color: #0f172a !important;
+    font-size: 32px !important;
+    line-height: 1 !important;
+    font-weight: 700 !important;
+    letter-spacing: -.02em !important;
+    font-variant-numeric: tabular-nums !important;
+}
+.content .prg-kpi > small {
+    display: block !important;
+    margin-top: 10px !important;
+    color: #64748b !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+}
+.content .prg-kpi:hover {
+    border-color: #cbd8e6 !important;
+    box-shadow: 0 10px 24px rgba(15,23,42,.09) !important;
+}
+
+/* Progress summary follows Observer cards: no decorative status rail. */
+.content .prg-kpi,
+.content .prg-kpi:nth-child(n) {
+    border-left: 1px solid #dbe4ee !important;
+}
+.content .prg-kpi::before,
+.content .prg-kpi:nth-child(n)::before {
+    display: none !important;
+    content: none !important;
+}
+
+/* Final Progress/Observer parity: the KPI markup is different, its card
+   language must not be. */
+.content .prg-kpis {
+    gap: 16px !important;
+}
+.content .prg-kpi,
+.content .prg-kpi:nth-child(n) {
+    min-height: 156px !important;
+    padding: 24px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(244,247,251,.88) 100%) !important;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(244,247,251,.88) 100%) !important;
+    border: 1px solid var(--border) !important;
+    border-left: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--card-shadow) !important;
+}
+.content .prg-kpi > span {
+    color: var(--text-2) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+.content .prg-kpi > b {
+    color: var(--text) !important;
+    font-size: 32px !important;
+    font-weight: 700 !important;
+}
+.content .prg-kpi > small {
+    color: var(--text-2) !important;
+    font-size: 13px !important;
+}
+/* Progress Summary reference card: quiet glass surface, pastel status tile,
+   generous vertical rhythm, and a value badge matching the supplied reference. */
+.content .prg-kpis {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+}
+.content .prg-kpi,
+.content .prg-kpi:nth-child(n) {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    min-height: 244px !important;
+    padding: 28px !important;
+    overflow: hidden !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(239,244,250,.94) 100%) !important;
+    border: 1px solid #d8e2ee !important;
+    border-radius: 24px !important;
+    box-shadow: 0 10px 26px rgba(51,65,85,.07) !important;
+}
+.content .prg-kpi::before {
+    content: "" !important;
+    position: static !important;
+    display: block !important;
+    width: 64px !important;
+    height: 64px !important;
+    flex: 0 0 64px !important;
+    margin: 0 0 18px !important;
+    border: 2px solid #d9ccff !important;
+    border-radius: 20px !important;
+    background: #eee9ff !important;
+    box-shadow: none !important;
+}
+.content .prg-kpi::after {
+    content: "⋮" !important;
+    position: absolute !important;
+    top: 20px !important;
+    right: 22px !important;
+    color: #9b83e8 !important;
+    font-size: 27px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+}
+.content .prg-kpi.is-success::before {
+    border-color: #9be9cb !important;
+    background: #d9f7e9 !important;
+}
+.content .prg-kpi.is-success::after { color: #60c9aa !important; }
+.content .prg-kpi.is-warning::before {
+    border-color: #b7d3ff !important;
+    background: #e0ebff !important;
+}
+.content .prg-kpi.is-warning::after { color: #7ea8ef !important; }
+.content .prg-kpi.is-idle::before {
+    border-color: #f3b8d8 !important;
+    background: #fde6f1 !important;
+}
+.content .prg-kpi.is-idle::after { color: #e58bb7 !important; }
+.content .prg-kpi > span {
+    display: block !important;
+    margin: 0 0 12px !important;
+    color: #475a75 !important;
+    font-size: clamp(20px, 1.8vw, 27px) !important;
+    font-weight: 650 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.02em !important;
+    text-transform: none !important;
+}
+.content .prg-kpi > b {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 48px !important;
+    margin: auto 0 0 !important;
+    padding: 8px 18px !important;
+    color: #64748b !important;
+    background: rgba(255,255,255,.66) !important;
+    border: 2px solid #d9ccff !important;
+    border-radius: 999px !important;
+    font-size: 25px !important;
+    font-weight: 650 !important;
+    line-height: 1 !important;
+    letter-spacing: -.02em !important;
+    font-variant-numeric: tabular-nums !important;
+}
+.content .prg-kpi.is-success > b { border-color: #c9efdd !important; }
+.content .prg-kpi.is-warning > b { border-color: #d2e1ff !important; }
+.content .prg-kpi.is-idle > b { border-color: #f5c9e0 !important; }
+.content .prg-kpi > i {
+    display: block !important;
+    margin: 0 !important;
+    color: #64748b !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+}
+.content .prg-kpi:hover {
+    border-color: #c4d3e4 !important;
+    box-shadow: 0 14px 30px rgba(51,65,85,.10) !important;
+    transform: translateY(-1px) !important;
+}
+@media (max-width: 1100px) {
+    .content .prg-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+    .content .prg-kpis { grid-template-columns: 1fr !important; }
+    .content .prg-kpi { min-height: 220px !important; padding: 24px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .content .prg-kpi { transition: none !important; transform: none !important; }
+}
+/* Exact parity with the live Observer .stat tokens. */
+.content .prg-kpis { gap: 12px !important; }
+.content .prg-kpi,
+.content .prg-kpi:nth-child(n) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas: "label label" "value value" "meta meta" !important;
+    align-items: center !important;
+    min-height: 124px !important;
+    padding: 16px 18px 15px !important;
+    border-radius: 20px !important;
+    border: 1px solid var(--stat-bd, #d8e6fd) !important;
+    background: var(--stat-bg, #eef5ff) !important;
+    box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 20px 38px -26px rgba(16,24,40,.45) !important;
+    transform: none !important;
+}
+.content .prg-kpi::before {
+    content: "" !important;
+    position: static !important;
+    display: block !important;
+    grid-area: label !important;
+    width: 38px !important;
+    height: 38px !important;
+    margin: 0 0 -38px !important;
+    border-radius: 50% !important;
+    background: var(--stat-accent, #2f6fed) !important;
+    opacity: .9 !important;
+    box-shadow: none !important;
+}
+.content .prg-kpi::after {
+    content: "⋮" !important;
+    display: block !important;
+    position: absolute !important;
+    top: 12px !important;
+    right: 14px !important;
+    color: var(--stat-accent, #2f6fed) !important;
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    background: none !important;
+    border: 0 !important;
+}
+.content .prg-kpi > span {
+    grid-area: label !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 28px 0 0 !important;
+    color: var(--stat-label, #3a567f) !important;
+    font-size: 12.5px !important;
+    font-weight: 650 !important;
+    line-height: 1.2 !important;
+    letter-spacing: .005em !important;
+    text-transform: none !important;
+}
+.content .prg-kpi > b {
+    grid-area: value !important;
+    display: block !important;
+    min-height: 0 !important;
+    margin: 9px 0 0 !important;
+    padding: 0 !important;
+    color: var(--stat-val, #0b1c33) !important;
+    background: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    font-size: 31px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    letter-spacing: -.03em !important;
+}
+.content .prg-kpi > i {
+    grid-area: meta !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    width: fit-content !important;
+    margin: 8px 0 0 !important;
+    padding: 4px 10px !important;
+    color: var(--stat-label, #3a567f) !important;
+    background: var(--stat-chip, rgba(255,255,255,.72)) !important;
+    border: 1px solid var(--stat-bd, #d8e6fd) !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-style: normal !important;
+    font-weight: 650 !important;
+    line-height: 1.2 !important;
+}
+.content .prg-kpi { --stat-bg:#eef5ff; --stat-bd:#d8e6fd; --stat-accent:#2f6fed; --stat-chip:rgba(255,255,255,.72); --stat-label:#3a567f; --stat-val:#0b1c33; }
+.content .prg-kpi.is-success { --stat-bg:#edfaf3; --stat-bd:#d3f0e2; --stat-accent:#0ca678; --stat-label:#3c6b58; --stat-val:#0b2b21; }
+.content .prg-kpi.is-warning { --stat-bg:#fff8e8; --stat-bd:#fbe6bd; --stat-accent:#f08c00; --stat-label:#6f4d10; --stat-val:#2b1c02; }
+.content .prg-kpi.is-idle { --stat-bg:#fdf1f7; --stat-bd:#f8d7e6; --stat-accent:#e64980; --stat-label:#7a3b58; --stat-val:#2b0f1c; }
+@media (max-width: 767px) {
+    .content .prg-kpis { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+}
+@media (max-width: 479px) {
+    .content .prg-kpis { grid-template-columns: 1fr !important; }
+}

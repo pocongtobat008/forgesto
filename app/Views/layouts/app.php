@@ -47,6 +47,62 @@ if ($activeBookPeriod === null) {
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..800&display=swap">
     <!-- Semua CSS digabung & minify untuk performa (1 request) -->
     <link rel="stylesheet" href="<?= asset_v('css/combined.min.css') ?>">
+    <style id="progress-controls-layer-fix">
+        #main-content .prg-toolbar { position:relative; z-index:20; isolation:isolate; overflow:visible; }
+        #main-content .prg-sort,
+        #main-content .prg-sort .sf-select { position:relative; z-index:30; }
+        #main-content .prg-sort .sf-select-panel { z-index:1000 !important; }
+        #main-content .prg-grid { position:relative; z-index:1; }
+        #main-content .pg-bar { position:relative; z-index:10; overflow:visible; }
+        #main-content .pg-switch { position:relative; z-index:11; }
+        @media (max-width:640px) {
+            #main-content .prg-toolbar,
+            #main-content .prg-sort { z-index:20; }
+        }
+    </style>
+    <style id="palette-scan-suggestions">
+        .pscan-code-field { position: relative; z-index: 25; }
+        .pscan-suggestions {
+            position: absolute;
+            z-index: 20;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            max-height: 230px;
+            overflow-y: auto;
+            padding: 4px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--surface);
+            box-shadow: var(--shadow-lg);
+        }
+        .pscan-suggestions[hidden] { display: none; }
+        .pscan-suggestions-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+        .pscan-suggestion {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1px;
+            width: 100%;
+            min-height: 44px;
+            padding: 8px 10px;
+            border: 0;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        .pscan-suggestion:hover, .pscan-suggestion.is-active,
+        .pscan-suggestion:focus-visible { background: var(--surface-2); }
+        .pscan-suggestion-code { font-family: var(--font-mono); font-size: .82rem; font-weight: 750; color: var(--brand-ink); }
+        .pscan-suggestion-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; color: var(--text-faint); }
+        .pscan-suggestions-empty { padding: 9px 10px; color: var(--text-faint); font-size: .76rem; }
+        @media (max-width: 520px) {
+            .pscan-suggestions { max-height: 200px; }
+            .pscan-suggestion { padding-inline: 9px; }
+        }
+    </style>
     <script>try{var __v=localStorage.getItem('sf:viewmode'),__q=new URLSearchParams(location.search).get('view');if(__q==='cards'||__q==='table'||__q==='auto')__v=__q;if(__v==='cards'||__v==='table')document.documentElement.setAttribute('data-view',__v);}catch(e){}</script>
     <?= $headExtra ?? '' ?>
 

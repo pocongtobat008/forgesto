@@ -1,0 +1,136 @@
+/* StockForge visual consolidation: quiet chrome, one operational accent. */
+:root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --surface-3: #e2e8f0;
+    --header-bg: #ffffff;
+    --text: #0f172a;
+    --text-2: #334155;
+    --text-3: #64748b;
+    --text-faint: #64748b;
+    --border: #e2e8f0;
+    --border-soft: #f1f5f9;
+    --accent: #b45309;
+    --accent-hover: #92400e;
+    --accent-ink: #92400e;
+    --accent-border: rgba(180, 83, 9, .28);
+    --brand-500: #d97706;
+    --brand-600: #b45309;
+    --brand-ink: #92400e;
+    --brand-soft: #fff7ed;
+    --shadow: none;
+    --card-shadow: none;
+    --shadow-soft: none;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: 0 8px 20px rgba(15, 23, 42, .08);
+    --shadow-accent: none;
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-xl: 14px;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-3: #334155;
+    --header-bg: #111827;
+    --text: #f1f5f9;
+    --text-2: #cbd5e1;
+    --text-3: #94a3b8;
+    --text-faint: #94a3b8;
+    --border: #334155;
+    --border-soft: #1e293b;
+    --accent: #f59e0b;
+    --accent-hover: #fbbf24;
+    --accent-ink: #fbbf24;
+    --accent-border: rgba(245, 158, 11, .4);
+    --brand-soft: rgba(245, 158, 11, .14);
+}
+
+html, body { background: var(--bg); color: var(--text); }
+body { overflow-x: hidden; }
+body * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+body * { background-image: none !important; }
+:is(body, #sf-unslop-root) * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+:is(body, #sf-unslop-root) * { background-image: none !important; }
+body .topbar-search, body .icon-btn, body .notif-panel, body .sidebar-close,
+body .sidebar-backdrop, body .sf-breadcrumb, body .btn-group, body .process-trail,
+body .badge, body .btn-ghost, body .sf-stagger-in, body .sf-toast,
+body .dropdown-menu, body .sf-select-menu, body .sf-modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+:root:not([data-theme="dark"]) .badge,
+:root:not([data-theme="dark"]) .tabs,
+:root:not([data-theme="dark"]) .sf-tabs,
+:root:not([data-theme="dark"]) .tab-track,
+:root:not([data-theme="dark"]) .sf-mat-track,
+:root:not([data-theme="dark"]) .btn-group,
+.sidebar .nav-item.is-active,
+.sidebar a.nav-item[aria-current="page"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Remove ambient decoration and hero gradients; hierarchy comes from surfaces. */
+.sf-aurora, .sf-aurora-waves, .sf-aurora-blob,
+.sf-hero-wave, .sf-hero::before, .sf-hero::after,
+.topbar::before, .topbar::after { display: none !important; }
+.sf-hero, .sf-hero[data-sf-hero][data-tone], .sf-materiality, .sf-progress > span { background-image: none !important; }
+.sf-hero, .sf-hero[data-sf-hero][data-tone] { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--border) !important; box-shadow: none !important; }
+.sf-hero-name, .sf-hero-sub, .sf-hero-eyebrow { color: var(--text) !important; text-shadow: none !important; }
+.sf-hero-sub, .sf-hero-eyebrow { color: var(--text-2) !important; }
+.sf-hero-chip, .sf-hero-action, .sf-hero-progress { background: var(--surface-2) !important; border-color: var(--border) !important; color: var(--text-2) !important; box-shadow: none !important; }
+
+/* Quiet chrome and predictable depth. */
+.topbar, .sidebar, .card, .panel, .sf-card, .stat, .table-wrap,
+.dropdown-menu, .sf-select-menu, .sf-toast, .modal, .modal-content,
+.sf-modal, .sf-popover { background-image: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.topbar, .sidebar, .card, .panel, .sf-card, .stat, .table-wrap { box-shadow: none !important; border-color: var(--border) !important; }
+.topbar, .sidebar { background: var(--surface) !important; }
+.sidebar-nav .nav-item.is-active, .sidebar-group.is-active > .sidebar-group-toggle { background: var(--brand-soft) !important; color: var(--accent-ink) !important; box-shadow: inset 3px 0 0 var(--accent) !important; }
+
+/* Radius is reserved for controls; cards and data regions remain structured. */
+.btn, .tab-pill, .sf-tab, .filter-chip, .chip, .sf-chip, .badge,
+.sf-hero-action, .topbar-scan, .sf-vm { border-radius: 8px !important; }
+.card, .panel, .sf-card, .stat, .table-wrap, .modal, .sf-modal { border-radius: 12px !important; }
+.badge, .chip, .filter-chip { box-shadow: none !important; }
+.sf-compare .k, table.data thead th { text-transform: none !important; letter-spacing: .02em !important; }
+
+/* Keep labels readable and reduce typographic shouting. */
+h1, h2, h3, h4, .page-head h1, .card-title, .section-title { font-weight: 600 !important; letter-spacing: 0 !important; }
+.page-head p, .helper, .muted, .text-muted { color: var(--text-3) !important; }
+
+/* Filter/tab collections must wrap rather than clip. */
+.filters, .tabs, .tab-list, .sf-tabs, .filter-chips, .chip-list, .toolbar,
+.card-toolbar { flex-wrap: wrap !important; }
+.filter-chips, .chip-list { height: auto !important; overflow: visible !important; }
+
+/* Tables stay usable on narrow screens. */
+.table-wrap, .table-responsive, .table-scroll { max-width: 100%; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+@media (max-width: 767px) {
+    .content { padding-left: 16px !important; padding-right: 16px !important; }
+    .page-head { gap: 12px !important; }
+    .card, .panel, .sf-card { padding: 16px !important; }
+    .btn, .tab-pill, .sf-tab, select, input, textarea { min-height: 40px; }
+    .table-wrap table, .table-responsive table { min-width: max-content; }
+}
+
+/* Clear keyboard focus without layout shift. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid rgba(180, 83, 9, .42) !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+
+/* Motion serves feedback only; ambient loops and page theatrics are gone. */
+.sf-hero *, .sf-aurora *, .sf-reveal, .content.sf-enter { animation: none !important; }
+*, *::before, *::after { scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

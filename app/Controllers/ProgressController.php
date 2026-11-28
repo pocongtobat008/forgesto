@@ -56,6 +56,21 @@ class ProgressController extends Controller
             });
         }
 
+        // Progress menampilkan maksimal 10 group per halaman.
+        $rows = array_values($rows);
+        $perPage = 10;
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $totalRows = count($rows);
+        $lastPage = max(1, (int) ceil($totalRows / $perPage));
+        $page = min($page, $lastPage);
+        $rows = array_slice($rows, ($page - 1) * $perPage, $perPage);
+        $paginator = [
+            'page' => $page, 'per_page' => $perPage, 'total' => $totalRows,
+            'last_page' => $lastPage,
+            'from' => $totalRows ? (($page - 1) * $perPage) + 1 : 0,
+            'to' => min($page * $perPage, $totalRows),
+        ];
+
         $totals['count_pct'] = percent($totals['counted'], $totals['items']);
         $totals['audit_pct'] = percent($totals['audited'], $totals['items']);
 
@@ -65,6 +80,7 @@ class ProgressController extends Controller
             'totals'      => $totals,
             'period'      => $period,
             'filterState' => $filterState,  // PASS24: kirim ke view
+            'paginator'   => $paginator,
         ]);
     }
     /**

@@ -7744,3 +7744,66 @@ html[data-theme="dark"] #qe-save:disabled {
     border-color: rgba(59, 130, 246, .22) !important;
     color: rgba(147, 197, 253, .92) !important;
 }
+
+@media (min-width:768px) and (max-width:1023px){.grid-tablet-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* AUDIT-FIX 2026-11-28: stat metadata wraps inside every card. */
+.stat .stat-meta,
+.sf-stat .stat-meta {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip !important;
+  line-height: 1.35 !important;
+}
+.sf-stage-tile .stat-meta {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+/* AUDIT-FIX 2026-11-28: keep long stat metadata inside its rounded badge. */
+.stat .stat-meta,
+.sf-stat .stat-meta {
+  display: flex !important;
+  width: auto !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+.sf-stage-tile .stat-meta { width: 100% !important; max-width: 100% !important; }
+
+/* AUDIT-FIX 2026-11-28: keep summary metadata inside the card content box. */
+/* AUDIT-FIX 2026-11-28: keep summary metadata inside the card content box. */
+.stat,
+.sf-stat,
+.sf-stage-tile {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.stat .stat-meta,
+.sf-stat .stat-meta,
+.sf-stage-tile .stat-meta {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  line-height: 1.35 !important;
+}
