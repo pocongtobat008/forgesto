@@ -272,10 +272,10 @@ $curStage = $filters['stage'] ?? null;
 $ssTotal  = max(1, (int) ($stageSummary['total'] ?? 0));
 
 $stageTiles = [
-    ['pending',     __('Belum Dihitung'),      __('Belum ada hasil hitung fisik.'),                      (int) $stageSummary['pending'],     'is-idle'],
-    ['counted',     __('Sudah Dihitung'),      __('Hasil hitung masuk, belum diaudit.'),                 (int) $stageSummary['counted'],     'is-doing'],
-    ['discrepancy', __('Ada Selisih'),         __('Perlu ditindaklanjuti / dikoreksi.'),                 (int) $stageSummary['discrepancy'], 'is-warn'],
-    ['done',        __('Selesai'),             __('Sudah diaudit / selisih tuntas.'),                    (int) $stageSummary['done'],        'is-done'],
+    ['pending',     __('Belum Dihitung'),      __('Belum ada hasil hitung fisik.'),                      (int) $stageSummary['pending'],     'is-brand',   'clock'],
+    ['counted',     __('Sudah Dihitung'),      __('Hasil hitung masuk, belum diaudit.'),                 (int) $stageSummary['counted'],     'is-info',    'scan'],
+    ['discrepancy', __('Ada Selisih'),         __('Perlu ditindaklanjuti / dikoreksi.'),                 (int) $stageSummary['discrepancy'], 'is-warning', 'alert-circle'],
+    ['done',        __('Selesai'),             __('Sudah diaudit / selisih tuntas.'),                    (int) $stageSummary['done'],        'is-success', 'check-circle'],
 ];
 ?>
 <div class="card mb-lg" id="stage-card">
@@ -295,13 +295,13 @@ $stageTiles = [
     </div>
     <div class="card-body">
         <div class="sf-stage-grid">
-            <?php foreach ($stageTiles as $t): [$slug, $label, $hint, $cnt, $cls] = $t; ?>
-                <a class="sf-stage-tile <?= $cls ?><?= $curStage === $slug ? ' is-active' : '' ?>"
+            <?php foreach ($stageTiles as $t): [$slug, $label, $hint, $cnt, $cls, $ic] = $t; ?>
+                <a class="sf-stage-tile stat <?= $cls ?><?= $curStage === $slug ? ' is-active' : '' ?>"
                    href="<?= $stageUrl($slug) ?>">
-                    <span class="sf-stage-num mono"><?= $cnt ?></span>
-                    <span class="sf-stage-label"><?= e($label) ?></span>
-                    <span class="sf-stage-hint text-xs muted"><?= e($hint) ?></span>
-                    <span class="sf-stage-bar"><span></span></span>
+                    <div class="stat-icon"><?= icon($ic) ?></div>
+                    <span class="stat-label"><?= e($label) ?></span>
+                    <div class="stat-value mono"><?= $cnt ?></div>
+                    <div class="stat-meta"><?= e($hint) ?></div>
                 </a>
             <?php endforeach; ?>
         </div>
