@@ -71,12 +71,13 @@ if ($activeBookPeriod === null) {
         .pscan-code-field { position: relative; z-index: 25; flex: 1 1 auto; min-width: 0; display: flex; }
         .pscan-code-field .pscan-code { width: 100%; }
         .pscan-suggestions {
-            position: absolute;
-            z-index: 20;
-            top: calc(100% + 6px);
-            left: 0;
-            right: 0;
-            max-height: 230px;
+            position: fixed;
+            z-index: 1395;
+            top: 112px;
+            left: calc(var(--sidebar-w, 260px) + 24px);
+            right: 24px;
+            max-width: 860px;
+            max-height: min(62dvh, 520px);
             overflow-y: auto;
             padding: 4px;
             border: 1px solid var(--border);
@@ -106,6 +107,8 @@ if ($activeBookPeriod === null) {
         .pscan-suggestion-code { font-family: var(--font-mono); font-size: .82rem; font-weight: 750; color: var(--brand-ink); }
         .pscan-suggestion-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; color: var(--text-faint); }
         .pscan-suggestions-empty { padding: 9px 10px; color: var(--text-faint); font-size: .76rem; }
+        @media (max-width: 1023px) { .pscan-suggestions { left: 16px; right: 16px; max-width: none; } }
+        @media (max-width: 640px) { .pscan-suggestions { top: max(64px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); max-height: calc(100dvh - 88px); border-radius: var(--radius-md); } }
         /* Suggestion dropdown must not be clipped by the scrollable modal card. */
         .pscan { padding: max(.5rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left)); }
         .pscan-card { width: min(720px, calc(100vw - 1rem)); max-width: none; max-height: calc(100dvh - 1rem); overflow: visible; }

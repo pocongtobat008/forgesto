@@ -9,30 +9,35 @@
   'use strict';
 
   var KEY = 'sf:viewmode';
-  var MODES = ['auto', 'cards', 'table'];
+  var MODES = ['auto', 'list', 'grid', 'table'];
   var root = document.documentElement;
 
   var ICON = {
     auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="3" cy="6" r=".5" fill="currentColor"/><circle cx="3" cy="12" r=".5" fill="currentColor"/><circle cx="3" cy="18" r=".5" fill="currentColor"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>',
     cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>',
     table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 9.5h19M2.5 15h19M9 9.5V20"/></svg>'
   };
 
-  var LABEL = { auto: 'Otomatis', cards: 'Kartu', table: 'Tabel' };
+  var LABEL = { auto: 'Otomatis', list: 'List', grid: 'Grid', table: 'Tabel' };
+  function normalizeMode(mode) { return mode === 'cards' ? 'grid' : mode; }
 
   /* ---------------------------------------------------------------- state */
   function readMode() {
     try {
       var q = new URLSearchParams(location.search).get('view');
-      if (MODES.indexOf(q) > -1) return q;
+      if (MODES.indexOf(q) > -1) return normalizeMode(q);
+      if (q === 'cards') return 'grid';
       var v = localStorage.getItem(KEY);
-      return MODES.indexOf(v) > -1 ? v : 'auto';
+      return MODES.indexOf(v) > -1 ? normalizeMode(v) : (v === 'cards' ? 'grid' : 'auto');
     } catch (e) { return 'auto'; }
   }
   function writeMode(mode) {
     try { localStorage.setItem(KEY, mode); } catch (e) {}
   }
   function applyMode(mode) {
+    mode = normalizeMode(mode);
     if (mode === 'auto') root.removeAttribute('data-view');
     else root.setAttribute('data-view', mode);
     root.setAttribute('data-sf-view', mode);
@@ -40,7 +45,7 @@
        kalau tidak grid kartu melebar keluar layar */
     var tabs = document.querySelectorAll('table.data');
     for (var k = 0; k < tabs.length; k++) {
-      if (mode === 'cards') tabs[k].style.setProperty('min-width', '0', 'important');
+      if (mode === 'grid' || mode === 'list') tabs[k].style.setProperty('min-width', '0', 'important');
       else tabs[k].style.removeProperty('min-width');
     }
     /* mode tabel di layar sempit: beri scroll horizontal sendiri di wadahnya */
