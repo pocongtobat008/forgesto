@@ -117,8 +117,11 @@ if ($activeBookPeriod === null) {
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-lg), 0 16px 40px rgb(15 23 42 / 18%);
         }
-        .pscan-suggestions-list { max-width: 900px; margin-inline: auto; }
-        .pscan-suggestion { min-height: 52px; padding: 10px 12px; }
+        .pscan-suggestions-list { width: min(900px, 100%); margin: 0 auto; text-align: left; }
+        .pscan-suggestion { min-height: 52px; padding: 10px 12px; text-align: left; justify-items: start; align-content: center; }
+        .pscan-suggestion-code, .pscan-suggestion-meta { display: block; width: 100%; text-align: left; }
+        .pscan-suggestion-code { font-size: .9rem; letter-spacing: .01em; }
+        .pscan-suggestion-meta { font-size: .78rem; }
         .pscan-suggestion-meta { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
         @media (max-width: 520px) {
             .pscan { align-items: start; }
