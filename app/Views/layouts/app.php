@@ -105,7 +105,21 @@ if ($activeBookPeriod === null) {
         .pscan-body { max-height: calc(100dvh - 7rem); overflow-y: auto; overflow-x: visible; }
         .pscan-scanrow { position: relative; align-items: flex-start; flex-wrap: wrap; }
         .pscan-code-field { min-width: min(260px, 100%); }
-        .pscan-suggestions { z-index: 400; max-height: min(38dvh, 320px); }
+        /* Fullscreen result sheet: never clip long suggestions inside the scan card. */
+        .pscan-suggestions {
+            position: fixed;
+            z-index: 500;
+            inset: 6.5rem 1rem 1rem;
+            max-height: none;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: .5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg), 0 16px 40px rgb(15 23 42 / 18%);
+        }
+        .pscan-suggestions-list { max-width: 900px; margin-inline: auto; }
+        .pscan-suggestion { min-height: 52px; padding: 10px 12px; }
+        .pscan-suggestion-meta { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
         @media (max-width: 520px) {
             .pscan { align-items: start; }
             .pscan-card { width: calc(100vw - 1rem); border-radius: var(--radius-md); }
