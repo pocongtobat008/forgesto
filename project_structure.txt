@@ -4,7 +4,7 @@
 #   python3 ~/workspace/bin/project-map.py <root> [kedalaman]
 
 Deskripsi: **StockForge** adalah aplikasi manajemen *inventory counting* & *audit* untuk STO,
-Total: 2411 file (.json×374, .php×187, .bak×152)
+Total: 2874 file (.json×413, .php×203, .bak×152)
 
 ├── .git/  [dilewati: dependensi/build]
 ├── .hallmark/  — 1 file, .json×1
@@ -19,12 +19,19 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │       ├── logo.svg
 │       ├── sidebar.php
 │       └── topbar.php
-├── app/  — 495 file, .bak×148, .php×147, .bak_p5×7
-│   ├── Controllers/  — 89 file, .bak×30, .php×30, .bak_rule2×3
+├── app/  — 517 file, .php×151, .bak×148, .bak_p5×7
+│   ├── Controllers/  — 96 file, .bak×30, .php×30, .bak_rule2×3
 │   │   ├── ActivityController.php
 │   │   ├── ActivityController.php.20261114_215157.bak
 │   │   ├── AuditController.php
 │   │   ├── AuditController.php.20261114_215201.bak
+│   │   ├── AuditController.php.bak_auditdirect_20261121_095039
+│   │   ├── AuditController.php.bak_controller_fix_20261121_100204
+│   │   ├── AuditController.php.bak_finalfix_20261121_100234
+│   │   ├── AuditController.php.bak_fix2_20261121_100103
+│   │   ├── AuditController.php.bak_fix3_corrected_20261121_100147
+│   │   ├── AuditController.php.bak_group_patch_20261121_100022
+│   │   ├── AuditController.php.bak_group_patch_fix_20261121_100042
 │   │   ├── AuditController.php.bak_p2a_20261015_161523
 │   │   ├── AuditPeriodActions.php
 │   │   ├── AuditPeriodActions.php.20261114_215217.bak
@@ -246,9 +253,9 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   ├── Support/  — 2 file, .bak×1, .php×1
 │   │   ├── AdvancedSearch.php
 │   │   └── AdvancedSearch.php.20261114_215011.bak
-│   ├── Views/  — 274 file, .bak×68, .php×67, .bak_p5×6
+│   ├── Views/  — 289 file, .php×71, .bak×68, .bak_p5×6
 │   │   ├── activity/  — 3 file, .bak×1, .php×1, .bak_selisih×1
-│   │   ├── audit/  — 11 file, .bak×3, .php×3, .bak_p5×1
+│   │   ├── audit/  — 17 file, .php×7, .bak×3, .bak_group_patch_20261121_100022×1
 │   │   ├── auth/  — 9 file, .bak×2, .php×1, .bak_wave_20261018_042240×1
 │   │   ├── book/  — 19 file, .bak×7, .php×7, .bak_pocong×3
 │   │   ├── dashboard/  — 16 file, .bak_info_080033×1, .bak_summary×1, .bak_analytics_20261017_094251×1
@@ -260,14 +267,14 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   │   ├── home/  — 2 file, .bak_workspace_gate_20261016×1, .bak_period_workspace_20261016×1
 │   │   ├── import/  — 7 file, .php×3, .bak×3, .bak_v4_20261020_162045×1
 │   │   ├── info/  — 4 file, .php×2, .bak×2
-│   │   ├── items/  — 30 file, .bak×9, .php×9, .bak_pocong_v2×1
-│   │   ├── layouts/  — 25 file, .php×2, .bak×2, .bak_flat_audit_20261016×2
+│   │   ├── items/  — 31 file, .bak×9, .php×9, .bak_pocong_v2×1
+│   │   ├── layouts/  — 32 file, .php×2, .bak×2, .bak_flat_audit_20261016×2
 │   │   ├── locations/  — 4 file, .bak×2, .php×2
 │   │   ├── master_data/  — 4 file, .php×1, .bak_p5×1, .bak_tabroot_20261016_065139×1
 │   │   ├── notifications/  — 2 file, .php×1, .bak×1
 │   │   ├── partials/  — 60 file, .bak×11, .php×11, .bak_20261015_094026×2
 │   │   ├── profile/  — 4 file, .php×1, .bak_w1_20261016_034117×1, .bak_rule2×1
-│   │   ├── progress/  — 5 file, .bak_tabfilter_20261102_083952×1, .php×1, .backup-before-serverside×1
+│   │   ├── progress/  — 6 file, .bak_tabfilter_20261102_083952×1, .php×1, .backup-before-serverside×1
 │   │   ├── reconciliation/  — 20 file, .bak×3, .php×3, .bak_p2a3_20261015_161557×2
 │   │   ├── reports/  — 6 file, .php×2, .bak×2, .bak_qtyrule_20261017_132025×2
 │   │   ├── user_rules/  — 5 file, .bak_sync_20261016_123231×1, .bak_flat_audit_20261016×1, .php×1
@@ -343,7 +350,7 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   ├── PASS24-HAPUS-PERIODE-FIX.md
 │   ├── PASS25-IMPORT-HASIL-WARNING.md
 │   └── UI-A11Y-AUDIT-2026-10-17.md
-├── graphify-out/  — 402 file, .json×367, .md×29, .html×2
+├── graphify-out/  — 445 file, .json×406, .md×33, .html×2
 │   ├── 2026-10-22/  — 5 file, .json×4, .md×1
 │   │   ├── .graphify_analysis.json
 │   │   ├── .graphify_labels.json
@@ -386,8 +393,32 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   │   ├── graph.json
 │   │   ├── GRAPH_REPORT.md
 │   │   └── manifest.json
-│   ├── cache/  — 336 file, .json×335
-│   │   ├── ast/  — 334 file, .json×334
+│   ├── 2026-11-22/  — 5 file, .json×4, .md×1
+│   │   ├── .graphify_analysis.json
+│   │   ├── .graphify_labels.json
+│   │   ├── graph.json
+│   │   ├── GRAPH_REPORT.md
+│   │   └── manifest.json
+│   ├── 2026-11-27/  — 5 file, .json×4, .md×1
+│   │   ├── .graphify_analysis.json
+│   │   ├── .graphify_labels.json
+│   │   ├── graph.json
+│   │   ├── GRAPH_REPORT.md
+│   │   └── manifest.json
+│   ├── 2026-11-28/  — 5 file, .json×4, .md×1
+│   │   ├── .graphify_analysis.json
+│   │   ├── .graphify_labels.json
+│   │   ├── graph.json
+│   │   ├── GRAPH_REPORT.md
+│   │   └── manifest.json
+│   ├── 2026-11-29/  — 5 file, .json×4, .md×1
+│   │   ├── .graphify_analysis.json
+│   │   ├── .graphify_labels.json
+│   │   ├── graph.json
+│   │   ├── GRAPH_REPORT.md
+│   │   └── manifest.json
+│   ├── cache/  — 358 file, .json×357
+│   │   ├── ast/  — 356 file, .json×356
 │   │   ├── last_query_stamp
 │   │   └── stat-index.json
 │   ├── converted/  — 21 file, .md×21
@@ -415,6 +446,7 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   ├── .graphify_analysis.json
 │   ├── .graphify_labels.json
 │   ├── .graphify_labels.json.sig
+│   ├── .graphify_labels.pending.json
 │   ├── .graphify_root
 │   ├── graph.html
 │   ├── graph.json
@@ -422,11 +454,11 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   ├── GRAPH_REPORT.md
 │   ├── manifest.json
 │   └── sto.izal.my.id-callflow.html
-├── public/  — 202 file, .js×26, .svg×23, .css×22
-│   ├── assets/  — 191 file, .js×26, .svg×23, .css×22
-│   │   ├── css/  — 112 file, .css×22, .bak×4, .bak_sync_20261016_123231×3
+├── public/  — 221 file, .js×27, .css×24, .svg×23
+│   ├── assets/  — 210 file, .js×27, .css×24, .svg×23
+│   │   ├── css/  — 130 file, .css×24, .bak×4, .bak_sync_20261016_123231×3
 │   │   ├── img/  — 28 file, .svg×23, .bak_staff_20261017_163052×3, .bak_staff_20261017_162815×2
-│   │   ├── js/  — 49 file, .js×25, .bak_pocong×3, .bak_lock_20261018_094644×2
+│   │   ├── js/  — 50 file, .js×26, .bak_pocong×3, .bak_lock_20261018_094644×2
 │   │   └── templates/  — 2 file, .xlsx×2
 │   ├── templates/  — 5 file, .xlsx×5
 │   │   ├── stockforge-employees-template.xlsx
@@ -444,7 +476,7 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   ├── __pycache__/  [dilewati: dependensi/build]
 │   ├── export_items_xlsx.py
 │   └── export_recon_xlsx.py
-├── storage/  — 89 file, .svg×43, .xlsx×16, .php×13
+├── storage/  — 203 file, .svg×47, .css×27, .php×25
 │   ├── backups/  — 22 file, .php×9, .json×6, .gz×2
 │   │   ├── auditfix_20261017_170511/  — 0 file
 │   │   ├── badge_20261017_152536/  — 5 file, .php×3, .pre×2
@@ -479,7 +511,7 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   │   └── 3_af265ff593f8.xlsx
 │   ├── logs/  — 1 file
 │   │   └── .gitkeep
-│   ├── qr_cache/  — 43 file, .svg×43
+│   ├── qr_cache/  — 47 file, .svg×47
 │   │   ├── 013b45195602fa5de6780a60069234ea62a74adb.svg
 │   │   ├── 014b0f4ad6d9c671e86db859ad43357251eb8f32.svg
 │   │   ├── 06c1edf57b35875c2e43df4d33b5d3406a512f6a.svg
@@ -496,6 +528,7 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   │   ├── 6da74571950bb9d8d17e50a84a2bf5c7570c7077.svg
 │   │   ├── 729e7074fce2ec629fe918495bf2c1ebd04a3b60.svg
 │   │   ├── 7cd7dfd00de98882ed70232e8fccd957934cabb1.svg
+│   │   ├── 7ed046e712f083cf8d85d818eb502b7ab39df12a.svg
 │   │   ├── 8175416ee0d8d9cb9bdf6f4ebb87bc5f3c078d04.svg
 │   │   ├── 81e736f505535cad251147935b75b1475f36c368.svg
 │   │   ├── 8d23376a1621da2e01c61da798fde7f7267aade9.svg
@@ -506,6 +539,7 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   │   ├── adef88b63c80dfa5a9d3597a02243d3ee5549498.svg
 │   │   ├── b1521ac84efc76d95e2b3c9b511faebe7dc1c326.svg
 │   │   ├── badce92e0f26fb504984acfffa9678678a99d192.svg
+│   │   ├── bd07efa8e87a17b2be5594fc36bf18a9a4fc7007.svg
 │   │   ├── be43a8790d458ca1ca24ec5af747d56929d887e7.svg
 │   │   ├── c0eb19f3c7ea1e433b9a9be0ac6389bf3e7c238a.svg
 │   │   ├── c68503c43b94e96f759e0831063377b65214d622.svg
@@ -520,11 +554,117 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 │   │   ├── e4a91985cd386e47f9e6352d64b0c66f6d29f77b.svg
 │   │   ├── ecb47ffc72c792ac773c008d7f36f03f86528915.svg
 │   │   ├── ef5e67b1fe849165aa0c5dfb3ed7febd003a5658.svg
+│   │   ├── f4cb98c3d33d2d2762ff90abf3173c0ebd7e72c7.svg
+│   │   ├── f7f9c559d04093acad165c85e2489d19b572d758.svg
 │   │   ├── f911ee82e3175cd1d847a5d600b75df3136cb041.svg
 │   │   ├── f9c1c3f64e7b3c6cf2027dada64093f32ccae5d3.svg
 │   │   └── fea9cd4645198ab9a3f9d87bb103c360054c5754.svg
 │   ├── quarantine/  — 6 file, .php×4, .txt×1, .html×1
 │   │   └── public-debug-20261108_164406/  — 6 file, .php×4, .txt×1, .html×1
+│   ├── rollback/  — 110 file, .css×27, .sha256×18, .js×17
+│   │   ├── github-ui-before-20261126-152357/  — 5 file, .css×4, .php×1
+│   │   ├── stat-meta-wrap-20261128-110759/  — 4 file, .css×3, .before×1
+│   │   ├── app-layout-before-pscan-viewport-suggestions-20261128-085028.sha256
+│   │   ├── app.css.before-20261128-continue-stat-meta
+│   │   ├── app.css.before-20261128-continue-stat-meta-v2.sha256
+│   │   ├── app.css.before-global-wrap-20261128-141313
+│   │   ├── app.css.before-oval-wrap-20261128-041556
+│   │   ├── app.css.before-oval-wrap-20261128-041556.sha256
+│   │   ├── app.css.before-pill-height-20261128-141538
+│   │   ├── app.css.before-stat-meta-pill-wrap-20261128-140953
+│   │   ├── app.css.before-stat-overflow-20261128-142333
+│   │   ├── Application.php.before-runtime-diagnostic-20261128-090404
+│   │   ├── Application.php.before-runtime-diagnostic-20261128-090404.sha256
+│   │   ├── combined-before-dom-selector-fix-20261127-084440.css
+│   │   ├── combined-before-final-role-card-fix-20261127-094803.css
+│   │   ├── combined-before-final-rules-tabs-20261127-090142.css
+│   │   ├── combined-before-header-active-20261127-080634.css
+│   │   ├── combined-before-nav-active-fix-20261127-080810.css
+│   │   ├── combined-before-notif-tabs-rules-style-20261127-085943.css
+│   │   ├── combined-before-observer-consistency-20261127-092404.css
+│   │   ├── combined-before-rule-column-fix-20261127-092647.css
+│   │   ├── combined-before-rules-css-clean-20261127-093001.css
+│   │   ├── combined-before-rules-css-clean-20261127-093028.css
+│   │   ├── combined-before-rules-notif-dom-final-20261127-090253.css
+│   │   ├── combined-before-rules-notification-layout-20261127-085447.css
+│   │   ├── combined-before-rules-reveal-fix-20261127-094524.css
+│   │   ├── combined-before-rules-spacing-fix-20261127-094445.css
+│   │   ├── combined-before-rules-wrapper-flow-fix-20261127-094540.css
+│   │   ├── combined-before-specificity-active-fix-20261127-084533.css
+│   │   ├── combined-before-tabs-cols-20261127.css
+│   │   ├── combined-before-tabs-tablet-search-20261127-110700.css
+│   │   ├── combined.min.css.before-20261128-continue-stat-meta
+│   │   ├── combined.min.css.before-20261128-continue-stat-meta-v2.sha256
+│   │   ├── combined.min.css.before-global-wrap-20261128-141313
+│   │   ├── combined.min.css.before-observer-card-clean-20261128-104556
+│   │   ├── combined.min.css.before-oval-wrap-20261128-041556
+│   │   ├── combined.min.css.before-oval-wrap-20261128-041556.sha256
+│   │   ├── combined.min.css.before-pill-height-20261128-141538
+│   │   ├── combined.min.css.before-stage-kpi-final-20261128-040012
+│   │   ├── combined.min.css.before-stage-kpi-standard-20261128-035940
+│   │   ├── combined.min.css.before-stat-meta-pill-wrap-20261128-140953
+│   │   ├── combined.min.css.before-stat-overflow-20261128-142333
+│   │   ├── config-app.php.before-
+│   │   ├── config-app.php.before-.sha256
+│   │   ├── forge-gradient.css.before-pill-height-20261128-141538
+│   │   ├── forge-gradient.css.before-stat-overflow-20261128-142333
+│   │   ├── functions.php.before-all-mode-audit-20261128.php
+│   │   ├── functions.php.before-all-mode-audit-20261128.sha256
+│   │   ├── index.php.before-stage-kpi-standard-20261128-035940
+│   │   ├── items-barcode-posting-before-typing-guard-20261127-112300.js
+│   │   ├── items-barcode-posting-before-typing-guard-20261127-112300.sha256
+│   │   ├── items-before-tablet-search-20261127-110700.php
+│   │   ├── location-1-before-group-code-fix-20261128-0238.sql
+│   │   ├── manifest-20261127-110700.sha256
+│   │   ├── manifest-final-20261127-112400.sha256
+│   │   ├── manifest-postpatch-20261127-111700.sha256
+│   │   ├── money-fit.css.before-pill-height-20261128-141538
+│   │   ├── money-fit.css.before-stat-overflow-20261128-142333
+│   │   ├── notifications-before-observer-tabs-20261127-110700.php
+│   │   ├── notifications-before-tabs-20261127.php
+│   │   ├── palette-scan-before-suggest-20261128-013837.js
+│   │   ├── reconciliation-index-before-summary-kpis-20261128-0340.php
+│   │   ├── routes-before-items-export-20261127-110700.php
+│   │   ├── routes-before-scan-suggest-20261128-013837.php
+│   │   ├── sf-fast-nav-before-clear-inactive-20261127-085943.js
+│   │   ├── sf-fast-nav-before-direct-style-20261127-084733.js
+│   │   ├── sf-fast-nav-before-inline-active-20261127-084603.js
+│   │   ├── sf-fast-nav-before-inline-active-20261127-084618.js
+│   │   ├── sf-fast-nav-before-inline-active-20261127-084632.js
+│   │   ├── sf-fast-nav-before-inline-color-20261127-084712.js
+│   │   ├── sf-fast-nav-before-inline-script-replay-20261128-081029.js
+│   │   ├── sf-fast-nav-before-notif-rules-active-20261127-085634.js
+│   │   ├── sf-fast-nav-before-op-group-fix-20261127-080206.js
+│   │   ├── sf-fast-nav-before-progress-summary-tabs-20261128-080713.js
+│   │   ├── sf-fast-nav-before-rules-wrapper-height-20261127-094616.js
+│   │   ├── sf-fast-nav-before-sidebar-fix-20261127-080013.js
+│   │   ├── sf-fast-nav-before-topbar-sync-20261127-080605.js
+│   │   ├── sf-fast-nav-before-url-active-fix-20261127-084323.js
+│   │   ├── sf-fast-nav-inline-script-replay-20261128-081029.sha256
+│   │   ├── sf-fast-nav-progress-summary-tabs-20261128-080713.sha256
+│   │   ├── sf-ui.css.before-20261128-continue-stat-meta
+│   │   ├── sf-ui.css.before-20261128-continue-stat-meta-v2.sha256
+│   │   ├── sf-ui.css.before-global-wrap-20261128-141313
+│   │   ├── sf-ui.css.before-observer-card-clean-20261128-104556
+│   │   ├── sf-ui.css.before-oval-wrap-20261128-041556
+│   │   ├── sf-ui.css.before-oval-wrap-20261128-041556.sha256
+│   │   ├── sf-ui.css.before-pill-height-20261128-141538
+│   │   ├── sf-ui.css.before-stage-card-consistency-20261128-0325
+│   │   ├── sf-ui.css.before-stage-kpi-final-20261128-040012
+│   │   ├── sf-ui.css.before-stage-kpi-standard-20261128-035940
+│   │   ├── sf-ui.css.before-stage-summary-parity-20261128-0346
+│   │   ├── sf-ui.css.before-stat-meta-pill-wrap-20261128-140953
+│   │   ├── sf-ui.css.before-stat-overflow-20261128-142333
+│   │   ├── sidebar-active-app-layout-before-20261127.php
+│   │   ├── sidebar-active-before-specificity-fix-20261127.css
+│   │   ├── sidebar-active-manifest-20261127.txt
+│   │   ├── sidebar-active-prejs-20261127.js
+│   │   ├── sidebar-active-prepatch-20261127.css
+│   │   ├── stage-kpi-final-20261128-040012.sha256
+│   │   ├── stage-kpi-standard-20261128-035940.sha256
+│   │   ├── topbar-before-active-state-20261127-080438.php
+│   │   ├── user-rules-before-gap-cols-20261127.php
+│   │   └── user-rules-index-before-spacing-20261127-111217.php
 │   └── tmp/  — 0 file
 ├── .gitignore
 ├── .graphifyignore
@@ -535,6 +675,7 @@ Total: 2411 file (.json×374, .php×187, .bak×152)
 ├── migrate_with_bootstrap.php
 ├── plan.md
 ├── README.md  — **StockForge** adalah aplikasi manajemen *inventory counting* & *audit* untuk ST
-└── run_migration.php
+├── run_migration.php
+└── test_group_table.html
 
 # Anotasi [dilewati] = folder dependensi/build, jangan dibaca kecuali perlu.
