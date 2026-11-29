@@ -9,18 +9,16 @@
   'use strict';
 
   var KEY = 'sf:viewmode';
-  var MODES = ['auto', 'list', 'grid', 'table'];
+  var MODES = ['auto', 'cards', 'table'];
   var root = document.documentElement;
 
   var ICON = {
-    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
-    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>',
     auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg>',
     cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>',
     table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 9.5h19M2.5 15h19M9 9.5V20"/></svg>'
   };
 
-  var LABEL = { auto: 'Otomatis', list: 'List', grid: 'Grid', table: 'Tabel' };
+  var LABEL = { auto: 'Otomatis', cards: 'Kartu', table: 'Tabel' };
 
   /* ---------------------------------------------------------------- state */
   function readMode() {
@@ -28,7 +26,6 @@
       var q = new URLSearchParams(location.search).get('view');
       if (MODES.indexOf(q) > -1) return q;
       var v = localStorage.getItem(KEY);
-      if (v === 'cards') v = 'grid';
       return MODES.indexOf(v) > -1 ? v : 'auto';
     } catch (e) { return 'auto'; }
   }
@@ -43,7 +40,7 @@
        kalau tidak grid kartu melebar keluar layar */
     var tabs = document.querySelectorAll('table.data');
     for (var k = 0; k < tabs.length; k++) {
-      if (mode === 'grid' || mode === 'list') tabs[k].style.setProperty('min-width', '0', 'important');
+      if (mode === 'cards') tabs[k].style.setProperty('min-width', '0', 'important');
       else tabs[k].style.removeProperty('min-width');
     }
     /* mode tabel di layar sempit: beri scroll horizontal sendiri di wadahnya */
