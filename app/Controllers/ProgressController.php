@@ -56,14 +56,20 @@ class ProgressController extends Controller
             });
         }
 
-        // Progress menampilkan maksimal 10 group per halaman.
+        // Progress menampilkan maksimal 10 group per halaman, kecuali mode Tampilkan semua.
         $rows = array_values($rows);
+        $showAll = (($_GET['all'] ?? '') === '1');
         $perPage = 10;
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $totalRows = count($rows);
         $lastPage = max(1, (int) ceil($totalRows / $perPage));
         $page = min($page, $lastPage);
-        $rows = array_slice($rows, ($page - 1) * $perPage, $perPage);
+        if (! $showAll) {
+            $rows = array_slice($rows, ($page - 1) * $perPage, $perPage);
+        } else {
+            $page = 1;
+            $lastPage = 1;
+        }
         $paginator = [
             'page' => $page, 'per_page' => $perPage, 'total' => $totalRows,
             'last_page' => $lastPage,

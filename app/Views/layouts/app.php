@@ -60,6 +60,13 @@ if ($activeBookPeriod === null) {
             #main-content .prg-sort { z-index:20; }
         }
     </style>
+    <style id="progress-pager-fallback">
+        .prg-pager { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:1rem; padding:1rem 0; border-top:1px solid var(--border); }
+        .prg-pager-summary { color:var(--text-faint); font-size:.82rem; }
+        .prg-pager-actions { display:flex; align-items:center; gap:.5rem; }
+        .prg-pager-page { color:var(--text-2); font-size:.82rem; font-variant-numeric:tabular-nums; }
+        @media (max-width:640px) { .prg-pager { align-items:flex-start; flex-direction:column; } .prg-pager-actions { width:100%; } }
+    </style>
     <style id="palette-scan-suggestions">
         .pscan-code-field { position: relative; z-index: 25; flex: 1 1 auto; min-width: 0; display: flex; }
         .pscan-code-field .pscan-code { width: 100%; }

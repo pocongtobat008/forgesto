@@ -243,6 +243,32 @@ $tabUrl = function($state) {
     </div>
 
     <p class="prg-empty" id="prg-empty" hidden><?= icon('search') ?> <?= __('Tidak ada group yang cocok dengan filter.') ?></p>
+
+    <?php
+    $pg = $paginator ?? ['page' => 1, 'last_page' => 1, 'total' => count($rows), 'from' => count($rows) ? 1 : 0, 'to' => count($rows)];
+    $showAll = (($_GET['all'] ?? '') === '1');
+    $progressUrl = static function (array $changes = []) use ($showAll): string {
+        $q = $_GET;
+        foreach ($changes as $key => $value) {
+            if ($value === null || $value === '') unset($q[$key]); else $q[$key] = $value;
+        }
+        return url('progress') . ($q ? '?' . http_build_query($q) : '') . '#prg-grid';
+    };
+    $allHref = $progressUrl($showAll ? ['all' => null, 'page' => null] : ['all' => '1', 'page' => null]);
+    ?>
+    <div class="prg-pager" aria-label="<?= __('Navigasi daftar group') ?>">
+        <div class="prg-pager-summary">
+            <?= $showAll ? __('Menampilkan semua group') : sprintf(__('Menampilkan %d–%d dari %d group'), (int) $pg['from'], (int) $pg['to'], (int) $pg['total']) ?>
+        </div>
+        <div class="prg-pager-actions">
+            <a class="btn btn-outline btn-sm" href="<?= e($allHref) ?>"><?= $showAll ? __('Gunakan pagination') : __('Tampilkan semua') ?></a>
+            <?php if (! $showAll && (int) $pg['last_page'] > 1): ?>
+                <?php if ((int) $pg['page'] > 1): ?><a class="btn btn-outline btn-sm" href="<?= e($progressUrl(['page' => (int) $pg['page'] - 1])) ?>" aria-label="<?= __('Sebelumnya') ?>">&larr;</a><?php endif; ?>
+                <span class="prg-pager-page"><?= (int) $pg['page'] ?> / <?= (int) $pg['last_page'] ?></span>
+                <?php if ((int) $pg['page'] < (int) $pg['last_page']): ?><a class="btn btn-outline btn-sm" href="<?= e($progressUrl(['page' => (int) $pg['page'] + 1])) ?>" aria-label="<?= __('Berikutnya') ?>">&rarr;</a><?php endif; ?>
+            <?php endif; ?>
+        </div>
+    </div>
 <?php endif; ?>
 
 <?php
