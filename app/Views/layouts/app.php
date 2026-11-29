@@ -109,7 +109,10 @@ if ($activeBookPeriod === null) {
         .pscan-suggestions {
             position: fixed;
             z-index: 500;
-            inset: 6.5rem 1rem 1rem;
+            top: 6.5rem;
+            right: 1.5rem;
+            bottom: 1rem;
+            left: calc(var(--sidebar-w) + 1.5rem);
             max-height: none;
             overflow-y: auto;
             overscroll-behavior: contain;
@@ -117,7 +120,9 @@ if ($activeBookPeriod === null) {
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-lg), 0 16px 40px rgb(15 23 42 / 18%);
         }
-        .pscan-suggestions-list { width: min(900px, 100%); margin: 0 auto; text-align: left; }
+        .pscan-suggestions-list { width: min(760px, 100%); margin: 0; text-align: left; }
+        html.sidebar-collapsed .pscan-suggestions,
+        html.is-sidebar-collapsed .pscan-suggestions { left: calc(var(--sidebar-collapsed-w) + 1.5rem); }
         .pscan-suggestion { min-height: 52px; padding: 10px 12px; text-align: left; justify-items: start; align-content: center; }
         .pscan-suggestion-code, .pscan-suggestion-meta { display: block; width: 100%; text-align: left; }
         .pscan-suggestion-code { font-size: .9rem; letter-spacing: .01em; }
@@ -125,6 +130,7 @@ if ($activeBookPeriod === null) {
         .pscan-suggestion-meta { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
         @media (max-width: 520px) {
             .pscan { align-items: start; }
+            .pscan-suggestions { left: .5rem; right: .5rem; top: 5.5rem; bottom: .5rem; }
             .pscan-card { width: calc(100vw - 1rem); border-radius: var(--radius-md); }
             .pscan-body { max-height: calc(100dvh - 5rem); padding: .75rem; }
             .pscan-scanrow { gap: .4rem; }
